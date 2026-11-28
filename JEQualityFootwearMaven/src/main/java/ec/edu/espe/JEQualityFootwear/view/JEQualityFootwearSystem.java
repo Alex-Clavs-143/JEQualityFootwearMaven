@@ -38,19 +38,18 @@ public class JEQualityFootwearSystem {
         }
 
         boolean exitProgram = false;
-
         while (!exitProgram) {
             System.out.println("\n======================================================================");
-            System.out.println("   SISTEMA DE GESTION DE VENTAS E INVENTARIO - CALZADO JORGE ENRIQUEZ ");
+            System.out.println(" SISTEMA DE GESTION DE VENTAS E INVENTARIO - CALZADO JORGE ENRIQUEZ ");
             System.out.println("======================================================================");
             System.out.println("1. Iniciar Sesion (Administrador / Vendedor / Cliente)");
             System.out.println("2. Crear Cuenta de Usuario / Cliente Independientemente");
             System.out.println("3. Ver Calendario de Promociones y Estado de Tienda en Vivo");
             System.out.println("0. Salir del Sistema");
             System.out.print("Seleccione una opcion: ");
+            int option = readInt();
 
-            int selectedMenuOption = readInt();
-            switch (selectedMenuOption) {
+            switch (option) {
                 case 1:
                     handleLogin();
                     break;
@@ -111,22 +110,22 @@ public class JEQualityFootwearSystem {
         boolean logout = false;
         while (!logout) {
             System.out.println("\n================ PANEL DE ADMINISTRADOR (" + admin.getName() + ") ================");
-            System.out.println("1.  Ver catalogo completo y buscar producto");
-            System.out.println("2.  Agregar nuevo modelo de calzado/accesorio");
-            System.out.println("3.  Editar producto existente (precio, nombre, stock)");
-            System.out.println("4.  Eliminar producto descontinuado");
-            System.out.println("5.  Realizar auditoria fisica de stock");
-            System.out.println("6.  Gestionar empleados (Listar, Agregar, Editar, Eliminar)");
-            System.out.println("7.  Gestionar usuarios/clientes (Ver cuentas, cambiar contrasenas o datos)");
-            System.out.println("8.  Consultar rol de pagos y comisiones de vendedores");
-            System.out.println("9.  Ver Registro de Ventas, Caja y Productos Mas Vendidos");
+            System.out.println("1. Ver catalogo completo y buscar producto");
+            System.out.println("2. Agregar nuevo modelo de calzado/accesorio");
+            System.out.println("3. Editar producto existente (precio, nombre, stock)");
+            System.out.println("4. Eliminar producto descontinuado");
+            System.out.println("5. Realizar auditoria fisica de stock");
+            System.out.println("6. Gestionar empleados (Listar, Agregar, Editar, Eliminar)");
+            System.out.println("7. Gestionar usuarios/clientes (Ver cuentas, cambiar contrasenas o datos)");
+            System.out.println("8. Consultar rol de pagos y comisiones de vendedores");
+            System.out.println("9. Ver Registro de Ventas, Caja y Productos Mas Vendidos");
             System.out.println("10. Agregar nueva fecha de promocion/oferta");
             System.out.println("11. Generar reportes CSV de los datos del sistema");
-            System.out.println("0.  Cerrar sesion");
+            System.out.println("0. Cerrar sesion");
             System.out.print("Seleccione una opcion: ");
+            int option = readInt();
 
-            int selectedAdminOption = readInt();
-            switch (selectedAdminOption) {
+            switch (option) {
                 case 1:
                     displayCatalogAndSearch();
                     break;
@@ -179,9 +178,9 @@ public class JEQualityFootwearSystem {
             System.out.println("3. Ver mis ventas realizadas y mis comisiones acumuladas");
             System.out.println("0. Cerrar sesion");
             System.out.print("Seleccione una opcion: ");
+            int option = readInt();
 
-            int selectedSellerOption = readInt();
-            switch (selectedSellerOption) {
+            switch (option) {
                 case 1:
                     filterCatalogMenu();
                     break;
@@ -212,9 +211,9 @@ public class JEQualityFootwearSystem {
             System.out.println("5. Eliminar mi cuenta de usuario permanentemente");
             System.out.println("0. Cerrar sesion");
             System.out.print("Seleccione una opcion: ");
+            int option = readInt();
 
-            int selectedCustomerOption = readInt();
-            switch (selectedCustomerOption) {
+            switch (option) {
                 case 1:
                     printProductList(inventory.getProducts());
                     break;
@@ -229,8 +228,8 @@ public class JEQualityFootwearSystem {
                     break;
                 case 5:
                     System.out.print("Esta seguro de que desea eliminar su cuenta? (S/N): ");
-                    String confirmationInput = scanner.nextLine().trim();
-                    if (confirmationInput.equalsIgnoreCase("S")) {
+                    String confirm = scanner.nextLine().trim();
+                    if (confirm.equalsIgnoreCase("S")) {
                         salesManagement.removeCustomerAccount(customer);
                         saveCurrentState();
                         System.out.println("[OK] Su cuenta ha sido eliminada exitosamente del sistema.");
@@ -249,7 +248,7 @@ public class JEQualityFootwearSystem {
 
     private static void printProductList(List<Product> productList) {
         System.out.println("\n-------------------------------------------------------------------------------------------------------------");
-        System.out.println("                                   CATALOGO DE PRODUCTOS - CALZADO JORGE ENRIQUEZ                            ");
+        System.out.println(" CATALOGO DE PRODUCTOS - CALZADO JORGE ENRIQUEZ ");
         System.out.println("-------------------------------------------------------------------------------------------------------------");
         if (productList.isEmpty()) {
             System.out.println("No se encontraron productos registrados para este criterio.");
@@ -264,13 +263,13 @@ public class JEQualityFootwearSystem {
     private static void displayCatalogAndSearch() {
         printProductList(inventory.getProducts());
         System.out.print("Desea buscar un producto especifico por su codigo? (Ingrese el codigo o presione Enter para volver): ");
-        String productCodeToSearch = scanner.nextLine().trim();
-        if (!productCodeToSearch.isEmpty()) {
-            Product foundProduct = inventory.findProduct(productCodeToSearch);
+        String code = scanner.nextLine().trim();
+        if (!code.isEmpty()) {
+            Product foundProduct = inventory.findProduct(code);
             if (foundProduct != null) {
                 System.out.println("[PRODUCTO ENCONTRADO]: " + foundProduct.toString());
             } else {
-                System.out.println("[!] No existe ningun producto con el codigo: " + productCodeToSearch);
+                System.out.println("[!] No existe ningun producto con el codigo: " + code);
             }
         }
     }
@@ -283,21 +282,21 @@ public class JEQualityFootwearSystem {
         System.out.println("4. Accesorios");
         System.out.println("5. Mostrar todos");
         System.out.print("Seleccione la seccion que desea consultar: ");
+        int choice = readInt();
 
-        int sectionChoice = readInt();
-        String selectedSectionName = "";
-        switch (sectionChoice) {
+        String section = "";
+        switch (choice) {
             case 1:
-                selectedSectionName = "Hombres";
+                section = "Hombres";
                 break;
             case 2:
-                selectedSectionName = "Mujeres";
+                section = "Mujeres";
                 break;
             case 3:
-                selectedSectionName = "Ninos";
+                section = "Ninos";
                 break;
             case 4:
-                selectedSectionName = "Accesorios";
+                section = "Accesorios";
                 break;
             case 5:
                 printProductList(inventory.getProducts());
@@ -306,35 +305,37 @@ public class JEQualityFootwearSystem {
                 System.out.println("[!] Opcion invalida.");
                 return;
         }
-        List<Product> filteredProducts = inventory.filterBySection(selectedSectionName);
+
+        List<Product> filteredProducts = inventory.filterBySection(section);
         printProductList(filteredProducts);
     }
 
     private static void addProductMenu() {
         System.out.println("\n--- REGISTRAR NUEVO PRODUCTO EN INVENTARIO ---");
         System.out.print("Codigo del producto (ej. ZAP-007): ");
-        String productCode = scanner.nextLine().trim().toUpperCase();
-        if (inventory.findProduct(productCode) != null) {
-            System.out.println("[ERROR] Ya existe un producto con el codigo " + productCode);
+        String code = scanner.nextLine().trim().toUpperCase();
+        if (inventory.findProduct(code) != null) {
+            System.out.println("[ERROR] Ya existe un producto con el codigo " + code);
             return;
         }
-        System.out.print("Nombre o modelo del calzado/accesorio: ");
-        String productName = scanner.nextLine().trim();
-        System.out.print("Seccion (Hombres / Mujeres / Ninos / Accesorios): ");
-        String genderSection = scanner.nextLine().trim();
-        System.out.print("Subcategoria (Formal / Deportivo / Botas / Casual / Cuero): ");
-        String subCategoryName = scanner.nextLine().trim();
-        System.out.print("Color: ");
-        String productColor = scanner.nextLine().trim();
-        System.out.print("Talla (numero entero, ej. 40, o 0 si es accesorio): ");
-        int footwearSize = readInt();
-        System.out.print("Precio unitario ($ USD): ");
-        float unitPrice = readFloat();
-        System.out.print("Stock inicial disponible (pares/unidades): ");
-        int initialStock = readInt();
 
-        Category productCategory = new Category(subCategoryName, genderSection);
-        Product newProduct = new Product(productCode, productName, unitPrice, initialStock, productCategory, productColor, footwearSize);
+        System.out.print("Nombre o modelo del calzado/accesorio: ");
+        String name = scanner.nextLine().trim();
+        System.out.print("Seccion (Hombres / Mujeres / Ninos / Accesorios): ");
+        String gender = scanner.nextLine().trim();
+        System.out.print("Subcategoria (Formal / Deportivo / Botas / Casual / Cuero): ");
+        String subCategory = scanner.nextLine().trim();
+        System.out.print("Color: ");
+        String color = scanner.nextLine().trim();
+        System.out.print("Talla (numero entero, ej. 40, o 0 si es accesorio): ");
+        int size = readInt();
+        System.out.print("Precio unitario ($ USD): ");
+        float price = readFloat();
+        System.out.print("Stock inicial disponible (pares/unidades): ");
+        int stock = readInt();
+
+        Category category = new Category(subCategory, gender);
+        Product newProduct = new Product(code, name, price, stock, category, color, size);
         inventory.addProduct(newProduct);
         saveCurrentState();
         System.out.println("[OK] Producto registrado exitosamente en el catalogo:");
@@ -344,37 +345,41 @@ public class JEQualityFootwearSystem {
     private static void editProductMenu() {
         printProductList(inventory.getProducts());
         System.out.print("Ingrese el codigo del producto que desea editar: ");
-        String productCode = scanner.nextLine().trim();
-        Product productToEdit = inventory.findProduct(productCode);
-        if (productToEdit == null) {
+        String code = scanner.nextLine().trim();
+        Product product = inventory.findProduct(code);
+        if (product == null) {
             System.out.println("[!] Producto no encontrado.");
             return;
         }
-        System.out.println("Editando: " + productToEdit.toString());
-        System.out.print("Nuevo nombre (Enter para mantener '" + productToEdit.getName() + "'): ");
-        String newProductName = scanner.nextLine().trim();
-        if (!newProductName.isEmpty()) {
-            productToEdit.setName(newProductName);
+
+        System.out.println("Editando: " + product.toString());
+        System.out.print("Nuevo nombre (Enter para mantener '" + product.getName() + "'): ");
+        String newName = scanner.nextLine().trim();
+        if (!newName.isEmpty()) {
+            product.setName(newName);
         }
-        System.out.print("Nuevo precio unitario en $ (Ingrese -1 para mantener $" + productToEdit.getPrice() + "): ");
-        float newUnitPrice = readFloat();
-        if (newUnitPrice >= 0) {
-            productToEdit.setPrice(newUnitPrice);
+
+        System.out.print("Nuevo precio unitario en $ (Ingrese -1 para mantener $" + product.getPrice() + "): ");
+        float newPrice = readFloat();
+        if (newPrice >= 0) {
+            product.setPrice(newPrice);
         }
-        System.out.print("Nuevo stock en almacen (Ingrese -1 para mantener " + productToEdit.getCurrentStock() + "): ");
-        int newStockQuantity = readInt();
-        if (newStockQuantity >= 0) {
-            productToEdit.setCurrentStock(newStockQuantity);
+
+        System.out.print("Nuevo stock en almacen (Ingrese -1 para mantener " + product.getCurrentStock() + "): ");
+        int newStock = readInt();
+        if (newStock >= 0) {
+            product.setCurrentStock(newStock);
         }
+
         saveCurrentState();
-        System.out.println("[OK] Producto actualizado correctamente: " + productToEdit.toString());
+        System.out.println("[OK] Producto actualizado correctamente: " + product.toString());
     }
 
     private static void deleteProductMenu() {
         printProductList(inventory.getProducts());
         System.out.print("Ingrese el codigo del producto que desea eliminar del catalogo: ");
-        String productCode = scanner.nextLine().trim();
-        if (inventory.removeProduct(productCode)) {
+        String code = scanner.nextLine().trim();
+        if (inventory.removeProduct(code)) {
             saveCurrentState();
             System.out.println("[OK] Producto eliminado del inventario activo.");
         } else {
@@ -386,19 +391,20 @@ public class JEQualityFootwearSystem {
         System.out.println("\n--- AUDITORIA FISICA DE INVENTARIO ---");
         printProductList(inventory.getProducts());
         System.out.print("Ingrese el codigo del producto contado fisicamente en percha: ");
-        String productCode = scanner.nextLine().trim();
-        Product auditedProduct = inventory.findProduct(productCode);
-        if (auditedProduct == null) {
+        String code = scanner.nextLine().trim();
+        Product product = inventory.findProduct(code);
+        if (product == null) {
             System.out.println("[!] Producto no encontrado.");
             return;
         }
-        System.out.println("Stock actual en sistema: " + auditedProduct.getCurrentStock() + " unidades.");
+
+        System.out.println("Stock actual en sistema: " + product.getCurrentStock() + " unidades.");
         System.out.print("Ingrese la cantidad real verificada fisicamente: ");
-        int physicalStockCount = readInt();
-        if (inventory.performAudit(productCode, physicalStockCount)) {
+        int realStock = readInt();
+        if (inventory.performAudit(code, realStock)) {
             saveCurrentState();
             System.out.println("[OK] Auditoria registrada en fecha: " + inventory.getLastAuditDate());
-            System.out.println("Nuevo balance de stock para " + auditedProduct.getName() + ": " + auditedProduct.getCurrentStock());
+            System.out.println("Nuevo balance de stock para " + product.getName() + ": " + product.getCurrentStock());
         } else {
             System.out.println("[ERROR] Cantidad invalida.");
         }
@@ -411,13 +417,13 @@ public class JEQualityFootwearSystem {
         System.out.println("3. Editar sueldo base, telefono o contrasena de un empleado");
         System.out.println("4. Eliminar empleado del sistema");
         System.out.print("Seleccione una opcion: ");
+        int option = readInt();
 
-        int staffMenuOption = readInt();
-        switch (staffMenuOption) {
+        switch (option) {
             case 1:
                 System.out.println("\n--- NOMINA ACTIVA DE EMPLEADOS ---");
-                for (StaffMember staffMember : salesManagement.getStaffList()) {
-                    System.out.println("  " + staffMember.toString() + " | Usuario: " + staffMember.getUsername());
+                for (StaffMember staff : salesManagement.getStaffList()) {
+                    System.out.println(" " + staff.toString() + " | Usuario: " + staff.getUsername());
                 }
                 break;
             case 2:
@@ -427,78 +433,86 @@ public class JEQualityFootwearSystem {
                     System.out.println("[ERROR] Ese codigo de empleado ya esta asignado.");
                     return;
                 }
-                String staffId = readValidIdOrTaxId("Cedula (10 digitos) o RUC (13 digitos) del empleado: ");
-                if (salesManagement.findPersonByIdOrUsername(staffId) != null) {
+
+                String id = readValidIdOrTaxId("Cedula (10 digitos) o RUC (13 digitos) del empleado: ");
+                if (salesManagement.findPersonByIdOrUsername(id) != null) {
                     System.out.println("[ERROR] Ya existe una persona registrada con esa Cedula/RUC.");
                     return;
                 }
+
                 System.out.print("Nombre completo: ");
-                String staffName = scanner.nextLine().trim();
-                String staffPhone = readValidPhoneNumber("Telefono (10 digitos, ej. 0991234567): ");
+                String name = scanner.nextLine().trim();
+                String phone = readValidPhoneNumber("Telefono (10 digitos, ej. 0991234567): ");
                 System.out.print("Correo electronico: ");
-                String staffEmail = scanner.nextLine().trim();
+                String email = scanner.nextLine().trim();
                 System.out.print("Sueldo mensual base ($ USD): ");
                 float baseSalary = readFloat();
                 System.out.print("Usuario para login: ");
-                String staffUsername = scanner.nextLine().trim();
-                if (salesManagement.findPersonByIdOrUsername(staffUsername) != null) {
+                String user = scanner.nextLine().trim();
+                if (salesManagement.findPersonByIdOrUsername(user) != null) {
                     System.out.println("[ERROR] Ese nombre de usuario ya esta en uso.");
                     return;
                 }
-                System.out.print("Contrasena: ");
-                String staffPassword = scanner.nextLine().trim();
-                System.out.print("Rol (1 = Vendedor / 2 = Administrador): ");
-                int selectedRole = readInt();
 
-                StaffMember newStaffMember;
-                if (selectedRole == 2) {
-                    newStaffMember = new Admin(employeeCode, baseSalary, staffId, staffName, staffPhone, staffEmail, staffUsername, staffPassword);
+                System.out.print("Contrasena: ");
+                String pass = scanner.nextLine().trim();
+                System.out.print("Rol (1 = Vendedor / 2 = Administrador): ");
+                int role = readInt();
+
+                StaffMember newStaff;
+                if (role == 2) {
+                    newStaff = new Admin(employeeCode, baseSalary, id, name, phone, email, user, pass);
                 } else {
-                    newStaffMember = new Seller(employeeCode, baseSalary, staffId, staffName, staffPhone, staffEmail, staffUsername, staffPassword);
+                    newStaff = new Seller(employeeCode, baseSalary, id, name, phone, email, user, pass);
                 }
-                salesManagement.getStaffList().add(newStaffMember);
-                admin.manageUser(newStaffMember);
+                salesManagement.getStaffList().add(newStaff);
+                admin.manageUser(newStaff);
                 saveCurrentState();
                 System.out.println("[OK] Empleado registrado exitosamente.");
                 break;
             case 3:
                 System.out.print("Ingrese el codigo del empleado a editar: ");
-                int employeeCodeToEdit = readInt();
-                StaffMember staffToEdit = salesManagement.findStaffByCode(employeeCodeToEdit);
+                int editCode = readInt();
+                StaffMember staffToEdit = salesManagement.findStaffByCode(editCode);
                 if (staffToEdit == null) {
                     System.out.println("[!] Empleado no encontrado.");
                     return;
                 }
+
                 System.out.print("Nuevo sueldo base en $ (Ingrese -1 para mantener $" + staffToEdit.getSalary() + "): ");
-                float newBaseSalary = readFloat();
-                if (newBaseSalary > 0) {
-                    staffToEdit.setSalary(newBaseSalary);
+                float newSalary = readFloat();
+                if (newSalary > 0) {
+                    staffToEdit.setSalary(newSalary);
                 }
+
                 System.out.print("Desea cambiar el telefono actual (" + staffToEdit.getPhoneNumber() + ")? (S/N): ");
                 if (scanner.nextLine().trim().equalsIgnoreCase("S")) {
-                    String newPhoneNumber = readValidPhoneNumber("Nuevo telefono (10 digitos): ");
-                    staffToEdit.setPhoneNumber(newPhoneNumber);
+                    String newPhone = readValidPhoneNumber("Nuevo telefono (10 digitos): ");
+                    staffToEdit.setPhoneNumber(newPhone);
                 }
+
                 System.out.print("Desea cambiar la contrasena del empleado? (S/N): ");
                 if (scanner.nextLine().trim().equalsIgnoreCase("S")) {
                     System.out.print("Nueva contrasena: ");
-                    String newPassword = scanner.nextLine().trim();
-                    if (!newPassword.isEmpty()) {
-                        staffToEdit.setPassword(newPassword);
+                    String newPass = scanner.nextLine().trim();
+                    if (!newPass.isEmpty()) {
+                        staffToEdit.setPassword(newPass);
                     }
                 }
+
                 admin.manageUser(staffToEdit);
                 saveCurrentState();
                 System.out.println("[OK] Datos del empleado actualizados.");
                 break;
             case 4:
                 System.out.print("Ingrese el codigo del empleado que desea dar de baja: ");
-                int employeeCodeToDelete = readInt();
-                if (employeeCodeToDelete == admin.getEmployeeCode()) {
+                int deleteCode = readInt();
+                if (deleteCode == admin.getEmployeeCode()) {
                     System.out.println("[!] No puede eliminar su propio usuario administrador en sesion.");
                     return;
                 }
-                if (salesManagement.removeStaffByCode(employeeCodeToDelete)) {
+
+                if (salesManagement.removeStaffByCode(deleteCode)) {
                     saveCurrentState();
                     System.out.println("[OK] Empleado eliminado del sistema.");
                 } else {
@@ -517,33 +531,34 @@ public class JEQualityFootwearSystem {
         System.out.println("3. Editar datos personales de un Cliente / Usuario (Nombre, Cedula/RUC, Telefono, Email)");
         System.out.println("4. Eliminar cuenta de un Cliente / Usuario");
         System.out.print("Seleccione una opcion: ");
+        int option = readInt();
 
-        int accountManagementOption = readInt();
-        switch (accountManagementOption) {
+        switch (option) {
             case 1:
                 System.out.println("\n--- DIRECTORIO DE CLIENTES / USUARIOS REGISTRADOS ---");
                 if (salesManagement.getCustomerDirectory().isEmpty()) {
-                    System.out.println("  No hay clientes registrados.");
+                    System.out.println(" No hay clientes registrados.");
                 } else {
                     for (Customer customer : salesManagement.getCustomerDirectory()) {
-                        System.out.println("  Cod: #" + customer.getCustomerCode() + " | Cedula/RUC: " + customer.getId() + " | Nombre: " + customer.getName() + " | Tel: " + customer.getPhoneNumber() + " | Usuario: " + customer.getUsername() + " | Clave: " + customer.getPassword());
+                        System.out.println(" Cod: #" + customer.getCustomerCode() + " | Cedula/RUC: " + customer.getId() + " | Nombre: " + customer.getName() + " | Tel: " + customer.getPhoneNumber() + " | Usuario: " + customer.getUsername() + " | Clave: " + customer.getPassword());
                     }
                 }
+
                 System.out.println("\n--- DIRECTORIO DE PERSONAL (ADMINISTRADORES Y VENDEDORES) ---");
-                for (StaffMember staffMember : salesManagement.getStaffList()) {
-                    String roleName = (staffMember instanceof Admin) ? "ADMIN" : "VENDEDOR";
-                    System.out.println("  Cod: #" + staffMember.getEmployeeCode() + " | Rol: " + roleName + " | Cedula/RUC: " + staffMember.getId() + " | Nombre: " + staffMember.getName() + " | Tel: " + staffMember.getPhoneNumber() + " | Usuario: " + staffMember.getUsername() + " | Clave: " + staffMember.getPassword());
+                for (StaffMember staff : salesManagement.getStaffList()) {
+                    String roleName = (staff instanceof Admin) ? "ADMIN" : "VENDEDOR";
+                    System.out.println(" Cod: #" + staff.getEmployeeCode() + " | Rol: " + roleName + " | Cedula/RUC: " + staff.getId() + " | Nombre: " + staff.getName() + " | Tel: " + staff.getPhoneNumber() + " | Usuario: " + staff.getUsername() + " | Clave: " + staff.getPassword());
                 }
                 break;
-
             case 2:
                 System.out.print("Ingrese la Cedula/RUC o el Nombre de Usuario (username) de la persona: ");
-                String searchIdentifier = scanner.nextLine().trim();
-                Person targetPerson = salesManagement.findPersonByIdOrUsername(searchIdentifier);
+                String query = scanner.nextLine().trim();
+                Person targetPerson = salesManagement.findPersonByIdOrUsername(query);
                 if (targetPerson == null) {
                     System.out.println("[!] No se encontro ningun usuario o empleado con ese dato.");
                     return;
                 }
+
                 System.out.println("[USUARIO LOCALIZADO] -> " + targetPerson.getInfo() + " | Username: " + targetPerson.getUsername());
                 System.out.print("Ingrese la nueva contrasena para '" + targetPerson.getUsername() + "': ");
                 String newPassword = scanner.nextLine().trim();
@@ -551,12 +566,12 @@ public class JEQualityFootwearSystem {
                     System.out.println("[ERROR] La contrasena no puede estar vacia.");
                     return;
                 }
+
                 targetPerson.setPassword(newPassword);
                 admin.manageUser(targetPerson);
                 saveCurrentState();
                 System.out.println("[OK] Contrasena actualizada exitosamente para el usuario: " + targetPerson.getUsername());
                 break;
-
             case 3:
                 System.out.print("Ingrese la Cedula/RUC del cliente que desea modificar: ");
                 String customerId = scanner.nextLine().trim();
@@ -565,24 +580,24 @@ public class JEQualityFootwearSystem {
                     System.out.println("[!] No se encontro un cliente con esa Cedula/RUC.");
                     return;
                 }
-                System.out.println("Editando cliente: " + customerToEdit.getInfo() + " | Usuario: " + customerToEdit.getUsername());
 
+                System.out.println("Editando cliente: " + customerToEdit.getInfo() + " | Usuario: " + customerToEdit.getUsername());
                 System.out.print("Desea corregir la Cedula/RUC? (S/N): ");
                 if (scanner.nextLine().trim().equalsIgnoreCase("S")) {
-                    String newCustomerId = readValidIdOrTaxId("Nueva Cedula (10 digitos) o RUC (13 digitos): ");
-                    customerToEdit.setId(newCustomerId);
+                    String newId = readValidIdOrTaxId("Nueva Cedula (10 digitos) o RUC (13 digitos): ");
+                    customerToEdit.setId(newId);
                 }
 
                 System.out.print("Nuevo nombre (Enter para mantener '" + customerToEdit.getName() + "'): ");
-                String newCustomerName = scanner.nextLine().trim();
-                if (!newCustomerName.isEmpty()) {
-                    customerToEdit.setName(newCustomerName);
+                String newName = scanner.nextLine().trim();
+                if (!newName.isEmpty()) {
+                    customerToEdit.setName(newName);
                 }
 
                 System.out.print("Desea actualizar el numero telefonico? (S/N): ");
                 if (scanner.nextLine().trim().equalsIgnoreCase("S")) {
-                    String newPhoneNumber = readValidPhoneNumber("Nuevo telefono (10 digitos): ");
-                    customerToEdit.setPhoneNumber(newPhoneNumber);
+                    String newPhone = readValidPhoneNumber("Nuevo telefono (10 digitos): ");
+                    customerToEdit.setPhoneNumber(newPhone);
                 }
 
                 System.out.print("Nuevo correo electronico (Enter para mantener '" + customerToEdit.getEmail() + "'): ");
@@ -601,7 +616,6 @@ public class JEQualityFootwearSystem {
                 saveCurrentState();
                 System.out.println("[OK] Datos del cliente actualizados correctamente.");
                 break;
-
             case 4:
                 System.out.print("Ingrese la Cedula/RUC del cliente cuya cuenta desea eliminar: ");
                 String deleteCustomerId = scanner.nextLine().trim();
@@ -610,11 +624,11 @@ public class JEQualityFootwearSystem {
                     System.out.println("[!] Cliente no encontrado.");
                     return;
                 }
+
                 salesManagement.removeCustomerAccount(customerToDelete);
                 saveCurrentState();
                 System.out.println("[OK] Cuenta del cliente '" + customerToDelete.getName() + "' eliminada del sistema.");
                 break;
-
             default:
                 System.out.println("[!] Opcion invalida.");
         }
@@ -623,29 +637,27 @@ public class JEQualityFootwearSystem {
     private static void processCounterSaleMenu(Seller seller) {
         System.out.println("\n================ NUEVA VENTA ================");
         System.out.println("Vendedor en turno: " + seller.getName() + " (Codigo: " + seller.getEmployeeCode() + ")");
-
         String customerId = readValidIdOrTaxId("Ingrese la Cedula (10 digitos) o RUC (13 digitos) del cliente: ");
         Customer customer = salesManagement.findCustomerById(customerId);
-
         if (customer == null) {
             System.out.println("[INFO] Cliente nuevo. Ingrese sus datos para la factura:");
             System.out.print("Nombre completo del cliente: ");
-            String customerName = scanner.nextLine().trim();
-            String customerPhone = readValidPhoneNumber("Telefono del cliente (10 digitos, ej. 0987654321): ");
+            String name = scanner.nextLine().trim();
+            String phone = readValidPhoneNumber("Telefono del cliente (10 digitos, ej. 0987654321): ");
             System.out.print("Correo electronico (para envio de factura electronica): ");
-            String customerEmail = scanner.nextLine().trim();
-            int newCustomerCode = salesManagement.getCustomerDirectory().size() + 1001;
-            customer = new Customer(newCustomerCode, customerId, customerName, customerPhone, customerEmail, "cli" + newCustomerCode, "1234");
+            String email = scanner.nextLine().trim();
+
+            int newCode = salesManagement.getCustomerDirectory().size() + 1001;
+            customer = new Customer(newCode, customerId, name, phone, email, "cli" + newCode, "1234");
             salesManagement.getCustomerDirectory().add(customer);
-            System.out.println("[OK] Cliente registrado con codigo #" + newCustomerCode + " (Usuario asignado: cli" + newCustomerCode + " | Clave: 1234)");
+            System.out.println("[OK] Cliente registrado con codigo #" + newCode + " (Usuario asignado: cli" + newCode + " | Clave: 1234)");
         } else {
             System.out.println("[CLIENTE IDENTIFICADO]: " + customer.getInfo());
         }
 
         List<Product> shoppingCart = new ArrayList<>();
-        List<Integer> purchasedItemQuantities = new ArrayList<>();
+        List<Integer> quantities = new ArrayList<>();
         boolean addingItems = true;
-
         while (addingItems) {
             printProductList(inventory.getProducts());
             System.out.print("Ingrese el codigo del calzado/accesorio solicitado por el cliente (o 'FIN' para cobrar): ");
@@ -659,32 +671,29 @@ public class JEQualityFootwearSystem {
                 System.out.println("[!] Codigo de producto no encontrado. Intente nuevamente.");
                 continue;
             }
-
             if (inventory.checkStock(selectedProduct) <= 0) {
                 System.out.println("[BLOQUEADO] El modelo '" + selectedProduct.getName() + "' tiene 0 pares en stock. No se puede vender.");
                 continue;
             }
 
             System.out.print("Cantidad de pares/unidades a llevar (Disponible en stock: " + selectedProduct.getCurrentStock() + "): ");
-            int requestedQuantity = readInt();
-
-            if (requestedQuantity <= 0) {
+            int quantity = readInt();
+            if (quantity <= 0) {
                 System.out.println("[!] La cantidad debe ser mayor a 0.");
                 continue;
             }
-
-            if (requestedQuantity > selectedProduct.getCurrentStock()) {
+            if (quantity > selectedProduct.getCurrentStock()) {
                 System.out.println("[ALERTA DE STOCK] Stock insuficiente. Solo existen " + selectedProduct.getCurrentStock() + " unidades disponibles.");
                 continue;
             }
 
             shoppingCart.add(selectedProduct);
-            purchasedItemQuantities.add(requestedQuantity);
-            System.out.println("[AGREGADO AL CARRITO]: " + requestedQuantity + "x " + selectedProduct.getName() + " ($" + (selectedProduct.getPrice() * requestedQuantity) + ")");
+            quantities.add(quantity);
+            System.out.println("[AGREGADO AL CARRITO]: " + quantity + "x " + selectedProduct.getName() + " ($" + (selectedProduct.getPrice() * quantity) + ")");
 
             System.out.print("El cliente desea llevar otro producto adicional? (S/N): ");
-            String addMoreItemsInput = scanner.nextLine().trim();
-            if (!addMoreItemsInput.equalsIgnoreCase("S")) {
+            String moreItems = scanner.nextLine().trim();
+            if (!moreItems.equalsIgnoreCase("S")) {
                 addingItems = false;
             }
         }
@@ -695,16 +704,16 @@ public class JEQualityFootwearSystem {
         }
 
         float subtotal = 0.0f;
-        for (int index = 0; index < shoppingCart.size(); index++) {
-            subtotal += shoppingCart.get(index).getPrice() * purchasedItemQuantities.get(index);
+        for (int i = 0; i < shoppingCart.size(); i++) {
+            subtotal += shoppingCart.get(i).getPrice() * quantities.get(i);
         }
-        float vatAmount = subtotal * Invoice.VAT_RATE;
-        float grandTotal = subtotal + vatAmount;
+        float vat = subtotal * Invoice.VAT_RATE;
+        float grandTotal = subtotal + vat;
 
         System.out.println("\n--- RESUMEN DE LA ORDEN DE VENTA ---");
         System.out.println("Subtotal sin impuestos : $" + subtotal + " USD");
-        System.out.println("IVA (15%)              : $" + vatAmount + " USD");
-        System.out.println("TOTAL A PAGAR EN CAJA  : $" + grandTotal + " USD");
+        System.out.println("IVA (15%) : $" + vat + " USD");
+        System.out.println("TOTAL A PAGAR EN CAJA : $" + grandTotal + " USD");
 
         Payment payment = null;
         while (payment == null || !payment.processPayment()) {
@@ -716,35 +725,33 @@ public class JEQualityFootwearSystem {
             }
         }
 
-        System.out.println("\n>>> [CAJA REGISTRADORA] VUELTO EXACTO A ENTREGAR AL CLIENTE: $" + payment.getCashChangeGiven() + " USD <<<");
-
+        System.out.println("\n>>> [CAJA REGISTRADORA] VUELTO EXACTO A ENTREGAR AL CLIENTE: $" + payment.getChangeGiven() + " USD <<<");
         System.out.println("\nComo prefiere recibir su factura el cliente?:");
         System.out.println("1. Factura Fisica (Impresa en papel en mostrador)");
         System.out.println("2. Factura Electronica (Archivo digital PDF enviado al correo)");
         System.out.println("3. Ambas (Impresa en mostrador + Electronica PDF al correo)");
         System.out.print("Seleccione la preferencia (1/2/3): ");
-        int invoiceDeliveryOption = readInt();
+        int invoiceOption = readInt();
 
-        String issuanceChannel;
-        switch (invoiceDeliveryOption) {
+        String channel;
+        switch (invoiceOption) {
             case 1:
-                issuanceChannel = "FISICA (IMPRESA EN CAJA)";
+                channel = "FISICA (IMPRESA EN CAJA)";
                 break;
             case 2:
-                issuanceChannel = "ELECTRONICA (PDF VIA EMAIL)";
+                channel = "ELECTRONICA (PDF VIA EMAIL)";
                 break;
             default:
-                issuanceChannel = "FISICA IMPRESA + ELECTRONICA (PDF VIA EMAIL)";
+                channel = "FISICA IMPRESA + ELECTRONICA (PDF VIA EMAIL)";
                 break;
         }
 
         Invoice generatedInvoice = salesManagement.registerSale(
-                customer, seller, shoppingCart, purchasedItemQuantities, salesManagement.getSystemId(), payment, issuanceChannel
+                customer, seller, shoppingCart, quantities, salesManagement.getSystemId(), payment, channel
         );
-
         saveCurrentState();
-
         System.out.println(salesManagement.generateReceipt(generatedInvoice));
+
         float earnedCommission = subtotal * salesManagement.getCommission();
         System.out.println("[COMISION GENERADA] El vendedor " + seller.getName() + " gano +$" + earnedCommission + " USD de comision en esta venta.");
     }
@@ -753,12 +760,12 @@ public class JEQualityFootwearSystem {
         System.out.println("\n================ ROL DE PAGOS Y COMISIONES MENSUALES ================");
         System.out.println("Porcentaje de comision vigente sobre ventas: " + (salesManagement.getCommission() * 100) + "%");
         System.out.println("-------------------------------------------------------------------------------------");
-        for (StaffMember staffMember : salesManagement.getStaffList()) {
-            if (staffMember instanceof Seller) {
-                Seller seller = (Seller) staffMember;
+        for (StaffMember staff : salesManagement.getStaffList()) {
+            if (staff instanceof Seller) {
+                Seller seller = (Seller) staff;
                 System.out.println("Codigo: " + seller.getEmployeeCode() + " | Vendedor: " + seller.getName() + " | Ventas: " + seller.getCompletedSalesCount() + " | Base: $" + seller.getSalary() + " | Comisiones: $" + seller.getAccumulatedCommission() + " | TOTAL A PAGAR: $" + seller.calculateSalary() + " USD");
-            } else if (staffMember instanceof Admin) {
-                System.out.println("Codigo: " + staffMember.getEmployeeCode() + " | Admin   : " + staffMember.getName() + " | Sueldo Fijo Mensual: $" + staffMember.calculateSalary() + " USD");
+            } else if (staff instanceof Admin) {
+                System.out.println("Codigo: " + staff.getEmployeeCode() + " | Admin : " + staff.getName() + " | Sueldo Fijo Mensual: $" + staff.calculateSalary() + " USD");
             }
         }
         System.out.println("-------------------------------------------------------------------------------------");
@@ -771,37 +778,37 @@ public class JEQualityFootwearSystem {
             System.out.println("Aun no se han registrado ventas.");
         } else {
             for (Invoice invoice : salesManagement.getSalesRegistry()) {
-                System.out.println("  -> " + invoice.toString());
+                System.out.println(" -> " + invoice.toString());
             }
         }
 
         System.out.println("\n================ REPORTE DE PRODUCTOS MAS VENDIDOS ================");
-        List<Product> bestSellingRanking = inventory.getBestSellingProducts();
-        int rankingPosition = 1;
-        for (Product product : bestSellingRanking) {
-            System.out.println(rankingPosition + ". " + product.getName() + " (Cod: " + product.getProductId() + ") | Unidades Vendidas: " + product.getUnitsSold() + " | Ingresos Generados: $" + (product.getUnitsSold() * product.getPrice()) + " USD | Stock Restante: " + product.getCurrentStock());
-            rankingPosition++;
+        List<Product> ranking = inventory.getBestSellingProducts();
+        int position = 1;
+        for (Product product : ranking) {
+            System.out.println(position + ". " + product.getName() + " (Cod: " + product.getProductId() + ") | Unidades Vendidas: " + product.getUnitsSold() + " | Ingresos Generados: $" + (product.getUnitsSold() * product.getPrice()) + " USD | Stock Restante: " + product.getCurrentStock());
+            position++;
         }
     }
 
     private static void displaySellerPerformance(Seller seller) {
         System.out.println("\n--- MI DESEMPENO Y COMPENSACION MENSUAL ---");
-        System.out.println("Vendedor                 : " + seller.getName() + " (ID: " + seller.getEmployeeCode() + ")");
-        System.out.println("Ventas Cerradas          : " + seller.getCompletedSalesCount());
-        System.out.println("Sueldo Base Mensual      : $" + seller.getSalary() + " USD");
-        System.out.println("Comisiones Acumuladas    : $" + seller.getAccumulatedCommission() + " USD");
-        System.out.println("SUELDO NETO A RECIBIR    : $" + seller.calculateSalary() + " USD");
+        System.out.println("Vendedor : " + seller.getName() + " (ID: " + seller.getEmployeeCode() + ")");
+        System.out.println("Ventas Cerradas : " + seller.getCompletedSalesCount());
+        System.out.println("Sueldo Base Mensual : $" + seller.getSalary() + " USD");
+        System.out.println("Comisiones Acumuladas : $" + seller.getAccumulatedCommission() + " USD");
+        System.out.println("SUELDO NETO A RECIBIR : $" + seller.calculateSalary() + " USD");
 
         System.out.println("\n--- MIS VENTAS REGISTRADAS ---");
-        boolean hasRegisteredSales = false;
+        boolean hasSales = false;
         for (Invoice invoice : salesManagement.getSalesRegistry()) {
             if (invoice.getSeller().getEmployeeCode() == seller.getEmployeeCode()) {
-                System.out.println("  -> " + invoice.toString());
-                hasRegisteredSales = true;
+                System.out.println(" -> " + invoice.toString());
+                hasSales = true;
             }
         }
-        if (!hasRegisteredSales) {
-            System.out.println("  Aun no has registrado ventas.");
+        if (!hasSales) {
+            System.out.println(" Aun no has registrado ventas.");
         }
     }
 
@@ -819,18 +826,18 @@ public class JEQualityFootwearSystem {
     private static void addPromotionMenu() {
         System.out.println("\n--- AGREGAR PROMOCION AL CALENDARIO DE LA TIENDA ---");
         System.out.print("Rango de fechas (ej. 01 al 15 de Noviembre): ");
-        String promotionDates = scanner.nextLine().trim();
+        String dates = scanner.nextLine().trim();
         System.out.print("Descripcion de la oferta (ej. 20% de descuento en calzado formal): ");
-        String promotionDescription = scanner.nextLine().trim();
+        String description = scanner.nextLine().trim();
         System.out.print("Modelos participantes: ");
-        String participatingModels = scanner.nextLine().trim();
-        promotionCalendar.addPromotion(promotionDates, promotionDescription, participatingModels);
+        String models = scanner.nextLine().trim();
+
+        promotionCalendar.addPromotion(dates, description, models);
         saveCurrentState();
         System.out.println("[OK] Promocion agregada exitosamente al calendario.");
     }
 
     private static void generateCsvReportsMenu() {
-<<<<<<< HEAD
         boolean back = false;
         while (!back) {
             System.out.println("\n--- GENERAR REPORTES CSV DESDE LOS DATOS DEL SISTEMA ---");
@@ -840,23 +847,12 @@ public class JEQualityFootwearSystem {
             System.out.println("4. Exportar Reporte de Inventario y Stock (reporte_inventory.csv)");
             System.out.println("5. Exportar Reporte de Facturas y Ventas (reporte_invoices.csv)");
             System.out.println("6. Exportar Reporte de Promociones (reporte_promotions.csv)");
-=======
-        boolean backToAdminMenu = false;
-        while (!backToAdminMenu) {
-            System.out.println("\n--- GENERAR REPORTES EN EXCEL (CSV) DESDE ARCHIVOS JSON ---");
-            System.out.println("1. Exportar Reporte de Administradores (admins.json -> reporte_admins.csv)");
-            System.out.println("2. Exportar Reporte de Vendedores y Comisiones (sellers.json -> reporte_sellers.csv)");
-            System.out.println("3. Exportar Reporte de Clientes (customers.json -> reporte_customers.csv)");
-            System.out.println("4. Exportar Reporte de Inventario y Stock (inventory.json -> reporte_inventory.csv)");
-            System.out.println("5. Exportar Reporte de Facturas y Ventas (invoices.json -> reporte_invoices.csv)");
-            System.out.println("6. Exportar Reporte de Promociones (promotions.json -> reporte_promotions.csv)");
->>>>>>> 20d22cb1429344c6e6073adbbbfaed986f756695
             System.out.println("7. Exportar TODOS los reportes a la vez");
             System.out.println("0. Volver al Panel de Administrador");
             System.out.print("Seleccione una opcion: ");
+            int option = readInt();
 
-            int reportOption = readInt();
-            switch (reportOption) {
+            switch (option) {
                 case 1:
                     MongoDataManager.exportAdminsToCsv(salesManagement);
                     break;
@@ -880,7 +876,7 @@ public class JEQualityFootwearSystem {
                     System.out.println("[SISTEMA] Todos los reportes CSV han sido generados en la carpeta raiz del proyecto.");
                     break;
                 case 0:
-                    backToAdminMenu = true;
+                    back = true;
                     break;
                 default:
                     System.out.println("[!] Opcion invalida.");
@@ -890,27 +886,29 @@ public class JEQualityFootwearSystem {
 
     private static void registerNewCustomerSelfService() {
         System.out.println("\n--- REGISTRO INDEPENDIENTE DE CUENTA DE USUARIO / CLIENTE ---");
-        String customerId = readValidIdOrTaxId("Cedula (10 digitos) o RUC (13 digitos): ");
-        if (salesManagement.findPersonByIdOrUsername(customerId) != null) {
+        String id = readValidIdOrTaxId("Cedula (10 digitos) o RUC (13 digitos): ");
+        if (salesManagement.findPersonByIdOrUsername(id) != null) {
             System.out.println("[ERROR] Ya existe un usuario registrado con esa Cedula/RUC.");
             return;
         }
+
         System.out.print("Nombre completo: ");
-        String customerName = scanner.nextLine().trim();
-        String customerPhone = readValidPhoneNumber("Telefono (10 digitos, ej. 0987654321): ");
+        String name = scanner.nextLine().trim();
+        String phone = readValidPhoneNumber("Telefono (10 digitos, ej. 0987654321): ");
         System.out.print("Correo electronico: ");
-        String customerEmail = scanner.nextLine().trim();
+        String email = scanner.nextLine().trim();
         System.out.print("Elija un nombre de usuario: ");
         String username = scanner.nextLine().trim();
         if (salesManagement.findPersonByIdOrUsername(username) != null) {
             System.out.println("[ERROR] Ese nombre de usuario ya esta en uso. Intente con otro.");
             return;
         }
+
         System.out.print("Elija una contrasena: ");
         String password = scanner.nextLine().trim();
 
-        int newCustomerCode = salesManagement.getCustomerDirectory().size() + 1001;
-        Customer newCustomer = new Customer(newCustomerCode, customerId, customerName, customerPhone, customerEmail, username, password);
+        int code = salesManagement.getCustomerDirectory().size() + 1001;
+        Customer newCustomer = new Customer(code, id, name, phone, email, username, password);
         salesManagement.getCustomerDirectory().add(newCustomer);
         saveCurrentState();
         System.out.println("[OK] Cuenta creada exitosamente. Ahora puede iniciar sesion con el usuario: " + username);
@@ -919,16 +917,16 @@ public class JEQualityFootwearSystem {
     private static String readValidIdOrTaxId(String promptMessage) {
         while (true) {
             System.out.print(promptMessage);
-            String userInput = scanner.nextLine().trim();
-            if (!userInput.matches("\\d+")) {
+            String input = scanner.nextLine().trim();
+            if (!input.matches("\\d+")) {
                 System.out.println("[ERROR DE VALIDACION] La Cedula o RUC solo debe contener digitos numericos (0-9).");
                 continue;
             }
-            if (userInput.length() == 10) {
-                return userInput;
-            } else if (userInput.length() == 13) {
-                if (userInput.endsWith("001")) {
-                    return userInput;
+            if (input.length() == 10) {
+                return input;
+            } else if (input.length() == 13) {
+                if (input.endsWith("001")) {
+                    return input;
                 } else {
                     System.out.println("[ERROR DE VALIDACION] Un RUC de 13 digitos debe terminar en '001' (ej. 1712345678001).");
                 }
@@ -941,9 +939,9 @@ public class JEQualityFootwearSystem {
     private static String readValidPhoneNumber(String promptMessage) {
         while (true) {
             System.out.print(promptMessage);
-            String userInput = scanner.nextLine().trim();
-            if (userInput.matches("\\d{10}")) {
-                return userInput;
+            String input = scanner.nextLine().trim();
+            if (input.matches("\\d{10}")) {
+                return input;
             }
             System.out.println("[ERROR DE VALIDACION] El numero telefonico debe contener exactamente 10 digitos numericos (ej. 0991234567).");
         }
@@ -952,8 +950,8 @@ public class JEQualityFootwearSystem {
     private static int readInt() {
         while (true) {
             try {
-                String inputLine = scanner.nextLine().trim();
-                return Integer.parseInt(inputLine);
+                String line = scanner.nextLine().trim();
+                return Integer.parseInt(line);
             } catch (NumberFormatException exception) {
                 System.out.print("[!] Ingrese un numero entero valido: ");
             }
@@ -963,8 +961,8 @@ public class JEQualityFootwearSystem {
     private static float readFloat() {
         while (true) {
             try {
-                String inputLine = scanner.nextLine().trim().replace(",", ".");
-                return Float.parseFloat(inputLine);
+                String line = scanner.nextLine().trim().replace(",", ".");
+                return Float.parseFloat(line);
             } catch (NumberFormatException exception) {
                 System.out.print("[!] Ingrese un valor numerico valido (ej. 45.50): ");
             }

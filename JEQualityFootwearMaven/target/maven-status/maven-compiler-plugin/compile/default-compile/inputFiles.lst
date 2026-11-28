@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Admin.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Category.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Customer.java
@@ -13,19 +12,3 @@ C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\e
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Seller.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\StaffMember.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\view\JEQualityFootwearSystem.java
-=======
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Admin.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Category.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Customer.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Inventory.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Invoice.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\JsonDataManager.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Payment.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Person.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Product.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\PromotionCalendar.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\SalesManagement.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Seller.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\StaffMember.java
-C:\Users\carla.penaherrera\Desktop\ALEXANDER\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\view\JEQualityFootwearSystem.java
->>>>>>> 20d22cb1429344c6e6073adbbbfaed986f756695
