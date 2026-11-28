@@ -6,25 +6,32 @@ import com.google.gson.reflect.TypeToken;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import org.bson.Document;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
+import static com.mongodb.client.model.Filters.eq;
+import static com.mongodb.client.model.Filters.ne;
     
-public class JsonDataManager {
+public class MongoDataManager {
 
     private static final String ADMINS_FILE = "admins.json";
     private static final String SELLERS_FILE = "sellers.json";
     private static final String CUSTOMERS_FILE = "customers.json";
-    private static final String INVENTORY_FILE = "inventory.json";
-    private static final String INVOICES_FILE = "invoices.json";
-    private static final String PROMOS_FILE = "promotions.json";
 
     private static final Gson gson = new GsonBuilder()
             .setPrettyPrinting()
@@ -36,6 +43,141 @@ public class JsonDataManager {
         float commission;
         float cashRegisterBalance;
         List<Invoice> salesRegistry = new ArrayList<>();
+    }
+
+    private static final String DATABASE_NAME = "JEQualityFootwear";
+    private static MongoClient mongoClient;
+
+    private static String configurationValue(String key) {
+        String value = System.getenv(key);
+        if (value != null && !value.isBlank()) return value.trim();
+        Path envFile = Path.of(".env");
+        if (!Files.isRegularFile(envFile)) return null;
+        try {
+            for (String line : Files.readAllLines(envFile, StandardCharsets.UTF_8)) {
+                String trimmed = line.trim();
+                if (trimmed.isEmpty() || trimmed.startsWith("#")) continue;
+                int separator = trimmed.indexOf('=');
+                if (separator < 0 || !trimmed.substring(0, separator).trim().equals(key)) continue;
+                value = trimmed.substring(separator + 1).trim();
+                if (value.length() >= 2 && ((value.startsWith("\"") && value.endsWith("\""))
+                        || (value.startsWith("'") && value.endsWith("'")))) {
+                    value = value.substring(1, value.length() - 1);
+                }
+                return value;
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("No se pudo leer la configuración local .env", e);
+        }
+        return null;
+    }
+
+    private static MongoDatabase database() {
+        String uri = configurationValue("MONGODB_URI");
+        if (uri == null || uri.isBlank()) {
+            throw new IllegalStateException("Falta configurar MONGODB_URI en el entorno o en el archivo local .env.");
+        }
+        if (mongoClient == null) {
+            mongoClient = MongoClients.create(uri);
+        }
+        String databaseName = configurationValue("MONGODB_DATABASE");
+        return mongoClient.getDatabase(databaseName == null || databaseName.isBlank() ? DATABASE_NAME : databaseName);
+    }
+
+    private static String readPayload(MongoCollection<Document> collection, String legacyFile) {
+        Document saved = collection.find(eq("_id", "current")).first();
+        if (saved != null && saved.getString("payload") != null) {
+            return saved.getString("payload");
+        }
+        List<Document> existingDocuments = collection.find(ne("_id", "current")).into(new ArrayList<>());
+        if (existingDocuments.isEmpty() && saved != null) {
+            Document nativeCurrent = new Document(saved);
+            nativeCurrent.remove("_id");
+            if (!nativeCurrent.isEmpty()) existingDocuments.add(nativeCurrent);
+        }
+        if (!existingDocuments.isEmpty()) {
+            boolean isList = legacyFile.equals(ADMINS_FILE)
+                    || legacyFile.equals(SELLERS_FILE)
+                    || legacyFile.equals(CUSTOMERS_FILE);
+            for (Document document : existingDocuments) {
+                document.remove("_id");
+            }
+            return gson.toJson(isList ? existingDocuments : existingDocuments.get(0));
+        }
+        File file = new File(legacyFile);
+        if (!file.exists()) {
+            return null;
+        }
+        try (FileReader reader = new FileReader(file, StandardCharsets.UTF_8)) {
+            return gson.toJson(gson.fromJson(reader, Object.class));
+        } catch (IOException e) {
+            throw new IllegalStateException("No se pudo importar " + legacyFile, e);
+        }
+    }
+
+    private static <T> T loadCollection(MongoDatabase db, String name, Class<T> type) {
+        String payload = readPayload(db.getCollection(name), name + ".json");
+        return payload == null ? null : gson.fromJson(payload, type);
+    }
+
+    private static <T> T loadCollection(MongoDatabase db, String name, Type type) {
+        String payload = readPayload(db.getCollection(name), name + ".json");
+        return payload == null ? null : gson.fromJson(payload, type);
+    }
+
+    private static void saveCollection(MongoDatabase db, String name, Object data) {
+        MongoCollection<Document> collection = db.getCollection(name);
+        if (name.equals("admins") || name.equals("sellers") || name.equals("customers")) {
+            saveDocumentList(collection, name, (List<?>) data);
+        } else {
+            saveSingletonDocument(collection, data);
+        }
+    }
+
+    private static void saveDocumentList(MongoCollection<Document> collection, String collectionName, List<?> records) {
+        String keyField = collectionName.equals("customers") ? "customerCode" : "employeeCode";
+        Map<String, List<Document>> existingByKey = new HashMap<>();
+        for (Document existing : collection.find(ne("_id", "current"))) {
+            Object key = existing.get(keyField);
+            if (key != null) existingByKey.computeIfAbsent(String.valueOf(key), ignored -> new ArrayList<>()).add(existing);
+        }
+        for (Object record : records) {
+            Document replacement = Document.parse(gson.toJson(record));
+            Object key = replacement.get(keyField);
+            List<Document> matches = key == null ? null : existingByKey.get(String.valueOf(key));
+            if (matches != null && !matches.isEmpty()) {
+                Document existing = matches.remove(0);
+                replacement.put("_id", existing.get("_id"));
+                collection.replaceOne(eq("_id", existing.get("_id")), replacement);
+            } else {
+                replacement.remove("_id");
+                collection.insertOne(replacement);
+            }
+        }
+        for (List<Document> leftovers : existingByKey.values()) {
+            for (Document stale : leftovers) collection.deleteOne(eq("_id", stale.get("_id")));
+        }
+        collection.deleteOne(eq("_id", "current"));
+    }
+
+    private static void saveSingletonDocument(MongoCollection<Document> collection, Object data) {
+        List<Document> existingDocuments = collection.find(ne("_id", "current")).into(new ArrayList<>());
+        Document current = existingDocuments.isEmpty()
+                ? collection.find(eq("_id", "current")).first()
+                : existingDocuments.get(0);
+        Document replacement = Document.parse(gson.toJson(data));
+        if (current == null || "current".equals(current.get("_id"))) {
+            replacement.remove("_id");
+            collection.insertOne(replacement);
+        } else {
+            Object documentId = current.get("_id");
+            replacement.put("_id", documentId);
+            collection.replaceOne(eq("_id", documentId), replacement);
+        }
+        for (int i = 1; i < existingDocuments.size(); i++) {
+            collection.deleteOne(eq("_id", existingDocuments.get(i).get("_id")));
+        }
+        collection.deleteOne(eq("_id", "current"));
     }
 
     public static void saveData(Inventory inventory, SalesManagement salesManagement, PromotionCalendar promotionCalendar) {
@@ -50,159 +192,90 @@ public class JsonDataManager {
             }
         }
 
-        saveToFile(ADMINS_FILE, admins);
-        saveToFile(SELLERS_FILE, sellers);
-        saveToFile(CUSTOMERS_FILE, salesManagement.getCustomerDirectory());
-        saveToFile(INVENTORY_FILE, inventory);
-        saveToFile(PROMOS_FILE, promotionCalendar);
-
         InvoicesData invoicesData = new InvoicesData();
         invoicesData.systemId = salesManagement.getSystemId();
         invoicesData.commission = salesManagement.getCommission();
         invoicesData.cashRegisterBalance = salesManagement.getCashRegisterBalance();
         invoicesData.salesRegistry = salesManagement.getSalesRegistry();
 
-        saveToFile(INVOICES_FILE, invoicesData);
-    }
-
-    private static void saveToFile(String filePath, Object data) {
-        try (FileWriter writer = new FileWriter(filePath)) {
-            gson.toJson(data, writer);
-        } catch (IOException e) {
-            System.out.println("[ERROR JSON] No se pudo guardar en " + filePath + ": " + e.getMessage());
+        try {
+            MongoDatabase db = database();
+            saveCollection(db, "admins", admins);
+            saveCollection(db, "sellers", sellers);
+            saveCollection(db, "customers", salesManagement.getCustomerDirectory());
+            saveCollection(db, "inventory", inventory);
+            saveCollection(db, "promotions", promotionCalendar);
+            saveCollection(db, "invoices", invoicesData);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("No fue posible guardar los datos en MongoDB Atlas: " + e.getMessage(), e);
         }
     }
 
     public static boolean loadData(Inventory inventory, SalesManagement salesManagement, PromotionCalendar promotionCalendar) {
         boolean loadedAny = false;
-
         salesManagement.getStaffList().clear();
+        try {
+            MongoDatabase db = database();
+            Type adminsType = new TypeToken<ArrayList<Admin>>(){}.getType();
+            List<Admin> admins = loadCollection(db, "admins", adminsType);
+            if (admins != null) { salesManagement.getStaffList().addAll(admins); loadedAny = true; }
 
-        File adminsFile = new File(ADMINS_FILE);
-        if (adminsFile.exists()) {
-            try (FileReader reader = new FileReader(adminsFile)) {
-                Type listType = new TypeToken<ArrayList<Admin>>(){}.getType();
-                List<Admin> admins = gson.fromJson(reader, listType);
-                if (admins != null) {
-                    salesManagement.getStaffList().addAll(admins);
-                    loadedAny = true;
+            Type sellersType = new TypeToken<ArrayList<Seller>>(){}.getType();
+            List<Seller> sellers = loadCollection(db, "sellers", sellersType);
+            if (sellers != null) { salesManagement.getStaffList().addAll(sellers); loadedAny = true; }
+
+            Type customersType = new TypeToken<ArrayList<Customer>>(){}.getType();
+            List<Customer> customers = loadCollection(db, "customers", customersType);
+            salesManagement.getCustomerDirectory().clear();
+            if (customers != null) {
+                for (Customer customer : customers) {
+                    if (customer.getPurchaseHistory() == null) customer.setPurchaseHistory(new ArrayList<>());
+                    salesManagement.getCustomerDirectory().add(customer);
                 }
-            } catch (IOException e) {
-                System.out.println("[ERROR JSON] Fallo al leer " + ADMINS_FILE);
+                loadedAny = true;
             }
-        }
 
-        File sellersFile = new File(SELLERS_FILE);
-        if (sellersFile.exists()) {
-            try (FileReader reader = new FileReader(sellersFile)) {
-                Type listType = new TypeToken<ArrayList<Seller>>(){}.getType();
-                List<Seller> sellers = gson.fromJson(reader, listType);
-                if (sellers != null) {
-                    salesManagement.getStaffList().addAll(sellers);
-                    loadedAny = true;
-                }
-            } catch (IOException e) {
-                System.out.println("[ERROR JSON] Fallo al leer " + SELLERS_FILE);
+            Inventory loadedInventory = loadCollection(db, "inventory", Inventory.class);
+            if (loadedInventory != null) {
+                inventory.setProducts(loadedInventory.getProducts() != null ? loadedInventory.getProducts() : new ArrayList<>());
+                inventory.setLastAuditDate(loadedInventory.getLastAuditDate() != null ? loadedInventory.getLastAuditDate() : new Date());
+                loadedAny = true;
             }
-        }
 
-        File customersFile = new File(CUSTOMERS_FILE);
-        if (customersFile.exists()) {
-            try (FileReader reader = new FileReader(customersFile)) {
-                Type listType = new TypeToken<ArrayList<Customer>>(){}.getType();
-                List<Customer> customers = gson.fromJson(reader, listType);
-                salesManagement.getCustomerDirectory().clear();
-                if (customers != null) {
-                    for (Customer c : customers) {
-                        if (c.getPurchaseHistory() == null) {
-                            c.setPurchaseHistory(new ArrayList<>());
-                        }
-                        salesManagement.getCustomerDirectory().add(c);
-                    }
-                    loadedAny = true;
-                }
-            } catch (IOException e) {
-                System.out.println("[ERROR JSON] Fallo al leer " + CUSTOMERS_FILE);
-            }
-        }
-
-        File invFile = new File(INVENTORY_FILE);
-        if (invFile.exists()) {
-            try (FileReader reader = new FileReader(invFile)) {
-                Inventory loadedInv = gson.fromJson(reader, Inventory.class);
-                if (loadedInv != null) {
-                    inventory.setProducts(loadedInv.getProducts() != null ? loadedInv.getProducts() : new ArrayList<>());
-                    if (loadedInv.getLastAuditDate() != null) {
-                        inventory.setLastAuditDate(loadedInv.getLastAuditDate());
-                    } else {
-                        inventory.setLastAuditDate(new Date());
-                    }
-                    loadedAny = true;
-                }
-            } catch (IOException e) {
-                System.out.println("[ERROR JSON] Fallo al leer " + INVENTORY_FILE);
-            }
-        }
-
-        File invoicesFile = new File(INVOICES_FILE);
-        if (invoicesFile.exists()) {
-            try (FileReader reader = new FileReader(invoicesFile)) {
-                InvoicesData db = gson.fromJson(reader, InvoicesData.class);
-                if (db != null) {
-                    salesManagement.setSystemId(db.systemId);
-                    if (db.commission >= 0) {
-                        salesManagement.setCommission(db.commission);
-                    }
-                    if (db.cashRegisterBalance >= 0) {
-                        salesManagement.setCashRegisterBalance(db.cashRegisterBalance);
-                    }
-                    salesManagement.getSalesRegistry().clear();
-                    if (db.salesRegistry != null) {
-                        for (Invoice inv : db.salesRegistry) {
-                            salesManagement.getSalesRegistry().add(inv);
-                            if (inv.getCustomer() != null && inv.getCustomer().getId() != null) {
-                                Customer registeredCustomer = salesManagement.findCustomerById(inv.getCustomer().getId());
-                                if (registeredCustomer != null) {
-                                    registeredCustomer.getInvoice(inv);
-                                }
-                            }
+            InvoicesData invoiceData = loadCollection(db, "invoices", InvoicesData.class);
+            if (invoiceData != null) {
+                salesManagement.setSystemId(invoiceData.systemId);
+                if (invoiceData.commission >= 0) salesManagement.setCommission(invoiceData.commission);
+                if (invoiceData.cashRegisterBalance >= 0) salesManagement.setCashRegisterBalance(invoiceData.cashRegisterBalance);
+                salesManagement.getSalesRegistry().clear();
+                if (invoiceData.salesRegistry != null) {
+                    for (Invoice invoice : invoiceData.salesRegistry) {
+                        salesManagement.getSalesRegistry().add(invoice);
+                        if (invoice.getCustomer() != null && invoice.getCustomer().getId() != null) {
+                            Customer registered = salesManagement.findCustomerById(invoice.getCustomer().getId());
+                            if (registered != null) registered.getInvoice(invoice);
                         }
                     }
-                    loadedAny = true;
                 }
-            } catch (IOException e) {
-                System.out.println("[ERROR JSON] Fallo al leer " + INVOICES_FILE);
+                loadedAny = true;
             }
-        }
 
-        File promoFile = new File(PROMOS_FILE);
-        if (promoFile.exists()) {
-            try (FileReader reader = new FileReader(promoFile)) {
-                PromotionCalendar loadedPromo = gson.fromJson(reader, PromotionCalendar.class);
-                if (loadedPromo != null) {
-                    if (loadedPromo.getBranchName() != null && !loadedPromo.getBranchName().trim().isEmpty()) {
-                        promotionCalendar.setBranchName(loadedPromo.getBranchName());
-                    }
-                    promotionCalendar.setBranchAddress(loadedPromo.getBranchAddress());
-                    if (loadedPromo.getContactPhone() != null && loadedPromo.getContactPhone().trim().matches("\\d+")) {
-                        promotionCalendar.setContactPhone(loadedPromo.getContactPhone());
-                    }
-                    if (loadedPromo.getOpeningHour() >= 0 && loadedPromo.getOpeningHour() <= 24) {
-                        promotionCalendar.setOpeningHour(loadedPromo.getOpeningHour());
-                    }
-                    if (loadedPromo.getClosingHour() >= 0 && loadedPromo.getClosingHour() <= 24) {
-                        promotionCalendar.setClosingHour(loadedPromo.getClosingHour());
-                    }
-                    promotionCalendar.setScheduledPromotions(
-                            loadedPromo.getScheduledPromotions() != null ? loadedPromo.getScheduledPromotions() : new ArrayList<>()
-                    );
-                    loadedAny = true;
-                }
-            } catch (IOException e) {
-                System.out.println("[ERROR JSON] Fallo al leer " + PROMOS_FILE);
+            PromotionCalendar loadedPromotions = loadCollection(db, "promotions", PromotionCalendar.class);
+            if (loadedPromotions != null) {
+                if (loadedPromotions.getBranchName() != null && !loadedPromotions.getBranchName().trim().isEmpty()) promotionCalendar.setBranchName(loadedPromotions.getBranchName());
+                promotionCalendar.setBranchAddress(loadedPromotions.getBranchAddress());
+                if (loadedPromotions.getContactPhone() != null && loadedPromotions.getContactPhone().trim().matches("\\d+")) promotionCalendar.setContactPhone(loadedPromotions.getContactPhone());
+                if (loadedPromotions.getOpeningHour() >= 0 && loadedPromotions.getOpeningHour() <= 24) promotionCalendar.setOpeningHour(loadedPromotions.getOpeningHour());
+                if (loadedPromotions.getClosingHour() >= 0 && loadedPromotions.getClosingHour() <= 24) promotionCalendar.setClosingHour(loadedPromotions.getClosingHour());
+                promotionCalendar.setScheduledPromotions(loadedPromotions.getScheduledPromotions() != null ? loadedPromotions.getScheduledPromotions() : new ArrayList<>());
+                loadedAny = true;
             }
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("No fue posible leer los datos de MongoDB Atlas: " + e.getMessage(), e);
         }
-
+        if (loadedAny) {
+            saveData(inventory, salesManagement, promotionCalendar);
+        }
         return loadedAny;
     }
 

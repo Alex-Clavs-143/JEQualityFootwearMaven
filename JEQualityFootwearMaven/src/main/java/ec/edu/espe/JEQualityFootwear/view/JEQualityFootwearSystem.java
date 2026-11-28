@@ -5,7 +5,7 @@ import ec.edu.espe.JEQualityFootwear.model.Category;
 import ec.edu.espe.JEQualityFootwear.model.Customer;
 import ec.edu.espe.JEQualityFootwear.model.Inventory;
 import ec.edu.espe.JEQualityFootwear.model.Invoice;
-import ec.edu.espe.JEQualityFootwear.model.JsonDataManager;
+import ec.edu.espe.JEQualityFootwear.model.MongoDataManager;
 import ec.edu.espe.JEQualityFootwear.model.Payment;
 import ec.edu.espe.JEQualityFootwear.model.Person;
 import ec.edu.espe.JEQualityFootwear.model.Product;
@@ -25,10 +25,16 @@ public class JEQualityFootwearSystem {
     private static final PromotionCalendar promotionCalendar = new PromotionCalendar("", "", "", 8, 20);
 
     public static void main(String[] args) {
-        if (JsonDataManager.loadData(inventory, salesManagement, promotionCalendar)) {
-            System.out.println("[SISTEMA] Datos cargados desde los archivos JSON modulares correctamente.");
-        } else {
-            System.out.println("[ERROR] No se encontraron los archivos JSON en la carpeta del proyecto.");
+        try {
+            if (MongoDataManager.loadData(inventory, salesManagement, promotionCalendar)) {
+                System.out.println("[SISTEMA] Datos cargados desde MongoDB Atlas correctamente.");
+            } else {
+                System.out.println("[SISTEMA] MongoDB Atlas está vacío; se iniciará con datos iniciales.");
+            }
+        } catch (RuntimeException e) {
+            System.out.println("[ERROR] " + e.getMessage());
+            System.out.println("[INFO] Configura MONGODB_URI y vuelve a iniciar el sistema.");
+            return;
         }
 
         boolean exitProgram = false;
@@ -55,8 +61,10 @@ public class JEQualityFootwearSystem {
                     System.out.println(promotionCalendar.getStoreStatusReport());
                     break;
                 case 0:
-                    saveCurrentState();
-                    System.out.println("Datos guardados en sus respectivos archivos JSON. Cerrando el sistema. Hasta pronto!");
+                    if (saveCurrentState()) {
+                        System.out.println("Datos guardados en MongoDB Atlas.");
+                    }
+                    System.out.println("Cerrando el sistema. Hasta pronto!");
                     exitProgram = true;
                     break;
                 default:
@@ -65,8 +73,14 @@ public class JEQualityFootwearSystem {
         }
     }
 
-    private static void saveCurrentState() {
-        JsonDataManager.saveData(inventory, salesManagement, promotionCalendar);
+    private static boolean saveCurrentState() {
+        try {
+            MongoDataManager.saveData(inventory, salesManagement, promotionCalendar);
+            return true;
+        } catch (RuntimeException e) {
+            System.out.println("[ERROR] No se pudieron guardar los datos en MongoDB Atlas: " + e.getMessage());
+            return false;
+        }
     }
 
     private static void handleLogin() {
@@ -107,7 +121,7 @@ public class JEQualityFootwearSystem {
             System.out.println("8.  Consultar rol de pagos y comisiones de vendedores");
             System.out.println("9.  Ver Registro de Ventas, Caja y Productos Mas Vendidos");
             System.out.println("10. Agregar nueva fecha de promocion/oferta");
-            System.out.println("11. Generar reportes en Excel (CSV) de los archivos JSON");
+            System.out.println("11. Generar reportes CSV de los datos del sistema");
             System.out.println("0.  Cerrar sesion");
             System.out.print("Seleccione una opcion: ");
 
@@ -818,13 +832,13 @@ public class JEQualityFootwearSystem {
     private static void generateCsvReportsMenu() {
         boolean back = false;
         while (!back) {
-            System.out.println("\n--- GENERAR REPORTES EN EXCEL (CSV) DESDE ARCHIVOS JSON ---");
-            System.out.println("1. Exportar Reporte de Administradores (admins.json -> reporte_admins.csv)");
-            System.out.println("2. Exportar Reporte de Vendedores y Comisiones (sellers.json -> reporte_sellers.csv)");
-            System.out.println("3. Exportar Reporte de Clientes (customers.json -> reporte_customers.csv)");
-            System.out.println("4. Exportar Reporte de Inventario y Stock (inventory.json -> reporte_inventory.csv)");
-            System.out.println("5. Exportar Reporte de Facturas y Ventas (invoices.json -> reporte_invoices.csv)");
-            System.out.println("6. Exportar Reporte de Promociones (promotions.json -> reporte_promotions.csv)");
+            System.out.println("\n--- GENERAR REPORTES CSV DESDE LOS DATOS DEL SISTEMA ---");
+            System.out.println("1. Exportar Reporte de Administradores (reporte_admins.csv)");
+            System.out.println("2. Exportar Reporte de Vendedores y Comisiones (reporte_sellers.csv)");
+            System.out.println("3. Exportar Reporte de Clientes (reporte_customers.csv)");
+            System.out.println("4. Exportar Reporte de Inventario y Stock (reporte_inventory.csv)");
+            System.out.println("5. Exportar Reporte de Facturas y Ventas (reporte_invoices.csv)");
+            System.out.println("6. Exportar Reporte de Promociones (reporte_promotions.csv)");
             System.out.println("7. Exportar TODOS los reportes a la vez");
             System.out.println("0. Volver al Panel de Administrador");
             System.out.print("Seleccione una opcion: ");
@@ -832,25 +846,25 @@ public class JEQualityFootwearSystem {
             int option = readInt();
             switch (option) {
                 case 1:
-                    JsonDataManager.exportAdminsToCsv(salesManagement);
+                    MongoDataManager.exportAdminsToCsv(salesManagement);
                     break;
                 case 2:
-                    JsonDataManager.exportSellersToCsv(salesManagement);
+                    MongoDataManager.exportSellersToCsv(salesManagement);
                     break;
                 case 3:
-                    JsonDataManager.exportCustomersToCsv(salesManagement);
+                    MongoDataManager.exportCustomersToCsv(salesManagement);
                     break;
                 case 4:
-                    JsonDataManager.exportInventoryToCsv(inventory);
+                    MongoDataManager.exportInventoryToCsv(inventory);
                     break;
                 case 5:
-                    JsonDataManager.exportInvoicesToCsv(salesManagement);
+                    MongoDataManager.exportInvoicesToCsv(salesManagement);
                     break;
                 case 6:
-                    JsonDataManager.exportPromotionsToCsv(promotionCalendar);
+                    MongoDataManager.exportPromotionsToCsv(promotionCalendar);
                     break;
                 case 7:
-                    JsonDataManager.exportAllToCsv(inventory, salesManagement, promotionCalendar);
+                    MongoDataManager.exportAllToCsv(inventory, salesManagement, promotionCalendar);
                     System.out.println("[SISTEMA] Todos los reportes CSV han sido generados en la carpeta raiz del proyecto.");
                     break;
                 case 0:
