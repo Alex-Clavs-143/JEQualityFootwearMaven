@@ -97,6 +97,15 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         }
     }
 
+    private void notifySingleReportExported(String fileName) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Reporte generado exitosamente en la carpeta raiz:\n" + fileName,
+                "Exportacion Individual CSV",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -135,7 +144,16 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         btnExportCsv = new javax.swing.JButton();
         menuBar = new javax.swing.JMenuBar();
         menuFile = new javax.swing.JMenu();
-        mniExportCsv = new javax.swing.JMenuItem();
+        menuReports = new javax.swing.JMenu();
+        mniExportAllCsv = new javax.swing.JMenuItem();
+        sepReports = new javax.swing.JPopupMenu.Separator();
+        mniExportProductsCsv = new javax.swing.JMenuItem();
+        mniExportStaffCsv = new javax.swing.JMenuItem();
+        mniExportCustomersCsv = new javax.swing.JMenuItem();
+        mniExportSalesCsv = new javax.swing.JMenuItem();
+        mniExportFinanceCsv = new javax.swing.JMenuItem();
+        mniExportPromosCsv = new javax.swing.JMenuItem();
+        sepFile = new javax.swing.JPopupMenu.Separator();
         mniLogout = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -476,7 +494,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         btnExportCsv.setBackground(new java.awt.Color(109, 25, 36));
         btnExportCsv.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnExportCsv.setForeground(new java.awt.Color(255, 255, 255));
-        btnExportCsv.setText("Exportar Reportes CSV");
+        btnExportCsv.setText("Exportar 6 Reportes CSV");
         btnExportCsv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnExportCsvActionPerformed(evt);
@@ -499,7 +517,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnDeletePromo, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnExportCsv, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(btnExportCsv, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(pnlSalesPromosLayout.createSequentialGroup()
                         .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 490, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -527,13 +545,67 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
         menuFile.setText("Archivo");
 
-        mniExportCsv.setText("Exportar Todos los Reportes CSV");
-        mniExportCsv.addActionListener(new java.awt.event.ActionListener() {
+        menuReports.setText("Reportes CSV");
+
+        mniExportAllCsv.setText("Exportar Todos (6 Reportes CSV)");
+        mniExportAllCsv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mniExportCsvActionPerformed(evt);
+                mniExportAllCsvActionPerformed(evt);
             }
         });
-        menuFile.add(mniExportCsv);
+        menuReports.add(mniExportAllCsv);
+        menuReports.add(sepReports);
+
+        mniExportProductsCsv.setText("1. Reporte de Inventario");
+        mniExportProductsCsv.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniExportProductsCsvActionPerformed(evt);
+            }
+        });
+        menuReports.add(mniExportProductsCsv);
+
+        mniExportStaffCsv.setText("2. Reporte de Administradores");
+        mniExportStaffCsv.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniExportStaffCsvActionPerformed(evt);
+            }
+        });
+        menuReports.add(mniExportStaffCsv);
+
+        mniExportCustomersCsv.setText("3. Reporte de Vendedores");
+        mniExportCustomersCsv.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniExportCustomersCsvActionPerformed(evt);
+            }
+        });
+        menuReports.add(mniExportCustomersCsv);
+
+        mniExportSalesCsv.setText("4. Reporte de Clientes");
+        mniExportSalesCsv.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniExportSalesCsvActionPerformed(evt);
+            }
+        });
+        menuReports.add(mniExportSalesCsv);
+
+        mniExportFinanceCsv.setText("5. Reporte de Facturas");
+        mniExportFinanceCsv.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniExportFinanceCsvActionPerformed(evt);
+            }
+        });
+        menuReports.add(mniExportFinanceCsv);
+
+        mniExportPromosCsv.setText("6. Reporte de Promociones");
+        mniExportPromosCsv.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniExportPromosCsvActionPerformed(evt);
+            }
+        });
+        menuReports.add(mniExportPromosCsv);
+
+        menuFile.add(menuReports);
+        menuFile.add(sepFile);
 
         mniLogout.setText("Cerrar Sesion");
         mniLogout.addActionListener(new java.awt.event.ActionListener() {
@@ -777,11 +849,11 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnAddPromoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromoActionPerformed
         try {
-            String startDate = JOptionPane.showInputDialog(this, "Fecha de INICIO (formato dia/mes/año, ej. 01/12/2026):");
+            String startDate = JOptionPane.showInputDialog(this, "Fecha de INICIO (formato dia/mes/anio, ej. 01/12/2026):");
             if (startDate == null || startDate.isBlank()) return;
             PromotionCalendar.parseStrictDate(startDate);
 
-            String endDate = JOptionPane.showInputDialog(this, "Fecha de FIN (formato dia/mes/año, ej. 15/12/2026):");
+            String endDate = JOptionPane.showInputDialog(this, "Fecha de FIN (formato dia/mes/anio, ej. 15/12/2026):");
             if (endDate == null || endDate.isBlank()) return;
             PromotionCalendar.formatRange(startDate, endDate);
 
@@ -812,11 +884,11 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         String currentModels = tblPromotions.getValueAt(row, 3).toString();
 
         try {
-            String newStart = JOptionPane.showInputDialog(this, "Fecha de INICIO (dia/mes/año):", currentStart);
+            String newStart = JOptionPane.showInputDialog(this, "Fecha de INICIO (dia/mes/anio):", currentStart);
             if (newStart == null || newStart.isBlank()) return;
             PromotionCalendar.parseStrictDate(newStart);
 
-            String newEnd = JOptionPane.showInputDialog(this, "Fecha de FIN (dia/mes/año):", currentEnd);
+            String newEnd = JOptionPane.showInputDialog(this, "Fecha de FIN (dia/mes/anio):", currentEnd);
             if (newEnd == null || newEnd.isBlank()) return;
             PromotionCalendar.formatRange(newStart, newEnd);
 
@@ -850,12 +922,47 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void btnExportCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportCsvActionPerformed
         controller.exportAllCsv();
-        JOptionPane.showMessageDialog(this, "Los 6 reportes CSV fueron generados en la carpeta raiz del proyecto.", "Exportacion Exitosa", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(
+                this,
+                "Los 6 reportes CSV fueron generados en la carpeta raiz del proyecto:\n"
+                + "- reporte_productos.csv\n"
+                + "- reporte_empleados.csv\n"
+                + "- reporte_clientes.csv\n"
+                + "- reporte_ventas.csv\n"
+                + "- reporte_resumen_financiero.csv\n"
+                + "- reporte_promociones.csv",
+                "Exportacion Completa Exitosa",
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }//GEN-LAST:event_btnExportCsvActionPerformed
 
-    private void mniExportCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportCsvActionPerformed
+    private void mniExportAllCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportAllCsvActionPerformed
         btnExportCsvActionPerformed(evt);
-    }//GEN-LAST:event_mniExportCsvActionPerformed
+    }//GEN-LAST:event_mniExportAllCsvActionPerformed
+
+    private void mniExportProductsCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportProductsCsvActionPerformed
+        notifySingleReportExported(controller.exportInventoryCsv());
+    }//GEN-LAST:event_mniExportProductsCsvActionPerformed
+
+    private void mniExportStaffCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportStaffCsvActionPerformed
+        notifySingleReportExported(controller.exportAdminsCsv());
+    }//GEN-LAST:event_mniExportStaffCsvActionPerformed
+
+    private void mniExportCustomersCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportCustomersCsvActionPerformed
+        notifySingleReportExported(controller.exportSellersCsv());
+    }//GEN-LAST:event_mniExportCustomersCsvActionPerformed
+
+    private void mniExportSalesCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportSalesCsvActionPerformed
+        notifySingleReportExported(controller.exportCustomersCsv());
+    }//GEN-LAST:event_mniExportSalesCsvActionPerformed
+
+    private void mniExportFinanceCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportFinanceCsvActionPerformed
+        notifySingleReportExported(controller.exportInvoicesCsv());
+    }//GEN-LAST:event_mniExportFinanceCsvActionPerformed
+
+    private void mniExportPromosCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportPromosCsvActionPerformed
+        notifySingleReportExported(controller.exportPromotionsCsv());
+    }//GEN-LAST:event_mniExportPromosCsvActionPerformed
 
     private void mniLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniLogoutActionPerformed
         btnLogoutActionPerformed(evt);
@@ -885,13 +992,22 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private javax.swing.JLabel lblWelcome;
     private javax.swing.JMenuBar menuBar;
     private javax.swing.JMenu menuFile;
-    private javax.swing.JMenuItem mniExportCsv;
+    private javax.swing.JMenu menuReports;
+    private javax.swing.JMenuItem mniExportAllCsv;
+    private javax.swing.JMenuItem mniExportCustomersCsv;
+    private javax.swing.JMenuItem mniExportFinanceCsv;
+    private javax.swing.JMenuItem mniExportProductsCsv;
+    private javax.swing.JMenuItem mniExportPromosCsv;
+    private javax.swing.JMenuItem mniExportSalesCsv;
+    private javax.swing.JMenuItem mniExportStaffCsv;
     private javax.swing.JMenuItem mniLogout;
     private javax.swing.JPanel pnlCustomers;
     private javax.swing.JPanel pnlInventory;
     private javax.swing.JPanel pnlSalesPromos;
     private javax.swing.JPanel pnlStaff;
     private javax.swing.JPanel pnlTop;
+    private javax.swing.JPopupMenu.Separator sepFile;
+    private javax.swing.JPopupMenu.Separator sepReports;
     private javax.swing.JTabbedPane tabMain;
     private javax.swing.JTable tblCustomers;
     private javax.swing.JTable tblInvoices;

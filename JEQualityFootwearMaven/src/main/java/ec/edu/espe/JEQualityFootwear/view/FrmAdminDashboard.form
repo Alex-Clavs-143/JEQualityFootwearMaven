@@ -9,13 +9,72 @@
             <Property name="text" type="java.lang.String" value="Archivo"/>
           </Properties>
           <SubComponents>
-            <MenuItem class="javax.swing.JMenuItem" name="mniExportCsv">
+            <Menu class="javax.swing.JMenu" name="menuReports">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Exportar Todos los Reportes CSV"/>
+                <Property name="text" type="java.lang.String" value="Reportes CSV"/>
               </Properties>
-              <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniExportCsvActionPerformed"/>
-              </Events>
+              <SubComponents>
+                <MenuItem class="javax.swing.JMenuItem" name="mniExportAllCsv">
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="Exportar Todos (6 Reportes CSV)"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniExportAllCsvActionPerformed"/>
+                  </Events>
+                </MenuItem>
+                <MenuItem class="javax.swing.JPopupMenu$Separator" name="sepReports">
+                </MenuItem>
+                <MenuItem class="javax.swing.JMenuItem" name="mniExportProductsCsv">
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="1. Reporte de Inventario y Productos"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniExportProductsCsvActionPerformed"/>
+                  </Events>
+                </MenuItem>
+                <MenuItem class="javax.swing.JMenuItem" name="mniExportStaffCsv">
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="2. Reporte de Empleados y Rol de Pagos"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniExportStaffCsvActionPerformed"/>
+                  </Events>
+                </MenuItem>
+                <MenuItem class="javax.swing.JMenuItem" name="mniExportCustomersCsv">
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="3. Reporte de Clientes Registrados"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniExportCustomersCsvActionPerformed"/>
+                  </Events>
+                </MenuItem>
+                <MenuItem class="javax.swing.JMenuItem" name="mniExportSalesCsv">
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="4. Reporte de Ventas y Facturas"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniExportSalesCsvActionPerformed"/>
+                  </Events>
+                </MenuItem>
+                <MenuItem class="javax.swing.JMenuItem" name="mniExportFinanceCsv">
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="5. Reporte de Resumen Financiero"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniExportFinanceCsvActionPerformed"/>
+                  </Events>
+                </MenuItem>
+                <MenuItem class="javax.swing.JMenuItem" name="mniExportPromosCsv">
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="6. Reporte de Promociones"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniExportPromosCsvActionPerformed"/>
+                  </Events>
+                </MenuItem>
+              </SubComponents>
+            </Menu>
+            <MenuItem class="javax.swing.JPopupMenu$Separator" name="sepFile">
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mniLogout">
               <Properties>
@@ -523,12 +582,12 @@
                               <EmptySpace max="-2" attributes="0"/>
                               <Component id="btnDeletePromo" min="-2" pref="140" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
-                              <Component id="btnExportCsv" min="-2" pref="160" max="-2" attributes="0"/>
+                              <Component id="btnExportCsv" min="-2" pref="175" max="-2" attributes="0"/>
                           </Group>
                           <Group type="102" attributes="0">
                               <Component id="jScrollPane4" min="-2" pref="490" max="-2" attributes="0"/>
                               <EmptySpace type="unrelated" max="-2" attributes="0"/>
-                              <Component id="jScrollPane5" max="32767" attributes="0"/>
+                              <Component id="jScrollPane5" pref="446" max="32767" attributes="0"/>
                           </Group>
                       </Group>
                       <EmptySpace max="-2" attributes="0"/>
@@ -669,7 +728,7 @@
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="ff" green="ff" red="ff" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="Exportar Reportes CSV"/>
+                <Property name="text" type="java.lang.String" value="Exportar 6 Reportes CSV"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnExportCsvActionPerformed"/>
