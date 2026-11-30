@@ -30,27 +30,27 @@
       "productId": "ZAP-003",
       "name": "Botin Elegante Tacon",
       "price": 78.0,
-      "currentStock": 6,
+      "currentStock": 5,
       "category": {
         "productCategoryName": "Botas de Cuero",
         "gender": "Mujeres"
       },
       "color": "Cafe",
       "size": 37,
-      "unitsSold": 0
+      "unitsSold": 1
     },
     {
       "productId": "ZAP-004",
       "name": "Mocasin Confort Dama",
       "price": 48.0,
-      "currentStock": 10,
+      "currentStock": 9,
       "category": {
         "productCategoryName": "Calzado Casual",
         "gender": "Mujeres"
       },
       "color": "Beige",
       "size": 38,
-      "unitsSold": 0
+      "unitsSold": 1
     },
     {
       "productId": "ZAP-005",

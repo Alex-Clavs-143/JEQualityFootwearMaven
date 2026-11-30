@@ -1,0 +1,55 @@
+package ec.edu.espe.JEQualityFootwear.controller;
+
+import ec.edu.espe.JEQualityFootwear.model.*;
+
+public class SystemController {
+
+    private static SystemController instance;
+    private final Inventory inventory;
+    private final SalesManagement salesManagement;
+    private final PromotionCalendar promotionCalendar;
+
+    private SystemController() {
+        this.inventory = new Inventory();
+        this.salesManagement = new SalesManagement(101, 0.05f, 460.0f);
+        this.promotionCalendar = new PromotionCalendar("Matriz Quito", "Av. Amazonas y Naciones Unidas", "0998765432", 8, 20);
+        JsonDataManager.loadData(inventory, salesManagement, promotionCalendar);
+    }
+
+    public static synchronized SystemController getInstance() {
+        if (instance == null) {
+            instance = new SystemController();
+        }
+        return instance;
+    }
+
+    public void saveAll() {
+        JsonDataManager.saveData(inventory, salesManagement, promotionCalendar);
+    }
+
+    public void exportAllCsv() {
+        JsonDataManager.exportAllToCsv(inventory, salesManagement, promotionCalendar);
+    }
+
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    public SalesManagement getSalesManagement() {
+        return salesManagement;
+    }
+
+    public PromotionCalendar getPromotionCalendar() {
+        return promotionCalendar;
+    }
+
+    public static boolean isValidEcuadorIdOrRuc(String id) {
+        if (id == null || !id.matches("\\d+")) return false;
+        if (id.length() == 10) return true;
+        return id.length() == 13 && id.endsWith("001");
+    }
+
+    public static boolean isValidPhone(String phone) {
+        return phone != null && phone.matches("\\d{10}");
+    }
+}

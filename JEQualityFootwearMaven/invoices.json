@@ -1,7 +1,7 @@
 {
   "systemId": 101,
   "commission": 0.05,
-  "cashRegisterBalance": 424.25,
+  "cashRegisterBalance": 569.15,
   "salesRegistry": [
     {
       "invoiceNumber": "001-001-000001",
@@ -149,6 +149,104 @@
       "cashTendered": 100.0,
       "changeDue": 25.25,
       "issuanceChannel": "FISICA IMPRESA + ELECTRONICA (PDF VIA EMAIL)"
+    },
+    {
+      "invoiceNumber": "001-001-000004",
+      "date": "27/11/2026 23:25:07",
+      "customer": {
+        "customerCode": 1002,
+        "id": "1717171717",
+        "name": "Pauline Caoronel",
+        "phoneNumber": "0998765432",
+        "email": "sd",
+        "username": "cli1002",
+        "password": "1234"
+      },
+      "seller": {
+        "accumulatedCommission": 10.4,
+        "completedSalesCount": 3,
+        "employeeCode": 202,
+        "salary": 460.0,
+        "id": "1730000003",
+        "name": "David Clavon",
+        "phoneNumber": "0995556667",
+        "email": "david.clavon@espe.edu.ec",
+        "username": "david",
+        "password": "1234"
+      },
+      "purchasedItems": [
+        {
+          "productId": "ZAP-003",
+          "name": "Botin Elegante Tacon",
+          "price": 78.0,
+          "currentStock": 5,
+          "category": {
+            "productCategoryName": "Botas de Cuero",
+            "gender": "Mujeres"
+          },
+          "color": "Cafe",
+          "size": 37,
+          "unitsSold": 1
+        }
+      ],
+      "purchasedItemQuantities": [
+        1
+      ],
+      "subtotal": 78.0,
+      "vatAmount": 11.700001,
+      "totalAmount": 89.7,
+      "cashTendered": 185.0,
+      "changeDue": 95.3,
+      "issuanceChannel": "FISICA (IMPRESA EN CAJA)"
+    },
+    {
+      "invoiceNumber": "001-001-000005",
+      "date": "29/11/2026 22:13:52",
+      "customer": {
+        "customerCode": 1002,
+        "id": "1717171717",
+        "name": "Pauline Caoronel",
+        "phoneNumber": "0998765432",
+        "email": "sd",
+        "username": "cli1002",
+        "password": "1234"
+      },
+      "seller": {
+        "accumulatedCommission": 12.799999,
+        "completedSalesCount": 4,
+        "employeeCode": 202,
+        "salary": 460.0,
+        "id": "1730000003",
+        "name": "David Clavon",
+        "phoneNumber": "0995556667",
+        "email": "david.clavon@espe.edu.ec",
+        "username": "david",
+        "password": "1234"
+      },
+      "purchasedItems": [
+        {
+          "productId": "ZAP-004",
+          "name": "Mocasin Confort Dama",
+          "price": 48.0,
+          "currentStock": 9,
+          "category": {
+            "productCategoryName": "Calzado Casual",
+            "gender": "Mujeres"
+          },
+          "color": "Beige",
+          "size": 38,
+          "unitsSold": 1
+        }
+      ],
+      "purchasedItemQuantities": [
+        1
+      ],
+      "subtotal": 48.0,
+      "vatAmount": 7.2000003,
+      "totalAmount": 55.2,
+      "cashTendered": 60.0,
+      "changeDue": 4.799999,
+      "issuanceChannel": "FISICA (IMPRESA EN CAJA)"
     }
   ]
 }

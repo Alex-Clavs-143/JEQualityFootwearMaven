@@ -1,8 +1,10 @@
+C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\controller\SystemController.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Admin.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Category.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Customer.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Inventory.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Invoice.java
+C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\JsonDataManager.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\MongoDataManager.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Payment.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Person.java
@@ -11,4 +13,10 @@ C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\e
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\SalesManagement.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\Seller.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\model\StaffMember.java
+C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard.java
+C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\view\FrmCustomerDashboard.java
+C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\view\FrmLogin.java
+C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\view\FrmRegisterCustomer.java
+C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\view\FrmSellerDashboard.java
+C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\view\FrmSplash.java
 C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\src\main\java\ec\edu\espe\JEQualityFootwear\view\JEQualityFootwearSystem.java
