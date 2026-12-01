@@ -4,14 +4,14 @@
       "productId": "ZAP-001",
       "name": "Oxford Clasico Cuero",
       "price": 65.0,
-      "currentStock": 9,
+      "currentStock": 8,
       "category": {
         "productCategoryName": "Calzado Formal",
         "gender": "Hombres"
       },
       "color": "Negro",
       "size": 41,
-      "unitsSold": 3
+      "unitsSold": 4
     },
     {
       "productId": "ZAP-002",
@@ -56,14 +56,14 @@
       "productId": "ZAP-005",
       "name": "Zapato Escolar Reforzado",
       "price": 34.0,
-      "currentStock": 15,
+      "currentStock": 13,
       "category": {
         "productCategoryName": "Calzado Escolar",
         "gender": "Ninos"
       },
       "color": "Negro",
       "size": 33,
-      "unitsSold": 0
+      "unitsSold": 2
     },
     {
       "productId": "ACC-001",

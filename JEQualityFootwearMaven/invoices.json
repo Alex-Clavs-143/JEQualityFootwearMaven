@@ -1,7 +1,7 @@
 {
   "systemId": 101,
   "commission": 0.05,
-  "cashRegisterBalance": 569.15,
+  "cashRegisterBalance": 722.10004,
   "salesRegistry": [
     {
       "invoiceNumber": "001-001-000001",
@@ -247,6 +247,69 @@
       "cashTendered": 60.0,
       "changeDue": 4.799999,
       "issuanceChannel": "FISICA (IMPRESA EN CAJA)"
+    },
+    {
+      "invoiceNumber": "001-001-000006",
+      "date": "01/12/2026 15:45:12",
+      "customer": {
+        "customerCode": 1003,
+        "id": "1717171717",
+        "name": "Erick Caiza",
+        "phoneNumber": "0987654321",
+        "email": "erick@c.c",
+        "username": "erick",
+        "password": "1234"
+      },
+      "seller": {
+        "accumulatedCommission": 9.9,
+        "completedSalesCount": 2,
+        "employeeCode": 201,
+        "salary": 460.0,
+        "id": "1720000002",
+        "name": "Henry Chalcualan",
+        "phoneNumber": "0993334445",
+        "email": "henry.chalcualan@espe.edu.ec",
+        "username": "henry",
+        "password": "1234"
+      },
+      "purchasedItems": [
+        {
+          "productId": "ZAP-001",
+          "name": "Oxford Clasico Cuero",
+          "price": 65.0,
+          "currentStock": 8,
+          "category": {
+            "productCategoryName": "Calzado Formal",
+            "gender": "Hombres"
+          },
+          "color": "Negro",
+          "size": 41,
+          "unitsSold": 4
+        },
+        {
+          "productId": "ZAP-005",
+          "name": "Zapato Escolar Reforzado",
+          "price": 34.0,
+          "currentStock": 13,
+          "category": {
+            "productCategoryName": "Calzado Escolar",
+            "gender": "Ninos"
+          },
+          "color": "Negro",
+          "size": 33,
+          "unitsSold": 2
+        }
+      ],
+      "purchasedItemQuantities": [
+        1,
+        2
+      ],
+      "subtotal": 133.0,
+      "vatAmount": 19.95,
+      "totalAmount": 152.95,
+      "cashTendered": 155.0,
+      "changeDue": 2.050003,
+      "issuanceChannel": "ELECTRONICA (PDF VIA EMAIL)"
     }
   ]
 }

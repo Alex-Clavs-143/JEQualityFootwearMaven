@@ -9,15 +9,6 @@
     "password": "1234"
   },
   {
-    "customerCode": 1002,
-    "id": "1717171717",
-    "name": "Pauline Caoronel",
-    "phoneNumber": "0998765432",
-    "email": "sd",
-    "username": "cli1002",
-    "password": "1234"
-  },
-  {
     "customerCode": 1003,
     "id": "1234567890",
     "name": "prueba1",
@@ -25,5 +16,14 @@
     "email": "prueba1@gmail.com",
     "username": "prueba1.1",
     "password": "1234567890"
+  },
+  {
+    "customerCode": 1003,
+    "id": "1717171717",
+    "name": "Erick Caiza",
+    "phoneNumber": "0987654321",
+    "email": "erick@c.c",
+    "username": "erick",
+    "password": "1234"
   }
 ]
