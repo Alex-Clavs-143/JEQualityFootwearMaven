@@ -1,7 +1,7 @@
 {
   "systemId": 101,
   "commission": 0.05,
-  "cashRegisterBalance": 722.10004,
+  "cashRegisterBalance": 796.85004,
   "salesRegistry": [
     {
       "invoiceNumber": "001-001-000001",
@@ -310,6 +310,55 @@
       "cashTendered": 155.0,
       "changeDue": 2.050003,
       "issuanceChannel": "ELECTRONICA (PDF VIA EMAIL)"
+    },
+    {
+      "invoiceNumber": "001-001-000007",
+      "date": "01/12/2026 18:15:59",
+      "customer": {
+        "customerCode": 1003,
+        "id": "1717171717",
+        "name": "Erick Caiza",
+        "phoneNumber": "0987654321",
+        "email": "erick@c.c",
+        "username": "erick",
+        "password": "1234"
+      },
+      "seller": {
+        "accumulatedCommission": 13.15,
+        "completedSalesCount": 3,
+        "employeeCode": 201,
+        "salary": 460.0,
+        "id": "1720000002",
+        "name": "Henry Chalcualan",
+        "phoneNumber": "0993334445",
+        "email": "henry.chalcualan@espe.edu.ec",
+        "username": "henry",
+        "password": "1234"
+      },
+      "purchasedItems": [
+        {
+          "productId": "ZAP-001",
+          "name": "Oxford Clasico Cuero",
+          "price": 65.0,
+          "currentStock": 7,
+          "category": {
+            "productCategoryName": "Calzado Formal",
+            "gender": "Hombres"
+          },
+          "color": "Negro",
+          "size": 41,
+          "unitsSold": 5
+        }
+      ],
+      "purchasedItemQuantities": [
+        1
+      ],
+      "subtotal": 65.0,
+      "vatAmount": 9.75,
+      "totalAmount": 74.75,
+      "cashTendered": 75.0,
+      "changeDue": 0.25,
+      "issuanceChannel": "FISICA (IMPRESA EN CAJA)"
     }
   ]
 }
