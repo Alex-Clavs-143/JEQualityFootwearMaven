@@ -13,7 +13,7 @@ public class SystemController {
         this.inventory = new Inventory();
         this.salesManagement = new SalesManagement(101, 0.05f, 460.0f);
         this.promotionCalendar = new PromotionCalendar("Matriz Quito", "Av. Amazonas y Naciones Unidas", "0998765432", 8, 20);
-        JsonDataManager.loadData(inventory, salesManagement, promotionCalendar);
+        MongoDataManager.loadData(inventory, salesManagement, promotionCalendar);
     }
 
     public static synchronized SystemController getInstance() {
@@ -24,41 +24,41 @@ public class SystemController {
     }
 
     public void saveAll() {
-        JsonDataManager.saveData(inventory, salesManagement, promotionCalendar);
+        MongoDataManager.saveData(inventory, salesManagement, promotionCalendar);
     }
 
     public String exportInventoryCsv() {
-        JsonDataManager.exportInventoryToCsv(inventory);
+        MongoDataManager.exportInventoryToCsv(inventory);
         return "reporte_inventario.csv";
     }
 
     public String exportAdminsCsv() {
-        JsonDataManager.exportAdminsToCsv(salesManagement);
+        MongoDataManager.exportAdminsToCsv(salesManagement);
         return "reporte_administradores.csv";
     }
 
     public String exportSellersCsv() {
-        JsonDataManager.exportSellersToCsv(salesManagement);
+        MongoDataManager.exportSellersToCsv(salesManagement);
         return "reporte_vendedores.csv";
     }
 
     public String exportCustomersCsv() {
-        JsonDataManager.exportCustomersToCsv(salesManagement);
+        MongoDataManager.exportCustomersToCsv(salesManagement);
         return "reporte_clientes.csv";
     }
 
     public String exportInvoicesCsv() {
-        JsonDataManager.exportInvoicesToCsv(salesManagement);
+        MongoDataManager.exportInvoicesToCsv(salesManagement);
         return "reporte_facturas.csv";
     }
 
     public String exportPromotionsCsv() {
-        JsonDataManager.exportPromotionsToCsv(promotionCalendar);
+        MongoDataManager.exportPromotionsToCsv(promotionCalendar);
         return "reporte_promociones.csv";
     }
 
     public void exportAllCsv() {
-        JsonDataManager.exportAllToCsv(inventory, salesManagement, promotionCalendar);
+        MongoDataManager.exportAllToCsv(inventory, salesManagement, promotionCalendar);
     }
 
     public Inventory getInventory() {

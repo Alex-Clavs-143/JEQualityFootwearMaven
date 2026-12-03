@@ -13,6 +13,7 @@ public class FrmLogin extends javax.swing.JFrame {
         this.controller = SystemController.getInstance();
         initComponents();
         setLocationRelativeTo(null);
+        setupPasswordToggle();
         refreshStoreStatus();
     }
 
@@ -20,6 +21,73 @@ public class FrmLogin extends javax.swing.JFrame {
         PromotionCalendar cal = controller.getPromotionCalendar();
         String estado = cal.isStoreOpen() ? "TIENDA ABIERTA (" + cal.getOpeningHour() + ":00 - " + cal.getClosingHour() + ":00)" : "TIENDA CERRADA";
         lblStoreStatus.setText("Sucursal: " + cal.getBranchName() + " | " + estado);
+    }
+
+    
+    private void setupPasswordToggle() {
+        final char defaultEchoChar = txtPassword.getEchoChar();
+        final java.awt.Color wineColor = new java.awt.Color(109, 25, 36);
+        final java.awt.Color goldColor = new java.awt.Color(196, 152, 59);
+
+        javax.swing.JToggleButton btnTogglePwd = new javax.swing.JToggleButton();
+        btnTogglePwd.setToolTipText("Mostrar / Ocultar contraseña");
+        btnTogglePwd.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnTogglePwd.setFocusPainted(false);
+        btnTogglePwd.setBorderPainted(false);
+        btnTogglePwd.setContentAreaFilled(false);
+        btnTogglePwd.setPreferredSize(new java.awt.Dimension(30, 24));
+
+        javax.swing.Icon eyeClosedIcon = new javax.swing.Icon() {
+            @Override public int getIconWidth() { return 20; }
+            @Override public int getIconHeight() { return 16; }
+            @Override public void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(wineColor);
+                g2.setStroke(new java.awt.BasicStroke(1.8f));
+                g2.drawArc(x + 2, y + 3, 16, 10, 0, 180);
+                g2.drawArc(x + 2, y + 3, 16, 10, 180, 180);
+                g2.fillOval(x + 7, y + 5, 6, 6);
+                g2.setColor(goldColor);
+                g2.drawLine(x + 3, y + 13, x + 17, y + 3);
+                g2.dispose();
+            }
+        };
+
+        javax.swing.Icon eyeOpenIcon = new javax.swing.Icon() {
+            @Override public int getIconWidth() { return 20; }
+            @Override public int getIconHeight() { return 16; }
+            @Override public void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(goldColor);
+                g2.setStroke(new java.awt.BasicStroke(1.8f));
+                g2.drawArc(x + 2, y + 3, 16, 10, 0, 180);
+                g2.drawArc(x + 2, y + 3, 16, 10, 180, 180);
+                g2.setColor(wineColor);
+                g2.fillOval(x + 7, y + 5, 6, 6);
+                g2.dispose();
+            }
+        };
+
+        btnTogglePwd.setIcon(eyeClosedIcon);
+        btnTogglePwd.setSelectedIcon(eyeOpenIcon);
+
+        btnTogglePwd.addActionListener(e -> {
+            if (btnTogglePwd.isSelected()) {
+                txtPassword.setEchoChar((char) 0);
+            } else {
+                txtPassword.setEchoChar(defaultEchoChar);
+            }
+        });
+
+        txtPassword.setLayout(new java.awt.BorderLayout());
+        txtPassword.add(btnTogglePwd, java.awt.BorderLayout.EAST);
+        javax.swing.border.Border currentBorder = txtPassword.getBorder();
+        javax.swing.border.Border rightMargin = javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 32);
+        txtPassword.setBorder(currentBorder != null
+            ? javax.swing.BorderFactory.createCompoundBorder(currentBorder, rightMargin)
+            : rightMargin);
     }
 
     @SuppressWarnings("unchecked")
@@ -45,6 +113,7 @@ public class FrmLogin extends javax.swing.JFrame {
         setResizable(false);
 
         pnlHeader.setBackground(new java.awt.Color(109, 25, 36));
+        pnlHeader.setForeground(new java.awt.Color(255, 255, 255));
 
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 21)); // NOI18N
         lblTitle.setForeground(new java.awt.Color(255, 255, 255));
@@ -63,7 +132,7 @@ public class FrmLogin extends javax.swing.JFrame {
             .addGroup(pnlHeaderLayout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle, javax.swing.GroupLayout.DEFAULT_SIZE, 428, Short.MAX_VALUE)
+                    .addComponent(lblTitle, javax.swing.GroupLayout.DEFAULT_SIZE, 421, Short.MAX_VALUE)
                     .addComponent(lblSubtitle, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
@@ -78,6 +147,7 @@ public class FrmLogin extends javax.swing.JFrame {
         );
 
         pnlAccentLine.setBackground(new java.awt.Color(196, 152, 59));
+        pnlAccentLine.setForeground(new java.awt.Color(58, 42, 40));
 
         javax.swing.GroupLayout pnlAccentLineLayout = new javax.swing.GroupLayout(pnlAccentLine);
         pnlAccentLine.setLayout(pnlAccentLineLayout);
@@ -91,6 +161,7 @@ public class FrmLogin extends javax.swing.JFrame {
         );
 
         pnlBody.setBackground(new java.awt.Color(255, 255, 255));
+        pnlBody.setForeground(new java.awt.Color(58, 42, 40));
 
         lblUser.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblUser.setForeground(new java.awt.Color(109, 25, 36));
@@ -100,7 +171,7 @@ public class FrmLogin extends javax.swing.JFrame {
 
         lblPass.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblPass.setForeground(new java.awt.Color(109, 25, 36));
-        lblPass.setText("Contrasena:");
+        lblPass.setText("Contraseña:");
 
         txtPassword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtPassword.addActionListener(new java.awt.event.ActionListener() {
@@ -110,6 +181,7 @@ public class FrmLogin extends javax.swing.JFrame {
         });
 
         btnLogin.setBackground(new java.awt.Color(109, 25, 36));
+        btnLogin.setForeground(new java.awt.Color(255, 255, 255));
         btnLogin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnLogin.setForeground(new java.awt.Color(255, 255, 255));
         btnLogin.setText("INICIAR SESION");
@@ -120,6 +192,7 @@ public class FrmLogin extends javax.swing.JFrame {
         });
 
         btnRegister.setBackground(new java.awt.Color(196, 152, 59));
+        btnRegister.setForeground(new java.awt.Color(58, 42, 40));
         btnRegister.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnRegister.setForeground(new java.awt.Color(58, 42, 40));
         btnRegister.setText("Crear Cuenta Cliente");
@@ -130,6 +203,7 @@ public class FrmLogin extends javax.swing.JFrame {
         });
 
         btnPromotions.setBackground(new java.awt.Color(248, 245, 242));
+        btnPromotions.setForeground(new java.awt.Color(58, 42, 40));
         btnPromotions.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnPromotions.setForeground(new java.awt.Color(109, 25, 36));
         btnPromotions.setText("Promociones y Horarios");
@@ -161,7 +235,7 @@ public class FrmLogin extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnPromotions, javax.swing.GroupLayout.PREFERRED_SIZE, 173, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(lblStoreStatus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(45, Short.MAX_VALUE))
+                .addContainerGap(38, Short.MAX_VALUE))
         );
         pnlBodyLayout.setVerticalGroup(
             pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -170,13 +244,13 @@ public class FrmLogin extends javax.swing.JFrame {
                 .addComponent(lblUser)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(16, 16, 16)
+                .addGap(18, 18, 18)
                 .addComponent(lblPass)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(24, 24, 24)
                 .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(16, 16, 16)
+                .addGap(18, 18, 18)
                 .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnRegister, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnPromotions, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))

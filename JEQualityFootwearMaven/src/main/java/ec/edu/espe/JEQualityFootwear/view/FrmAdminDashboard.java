@@ -160,12 +160,14 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         setTitle("Panel de Administracion - Jorge Enriquez");
 
         pnlTop.setBackground(new java.awt.Color(109, 25, 36));
+        pnlTop.setForeground(new java.awt.Color(255, 255, 255));
 
         lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
         lblWelcome.setForeground(new java.awt.Color(255, 255, 255));
         lblWelcome.setText("Panel Administrador");
 
         btnLogout.setBackground(new java.awt.Color(196, 152, 59));
+        btnLogout.setForeground(new java.awt.Color(58, 42, 40));
         btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnLogout.setForeground(new java.awt.Color(58, 42, 40));
         btnLogout.setText("Cerrar Sesion");
@@ -197,6 +199,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         );
 
         pnlInventory.setBackground(new java.awt.Color(255, 255, 255));
+        pnlInventory.setForeground(new java.awt.Color(58, 42, 40));
 
         tblProducts.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {},
@@ -215,6 +218,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jScrollPane1.setViewportView(tblProducts);
 
         btnAddProduct.setBackground(new java.awt.Color(109, 25, 36));
+        btnAddProduct.setForeground(new java.awt.Color(255, 255, 255));
         btnAddProduct.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAddProduct.setForeground(new java.awt.Color(255, 255, 255));
         btnAddProduct.setText("+ Nuevo Producto");
@@ -225,6 +229,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnEditProduct.setBackground(new java.awt.Color(248, 245, 242));
+        btnEditProduct.setForeground(new java.awt.Color(58, 42, 40));
         btnEditProduct.setText("Editar Seleccionado");
         btnEditProduct.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -233,6 +238,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnDeleteProduct.setBackground(new java.awt.Color(248, 245, 242));
+        btnDeleteProduct.setForeground(new java.awt.Color(58, 42, 40));
         btnDeleteProduct.setText("Eliminar Producto");
         btnDeleteProduct.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -241,6 +247,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnAuditStock.setBackground(new java.awt.Color(196, 152, 59));
+        btnAuditStock.setForeground(new java.awt.Color(58, 42, 40));
         btnAuditStock.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAuditStock.setForeground(new java.awt.Color(58, 42, 40));
         btnAuditStock.setText("Auditoria Fisica de Stock");
@@ -285,6 +292,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         tabMain.addTab("Inventario y Catalogo", pnlInventory);
 
         pnlStaff.setBackground(new java.awt.Color(255, 255, 255));
+        pnlStaff.setForeground(new java.awt.Color(58, 42, 40));
 
         tblStaff.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {},
@@ -303,6 +311,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jScrollPane2.setViewportView(tblStaff);
 
         btnAddStaff.setBackground(new java.awt.Color(109, 25, 36));
+        btnAddStaff.setForeground(new java.awt.Color(255, 255, 255));
         btnAddStaff.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAddStaff.setForeground(new java.awt.Color(255, 255, 255));
         btnAddStaff.setText("+ Agregar Empleado");
@@ -313,6 +322,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnEditStaff.setBackground(new java.awt.Color(248, 245, 242));
+        btnEditStaff.setForeground(new java.awt.Color(58, 42, 40));
         btnEditStaff.setText("Editar Sueldo / Clave");
         btnEditStaff.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -321,6 +331,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnDeleteStaff.setBackground(new java.awt.Color(248, 245, 242));
+        btnDeleteStaff.setForeground(new java.awt.Color(58, 42, 40));
         btnDeleteStaff.setText("Dar de Baja Empleado");
         btnDeleteStaff.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -361,6 +372,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         tabMain.addTab("Empleados y Rol de Pagos", pnlStaff);
 
         pnlCustomers.setBackground(new java.awt.Color(255, 255, 255));
+        pnlCustomers.setForeground(new java.awt.Color(58, 42, 40));
 
         tblCustomers.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {},
@@ -379,6 +391,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jScrollPane3.setViewportView(tblCustomers);
 
         btnResetPass.setBackground(new java.awt.Color(196, 152, 59));
+        btnResetPass.setForeground(new java.awt.Color(58, 42, 40));
         btnResetPass.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnResetPass.setForeground(new java.awt.Color(58, 42, 40));
         btnResetPass.setText("Restablecer Contrasena");
@@ -389,6 +402,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnDeleteCustomer.setBackground(new java.awt.Color(248, 245, 242));
+        btnDeleteCustomer.setForeground(new java.awt.Color(58, 42, 40));
         btnDeleteCustomer.setText("Eliminar Cuenta Cliente");
         btnDeleteCustomer.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -426,6 +440,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         tabMain.addTab("Clientes Registrados", pnlCustomers);
 
         pnlSalesPromos.setBackground(new java.awt.Color(255, 255, 255));
+        pnlSalesPromos.setForeground(new java.awt.Color(58, 42, 40));
 
         lblCashRegister.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblCashRegister.setForeground(new java.awt.Color(109, 25, 36));
@@ -464,6 +479,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jScrollPane5.setViewportView(tblPromotions);
 
         btnAddPromo.setBackground(new java.awt.Color(196, 152, 59));
+        btnAddPromo.setForeground(new java.awt.Color(58, 42, 40));
         btnAddPromo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAddPromo.setForeground(new java.awt.Color(58, 42, 40));
         btnAddPromo.setText("+ Agregar Promocion");
@@ -474,6 +490,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnEditPromo.setBackground(new java.awt.Color(248, 245, 242));
+        btnEditPromo.setForeground(new java.awt.Color(58, 42, 40));
         btnEditPromo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnEditPromo.setForeground(new java.awt.Color(109, 25, 36));
         btnEditPromo.setText("Editar Promocion");
@@ -484,6 +501,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnDeletePromo.setBackground(new java.awt.Color(248, 245, 242));
+        btnDeletePromo.setForeground(new java.awt.Color(58, 42, 40));
         btnDeletePromo.setText("Eliminar Promocion");
         btnDeletePromo.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -492,6 +510,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnExportCsv.setBackground(new java.awt.Color(109, 25, 36));
+        btnExportCsv.setForeground(new java.awt.Color(255, 255, 255));
         btnExportCsv.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnExportCsv.setForeground(new java.awt.Color(255, 255, 255));
         btnExportCsv.setText("Exportar 6 Reportes CSV");

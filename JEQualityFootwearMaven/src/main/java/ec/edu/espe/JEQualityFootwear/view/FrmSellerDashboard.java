@@ -114,12 +114,14 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         setTitle("Punto de Venta - Jorge Enriquez");
 
         pnlTop.setBackground(new java.awt.Color(109, 25, 36));
+        pnlTop.setForeground(new java.awt.Color(255, 255, 255));
 
         lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
         lblWelcome.setForeground(new java.awt.Color(255, 255, 255));
         lblWelcome.setText("Punto de Venta - Vendedor");
 
         btnLogout.setBackground(new java.awt.Color(196, 152, 59));
+        btnLogout.setForeground(new java.awt.Color(58, 42, 40));
         btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnLogout.setForeground(new java.awt.Color(58, 42, 40));
         btnLogout.setText("Cerrar Sesion");
@@ -151,6 +153,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         );
 
         pnlPos.setBackground(new java.awt.Color(255, 255, 255));
+        pnlPos.setForeground(new java.awt.Color(58, 42, 40));
 
         lblFilter.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblFilter.setForeground(new java.awt.Color(109, 25, 36));
@@ -180,6 +183,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         jScrollPane1.setViewportView(tblCatalog);
 
         btnAddToCart.setBackground(new java.awt.Color(196, 152, 59));
+        btnAddToCart.setForeground(new java.awt.Color(58, 42, 40));
         btnAddToCart.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAddToCart.setForeground(new java.awt.Color(58, 42, 40));
         btnAddToCart.setText("Agregar al Carrito >>");
@@ -206,6 +210,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         jScrollPane2.setViewportView(tblCart);
 
         btnClearCart.setBackground(new java.awt.Color(248, 245, 242));
+        btnClearCart.setForeground(new java.awt.Color(58, 42, 40));
         btnClearCart.setText("Vaciar Carrito");
         btnClearCart.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -229,6 +234,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         lblTotals.setText("Subtotal: $0.00  |  IVA (15%): $0.00  |  TOTAL A PAGAR: $0.00 USD");
 
         btnProcessSale.setBackground(new java.awt.Color(109, 25, 36));
+        btnProcessSale.setForeground(new java.awt.Color(255, 255, 255));
         btnProcessSale.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         btnProcessSale.setForeground(new java.awt.Color(255, 255, 255));
         btnProcessSale.setText("COBRAR Y EMITIR FACTURA");
@@ -305,6 +311,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         tabSeller.addTab("Nueva Venta (POS)", pnlPos);
 
         pnlMySales.setBackground(new java.awt.Color(255, 255, 255));
+        pnlMySales.setForeground(new java.awt.Color(58, 42, 40));
 
         lblCommissionSummary.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblCommissionSummary.setForeground(new java.awt.Color(109, 25, 36));

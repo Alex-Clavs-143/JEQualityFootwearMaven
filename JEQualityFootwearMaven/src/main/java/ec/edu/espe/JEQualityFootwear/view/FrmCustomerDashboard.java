@@ -76,12 +76,14 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         setTitle("Catalogo y Portal de Cliente - Jorge Enriquez");
 
         pnlTop.setBackground(new java.awt.Color(109, 25, 36));
+        pnlTop.setForeground(new java.awt.Color(255, 255, 255));
 
         lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
         lblWelcome.setForeground(new java.awt.Color(255, 255, 255));
         lblWelcome.setText("Bienvenido/a");
 
         btnLogout.setBackground(new java.awt.Color(196, 152, 59));
+        btnLogout.setForeground(new java.awt.Color(58, 42, 40));
         btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnLogout.setForeground(new java.awt.Color(58, 42, 40));
         btnLogout.setText("Cerrar Sesion");
@@ -113,6 +115,7 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         );
 
         pnlCatalog.setBackground(new java.awt.Color(255, 255, 255));
+        pnlCatalog.setForeground(new java.awt.Color(58, 42, 40));
 
         lblFilter.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblFilter.setForeground(new java.awt.Color(109, 25, 36));
@@ -171,9 +174,11 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         tabCustomer.addTab("Catalogo de Calzado", pnlCatalog);
 
         pnlInvoices.setBackground(new java.awt.Color(255, 255, 255));
+        pnlInvoices.setForeground(new java.awt.Color(58, 42, 40));
 
         txtInvoicesHistory.setEditable(false);
         txtInvoicesHistory.setBackground(new java.awt.Color(248, 245, 242));
+        txtInvoicesHistory.setForeground(new java.awt.Color(58, 42, 40));
         txtInvoicesHistory.setColumns(20);
         txtInvoicesHistory.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
         txtInvoicesHistory.setRows(5);
@@ -199,14 +204,17 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         tabCustomer.addTab("Mis Facturas y Compras", pnlInvoices);
 
         pnlPromosAccount.setBackground(new java.awt.Color(255, 255, 255));
+        pnlPromosAccount.setForeground(new java.awt.Color(58, 42, 40));
 
         txtStoreInfo.setEditable(false);
         txtStoreInfo.setBackground(new java.awt.Color(248, 245, 242));
+        txtStoreInfo.setForeground(new java.awt.Color(58, 42, 40));
         txtStoreInfo.setColumns(20);
         txtStoreInfo.setRows(5);
         jScrollPane3.setViewportView(txtStoreInfo);
 
         btnDeleteAccount.setBackground(new java.awt.Color(109, 25, 36));
+        btnDeleteAccount.setForeground(new java.awt.Color(255, 255, 255));
         btnDeleteAccount.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnDeleteAccount.setForeground(new java.awt.Color(255, 255, 255));
         btnDeleteAccount.setText("Eliminar Mi Cuenta Permanentemente");

@@ -57,13 +57,13 @@ public class PromotionCalendar {
         return start.format(DATE_FMT) + " - " + end.format(DATE_FMT);
     }
 
-    // Sobrecarga de 3 parametros (compatibilidad con consola)
+
     public void addPromotion(String dateRange, String description, String applicableModels) {
         String entry = "Fechas: [" + dateRange.trim() + "] | Promo: " + description.trim() + " | Modelos: " + applicableModels.trim();
         scheduledPromotions.add(entry);
     }
 
-    // Sobrecarga de 4 parametros (validacion estricta dd/MM/yyyy en GUI)
+
     public void addPromotion(String startDateStr, String endDateStr, String description, String applicableModels) {
         String range = formatRange(startDateStr, endDateStr);
         String entry = "Fechas: [" + range + "] | Promo: " + description.trim() + " | Modelos: " + applicableModels.trim();

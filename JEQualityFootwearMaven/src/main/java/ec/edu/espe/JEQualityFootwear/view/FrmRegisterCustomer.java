@@ -41,6 +41,7 @@ public class FrmRegisterCustomer extends javax.swing.JDialog {
         setResizable(false);
 
         pnlMain.setBackground(new java.awt.Color(255, 255, 255));
+        pnlMain.setForeground(new java.awt.Color(58, 42, 40));
 
         lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
         lblHeader.setForeground(new java.awt.Color(109, 25, 36));
@@ -66,6 +67,7 @@ public class FrmRegisterCustomer extends javax.swing.JDialog {
         lblPass.setText("Contrasena:");
 
         btnSave.setBackground(new java.awt.Color(109, 25, 36));
+        btnSave.setForeground(new java.awt.Color(255, 255, 255));
         btnSave.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         btnSave.setForeground(new java.awt.Color(255, 255, 255));
         btnSave.setText("Registrar Cuenta");
@@ -76,6 +78,7 @@ public class FrmRegisterCustomer extends javax.swing.JDialog {
         });
 
         btnCancel.setBackground(new java.awt.Color(248, 245, 242));
+        btnCancel.setForeground(new java.awt.Color(58, 42, 40));
         btnCancel.setForeground(new java.awt.Color(109, 25, 36));
         btnCancel.setText("Cancelar");
         btnCancel.addActionListener(new java.awt.event.ActionListener() {

@@ -1,4 +1,5 @@
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$6.class
+ec\edu\espe\JEQualityFootwear\view\FrmLogin$6.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$19.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$22.class
 ec\edu\espe\JEQualityFootwear\model\JsonDataManager$1.class
@@ -24,6 +25,8 @@ ec\edu\espe\JEQualityFootwear\view\FrmLogin$2.class
 ec\edu\espe\JEQualityFootwear\model\StaffMember.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$5.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$15.class
+ec\edu\espe\JEQualityFootwear\view\FrmSplash$2.class
+ec\edu\espe\JEQualityFootwear\view\FrmLogin$5.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$21.class
 ec\edu\espe\JEQualityFootwear\model\Product.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$9.class
@@ -32,6 +35,7 @@ ec\edu\espe\JEQualityFootwear\view\FrmSellerDashboard$2.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$12.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$2.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard.class
+ec\edu\espe\JEQualityFootwear\view\FrmSplash$3.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$14.class
 ec\edu\espe\JEQualityFootwear\model\JsonDataManager$3.class
 ec\edu\espe\JEQualityFootwear\view\FrmAdminDashboard$24.class
