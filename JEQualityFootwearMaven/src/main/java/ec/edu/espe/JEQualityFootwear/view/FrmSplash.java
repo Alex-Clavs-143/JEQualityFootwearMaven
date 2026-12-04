@@ -250,6 +250,19 @@ public class FrmSplash extends javax.swing.JFrame {
             UIManager.put("OptionPane.errorIcon", goldBadgeIcon);
 
             UIManager.put("MenuBar.background", java.awt.Color.WHITE);
+            UIManager.put("MenuBar.foreground", textDark);
+            UIManager.put("MenuBar.border", javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, wineMain));
+            UIManager.put("Menu.background", java.awt.Color.WHITE);
+            UIManager.put("Menu.foreground", textDark);
+            UIManager.put("Menu.selectionBackground", wineMain);
+            UIManager.put("Menu.selectionForeground", java.awt.Color.WHITE);
+            UIManager.put("Menu.opaque", true);
+            UIManager.put("MenuItem.background", java.awt.Color.WHITE);
+            UIManager.put("MenuItem.foreground", textDark);
+            UIManager.put("MenuItem.selectionBackground", wineMain);
+            UIManager.put("MenuItem.selectionForeground", java.awt.Color.WHITE);
+            UIManager.put("MenuItem.acceleratorSelectionForeground", java.awt.Color.WHITE);
+            UIManager.put("PopupMenu.border", javax.swing.BorderFactory.createLineBorder(wineMain, 1));
             UIManager.put("Menu.background", java.awt.Color.WHITE);
             UIManager.put("MenuItem.background", java.awt.Color.WHITE);
             UIManager.put("Viewport.background", java.awt.Color.WHITE);

@@ -8,6 +8,7 @@ import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmCustomerDashboard extends javax.swing.JFrame {
+    private ec.edu.espe.JEQualityFootwear.model.Customer currentCustomerRef;
 
     private final Customer customer;
     private final SystemController controller;
@@ -16,6 +17,7 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         this.customer = customer;
         this.controller = SystemController.getInstance();
         initComponents();
+        setupCustomerNavigationMenus();
         setLocationRelativeTo(null);
         tblProducts.getTableHeader().setBackground(new Color(109, 25, 36));
         tblProducts.getTableHeader().setForeground(Color.WHITE);
@@ -51,7 +53,107 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         txtStoreInfo.setText(controller.getPromotionCalendar().getStoreStatusReport());
     }
 
-    @SuppressWarnings("unchecked")
+        private void hideTabbedPaneHeaders(javax.swing.JTabbedPane tabbedPane) {
+        tabbedPane.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+        tabbedPane.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
+            @Override
+            protected int calculateTabAreaHeight(int tabPlacement, int horizRunCount, int maxTabHeight) {
+                return 0;
+            }
+            @Override
+            protected int calculateTabAreaWidth(int tabPlacement, int vertRunCount, int maxTabWidth) {
+                return 0;
+            }
+            @Override
+            protected void paintTabArea(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
+            }
+            @Override
+            protected void paintContentBorder(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
+            }
+        });
+    }
+
+    private void applyMenuHoverStyle(javax.swing.JMenuBar bar) {
+        final java.awt.Color wineBg = new java.awt.Color(109, 25, 36);
+        final java.awt.Color darkFg = new java.awt.Color(58, 42, 40);
+        bar.setBackground(java.awt.Color.WHITE);
+        bar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, wineBg));
+
+        for (int i = 0; i < bar.getMenuCount(); i++) {
+            javax.swing.JMenu menu = bar.getMenu(i);
+            if (menu != null) {
+                styleMenuRecursive(menu, wineBg, darkFg);
+            }
+        }
+    }
+
+    private void styleMenuRecursive(javax.swing.JMenuItem item, java.awt.Color wineBg, java.awt.Color darkFg) {
+        item.setOpaque(true);
+        item.setBackground(java.awt.Color.WHITE);
+        item.setForeground(darkFg);
+        item.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+        item.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+
+        item.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                item.setBackground(wineBg);
+                item.setForeground(java.awt.Color.WHITE);
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                if (!(item instanceof javax.swing.JMenu && ((javax.swing.JMenu) item).isSelected())) {
+                    item.setBackground(java.awt.Color.WHITE);
+                    item.setForeground(darkFg);
+                }
+            }
+        });
+
+        if (item instanceof javax.swing.JMenu) {
+            javax.swing.JMenu menu = (javax.swing.JMenu) item;
+            menu.addMenuListener(new javax.swing.event.MenuListener() {
+                @Override
+                public void menuSelected(javax.swing.event.MenuEvent e) {
+                    menu.setBackground(wineBg);
+                    menu.setForeground(java.awt.Color.WHITE);
+                }
+                @Override
+                public void menuDeselected(javax.swing.event.MenuEvent e) {
+                    menu.setBackground(java.awt.Color.WHITE);
+                    menu.setForeground(darkFg);
+                }
+                @Override
+                public void menuCanceled(javax.swing.event.MenuEvent e) {
+                    menu.setBackground(java.awt.Color.WHITE);
+                    menu.setForeground(darkFg);
+                }
+            });
+            for (int j = 0; j < menu.getItemCount(); j++) {
+                javax.swing.JMenuItem sub = menu.getItem(j);
+                if (sub != null) {
+                    styleMenuRecursive(sub, wineBg, darkFg);
+                }
+            }
+        }
+    }
+
+    private void setupCustomerNavigationMenus() {
+        hideTabbedPaneHeaders(tabCustomer);
+        try {
+            javax.swing.table.TableColumn col = tblProducts.getColumn("Subcategoria");
+            tblProducts.removeColumn(col);
+        } catch (Exception ignored) {}
+        try {
+            javax.swing.table.TableColumn col2 = tblProducts.getColumn("Categoria");
+            tblProducts.removeColumn(col2);
+        } catch (Exception ignored) {}
+        if (btnLogout != null) {
+            btnLogout.setVisible(false);
+        }
+        applyMenuHoverStyle(customerMenuBar);
+    }
+
+@SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -59,6 +161,17 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         lblWelcome = new javax.swing.JLabel();
         btnLogout = new javax.swing.JButton();
         tabCustomer = new javax.swing.JTabbedPane();
+        customerMenuBar = new javax.swing.JMenuBar();
+        menuStore = new javax.swing.JMenu();
+        mniCatalog = new javax.swing.JMenuItem();
+        menuQueries = new javax.swing.JMenu();
+        subHistory = new javax.swing.JMenu();
+        mniInvoices = new javax.swing.JMenuItem();
+        mniPromos = new javax.swing.JMenuItem();
+        menuSession = new javax.swing.JMenu();
+        mniProfile = new javax.swing.JMenuItem();
+        jSeparator1 = new javax.swing.JPopupMenu.Separator();
+        mniExitSession = new javax.swing.JMenuItem();
         pnlCatalog = new javax.swing.JPanel();
         lblFilter = new javax.swing.JLabel();
         cmbSection = new javax.swing.JComboBox<>();
@@ -264,6 +377,57 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
                 .addComponent(tabCustomer))
         );
 
+                menuStore.setText("Tienda y Catalogo");
+        mniCatalog.setText("Catalogo de Calzado");
+        mniCatalog.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniCatalogActionPerformed(evt);
+            }
+        });
+        menuStore.add(mniCatalog);
+        customerMenuBar.add(menuStore);
+
+        menuQueries.setText("Compras y Beneficios");
+        subHistory.setText("Mis Movimientos");
+
+        mniInvoices.setText("Mis Facturas y Compras");
+        mniInvoices.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniInvoicesActionPerformed(evt);
+            }
+        });
+        subHistory.add(mniInvoices);
+
+        mniPromos.setText("Promociones Vigentes");
+        mniPromos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniPromosActionPerformed(evt);
+            }
+        });
+        subHistory.add(mniPromos);
+        menuQueries.add(subHistory);
+        customerMenuBar.add(menuQueries);
+
+        menuSession.setText("Mi Cuenta y Sesion");
+        mniProfile.setText("Ver Perfil / Cambiar Usuario y Contrasena");
+        mniProfile.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniProfileActionPerformed(evt);
+            }
+        });
+        menuSession.add(mniProfile);
+        menuSession.add(jSeparator1);
+
+        mniExitSession.setText("Cerrar Sesion");
+        mniExitSession.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniExitSessionActionPerformed(evt);
+            }
+        });
+        menuSession.add(mniExitSession);
+        customerMenuBar.add(menuSession);
+
+        setJMenuBar(customerMenuBar);
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
@@ -287,7 +451,43 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnDeleteAccountActionPerformed
 
+        private void mniCatalogActionPerformed(java.awt.event.ActionEvent evt) {
+        tabCustomer.setSelectedIndex(0);
+    }
+
+    private void mniInvoicesActionPerformed(java.awt.event.ActionEvent evt) {
+        tabCustomer.setSelectedIndex(1);
+    }
+
+    private void mniPromosActionPerformed(java.awt.event.ActionEvent evt) {
+        tabCustomer.setSelectedIndex(2);
+    }
+
+    private void mniProfileActionPerformed(java.awt.event.ActionEvent evt) {
+        if (this.customer != null) {
+            new FrmUserProfile(this, this.customer, () -> {
+                lblWelcome.setText("JORGE ENRIQUEZ  |  Bienvenido/a: " + customer.getName() + " (Cliente #" + customer.getCustomerCode() + ")");
+            }).setVisible(true);
+        }
+    }
+
+    private void mniExitSessionActionPerformed(java.awt.event.ActionEvent evt) {
+        this.dispose();
+        new FrmLogin().setVisible(true);
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JMenuBar customerMenuBar;
+    private javax.swing.JPopupMenu.Separator jSeparator1;
+    private javax.swing.JMenu menuQueries;
+    private javax.swing.JMenu menuSession;
+    private javax.swing.JMenu menuStore;
+    private javax.swing.JMenuItem mniCatalog;
+    private javax.swing.JMenuItem mniExitSession;
+    private javax.swing.JMenuItem mniInvoices;
+    private javax.swing.JMenuItem mniProfile;
+    private javax.swing.JMenuItem mniPromos;
+    private javax.swing.JMenu subHistory;
     private javax.swing.JButton btnDeleteAccount;
     private javax.swing.JButton btnLogout;
     private javax.swing.JComboBox<String> cmbSection;

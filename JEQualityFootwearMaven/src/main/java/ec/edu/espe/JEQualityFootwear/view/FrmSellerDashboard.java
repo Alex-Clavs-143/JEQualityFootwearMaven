@@ -9,6 +9,7 @@ import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmSellerDashboard extends javax.swing.JFrame {
+    private ec.edu.espe.JEQualityFootwear.model.Seller currentSellerRef;
 
     private final Seller seller;
     private final SystemController controller;
@@ -19,6 +20,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         this.seller = seller;
         this.controller = SystemController.getInstance();
         initComponents();
+        setupSellerNavigationMenus();
         setLocationRelativeTo(null);
         styleTables();
         lblWelcome.setText("JORGE ENRIQUEZ  |  Vendedor: " + seller.getName() + " (Cod #" + seller.getEmployeeCode() + ")");
@@ -80,7 +82,103 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         }
     }
 
-    @SuppressWarnings("unchecked")
+        private void hideTabbedPaneHeaders(javax.swing.JTabbedPane tabbedPane) {
+        tabbedPane.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+        tabbedPane.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
+            @Override
+            protected int calculateTabAreaHeight(int tabPlacement, int horizRunCount, int maxTabHeight) {
+                return 0;
+            }
+            @Override
+            protected int calculateTabAreaWidth(int tabPlacement, int vertRunCount, int maxTabWidth) {
+                return 0;
+            }
+            @Override
+            protected void paintTabArea(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
+            }
+            @Override
+            protected void paintContentBorder(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
+            }
+        });
+    }
+
+    private void applyMenuHoverStyle(javax.swing.JMenuBar bar) {
+        final java.awt.Color wineBg = new java.awt.Color(109, 25, 36);
+        final java.awt.Color darkFg = new java.awt.Color(58, 42, 40);
+        bar.setBackground(java.awt.Color.WHITE);
+        bar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, wineBg));
+
+        for (int i = 0; i < bar.getMenuCount(); i++) {
+            javax.swing.JMenu menu = bar.getMenu(i);
+            if (menu != null) {
+                styleMenuRecursive(menu, wineBg, darkFg);
+            }
+        }
+    }
+
+    private void styleMenuRecursive(javax.swing.JMenuItem item, java.awt.Color wineBg, java.awt.Color darkFg) {
+        item.setOpaque(true);
+        item.setBackground(java.awt.Color.WHITE);
+        item.setForeground(darkFg);
+        item.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+        item.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+
+        item.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                item.setBackground(wineBg);
+                item.setForeground(java.awt.Color.WHITE);
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                if (!(item instanceof javax.swing.JMenu && ((javax.swing.JMenu) item).isSelected())) {
+                    item.setBackground(java.awt.Color.WHITE);
+                    item.setForeground(darkFg);
+                }
+            }
+        });
+
+        if (item instanceof javax.swing.JMenu) {
+            javax.swing.JMenu menu = (javax.swing.JMenu) item;
+            menu.addMenuListener(new javax.swing.event.MenuListener() {
+                @Override
+                public void menuSelected(javax.swing.event.MenuEvent e) {
+                    menu.setBackground(wineBg);
+                    menu.setForeground(java.awt.Color.WHITE);
+                }
+                @Override
+                public void menuDeselected(javax.swing.event.MenuEvent e) {
+                    menu.setBackground(java.awt.Color.WHITE);
+                    menu.setForeground(darkFg);
+                }
+                @Override
+                public void menuCanceled(javax.swing.event.MenuEvent e) {
+                    menu.setBackground(java.awt.Color.WHITE);
+                    menu.setForeground(darkFg);
+                }
+            });
+            for (int j = 0; j < menu.getItemCount(); j++) {
+                javax.swing.JMenuItem sub = menu.getItem(j);
+                if (sub != null) {
+                    styleMenuRecursive(sub, wineBg, darkFg);
+                }
+            }
+        }
+    }
+
+    private void setupSellerNavigationMenus() {
+        hideTabbedPaneHeaders(tabSeller);
+        try {
+            javax.swing.table.TableColumn col = tblCatalog.getColumn("Subcategoria");
+            tblCatalog.removeColumn(col);
+        } catch (Exception ignored) {}
+        if (btnLogout != null) {
+            btnLogout.setVisible(false);
+        }
+        applyMenuHoverStyle(sellerMenuBar);
+    }
+
+@SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -109,19 +207,26 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         lblCommissionSummary = new javax.swing.JLabel();
         jScrollPane3 = new javax.swing.JScrollPane();
         tblMySales = new javax.swing.JTable();
+        sellerMenuBar = new javax.swing.JMenuBar();
+        menuPos = new javax.swing.JMenu();
+        subBilling = new javax.swing.JMenu();
+        mniNewSale = new javax.swing.JMenuItem();
+        mniMySales = new javax.swing.JMenuItem();
+        menuSession = new javax.swing.JMenu();
+        mniProfile = new javax.swing.JMenuItem();
+        jSeparator1 = new javax.swing.JPopupMenu.Separator();
+        mniExitSession = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Punto de Venta - Jorge Enriquez");
 
         pnlTop.setBackground(new java.awt.Color(109, 25, 36));
-        pnlTop.setForeground(new java.awt.Color(255, 255, 255));
 
         lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
         lblWelcome.setForeground(new java.awt.Color(255, 255, 255));
         lblWelcome.setText("Punto de Venta - Vendedor");
 
         btnLogout.setBackground(new java.awt.Color(196, 152, 59));
-        btnLogout.setForeground(new java.awt.Color(58, 42, 40));
         btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnLogout.setForeground(new java.awt.Color(58, 42, 40));
         btnLogout.setText("Cerrar Sesion");
@@ -153,7 +258,6 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         );
 
         pnlPos.setBackground(new java.awt.Color(255, 255, 255));
-        pnlPos.setForeground(new java.awt.Color(58, 42, 40));
 
         lblFilter.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblFilter.setForeground(new java.awt.Color(109, 25, 36));
@@ -167,7 +271,9 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         });
 
         tblCatalog.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
+            new Object [][] {
+
+            },
             new String [] {
                 "Codigo", "Modelo", "Seccion", "Talla", "Color", "Precio ($)", "Stock"
             }
@@ -183,7 +289,6 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         jScrollPane1.setViewportView(tblCatalog);
 
         btnAddToCart.setBackground(new java.awt.Color(196, 152, 59));
-        btnAddToCart.setForeground(new java.awt.Color(58, 42, 40));
         btnAddToCart.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAddToCart.setForeground(new java.awt.Color(58, 42, 40));
         btnAddToCart.setText("Agregar al Carrito >>");
@@ -194,7 +299,9 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         });
 
         tblCart.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
+            new Object [][] {
+
+            },
             new String [] {
                 "Cod.", "Producto", "Cant.", "P. Unit ($)", "Subtotal ($)"
             }
@@ -210,7 +317,6 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         jScrollPane2.setViewportView(tblCart);
 
         btnClearCart.setBackground(new java.awt.Color(248, 245, 242));
-        btnClearCart.setForeground(new java.awt.Color(58, 42, 40));
         btnClearCart.setText("Vaciar Carrito");
         btnClearCart.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -234,7 +340,6 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         lblTotals.setText("Subtotal: $0.00  |  IVA (15%): $0.00  |  TOTAL A PAGAR: $0.00 USD");
 
         btnProcessSale.setBackground(new java.awt.Color(109, 25, 36));
-        btnProcessSale.setForeground(new java.awt.Color(255, 255, 255));
         btnProcessSale.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         btnProcessSale.setForeground(new java.awt.Color(255, 255, 255));
         btnProcessSale.setText("COBRAR Y EMITIR FACTURA");
@@ -308,17 +413,18 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
                 .addContainerGap())
         );
 
-        tabSeller.addTab("Nueva Venta (POS)", pnlPos);
+        tabSeller.addTab("Nueva Venta", pnlPos);
 
         pnlMySales.setBackground(new java.awt.Color(255, 255, 255));
-        pnlMySales.setForeground(new java.awt.Color(58, 42, 40));
 
         lblCommissionSummary.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblCommissionSummary.setForeground(new java.awt.Color(109, 25, 36));
         lblCommissionSummary.setText("Resumen de Comisiones...");
 
         tblMySales.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
+            new Object [][] {
+
+            },
             new String [] {
                 "Nro Factura", "Cliente", "Subtotal ($)", "Total ($)", "Canal Entrega"
             }
@@ -355,6 +461,53 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         );
 
         tabSeller.addTab("Mis Ventas y Comisiones", pnlMySales);
+
+        menuPos.setText("Punto de Venta");
+
+        subBilling.setText("Operaciones de Caja");
+
+        mniNewSale.setText("Nueva Venta ");
+        mniNewSale.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniNewSaleActionPerformed(evt);
+            }
+        });
+        subBilling.add(mniNewSale);
+
+        mniMySales.setText("Mis Ventas y Comisiones");
+        mniMySales.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniMySalesActionPerformed(evt);
+            }
+        });
+        subBilling.add(mniMySales);
+
+        menuPos.add(subBilling);
+
+        sellerMenuBar.add(menuPos);
+
+        menuSession.setText("Mi Cuenta y Sesion");
+
+        mniProfile.setText("Ver Perfil / Cambiar Usuario y Contrasena");
+        mniProfile.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniProfileActionPerformed(evt);
+            }
+        });
+        menuSession.add(mniProfile);
+        menuSession.add(jSeparator1);
+
+        mniExitSession.setText("Cerrar Sesion");
+        mniExitSession.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniExitSessionActionPerformed(evt);
+            }
+        });
+        menuSession.add(mniExitSession);
+
+        sellerMenuBar.add(menuSession);
+
+        setJMenuBar(sellerMenuBar);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -495,6 +648,27 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         refreshCommissionsTab();
     }//GEN-LAST:event_btnProcessSaleActionPerformed
 
+        private void mniNewSaleActionPerformed(java.awt.event.ActionEvent evt) {
+        tabSeller.setSelectedIndex(0);
+    }
+
+    private void mniMySalesActionPerformed(java.awt.event.ActionEvent evt) {
+        tabSeller.setSelectedIndex(1);
+    }
+
+    private void mniProfileActionPerformed(java.awt.event.ActionEvent evt) {
+        if (this.seller != null) {
+            new FrmUserProfile(this, this.seller, () -> {
+                lblWelcome.setText("JORGE ENRIQUEZ  |  Vendedor: " + seller.getName() + " (Cod #" + seller.getEmployeeCode() + ")");
+            }).setVisible(true);
+        }
+    }
+
+    private void mniExitSessionActionPerformed(java.awt.event.ActionEvent evt) {
+        this.dispose();
+        new FrmLogin().setVisible(true);
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAddToCart;
     private javax.swing.JButton btnClearCart;
@@ -505,6 +679,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JPopupMenu.Separator jSeparator1;
     private javax.swing.JLabel lblCash;
     private javax.swing.JLabel lblChannel;
     private javax.swing.JLabel lblCommissionSummary;
@@ -512,9 +687,17 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
     private javax.swing.JLabel lblFilter;
     private javax.swing.JLabel lblTotals;
     private javax.swing.JLabel lblWelcome;
+    private javax.swing.JMenu menuPos;
+    private javax.swing.JMenu menuSession;
+    private javax.swing.JMenuItem mniExitSession;
+    private javax.swing.JMenuItem mniMySales;
+    private javax.swing.JMenuItem mniNewSale;
+    private javax.swing.JMenuItem mniProfile;
     private javax.swing.JPanel pnlMySales;
     private javax.swing.JPanel pnlPos;
     private javax.swing.JPanel pnlTop;
+    private javax.swing.JMenuBar sellerMenuBar;
+    private javax.swing.JMenu subBilling;
     private javax.swing.JTabbedPane tabSeller;
     private javax.swing.JTable tblCart;
     private javax.swing.JTable tblCatalog;

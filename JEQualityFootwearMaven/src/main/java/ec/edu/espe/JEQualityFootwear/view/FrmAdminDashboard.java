@@ -15,6 +15,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         this.admin = admin;
         this.controller = SystemController.getInstance();
         initComponents();
+        setupAdminNavigationMenus();
         setLocationRelativeTo(null);
         styleTables();
         lblWelcome.setText("JORGE ENRIQUEZ  |  Administrador: " + admin.getName() + " (Cod #" + admin.getEmployeeCode() + ")");
@@ -97,6 +98,31 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         }
     }
 
+        private void notifySinglePdfExported(String fileName) {
+        javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "Archivo PDF generado exitosamente en la carpeta del proyecto:\n- " + fileName,
+            "Exportacion Individual PDF",
+            javax.swing.JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void exportAllPdfAction() {
+        controller.exportAllPdf();
+        javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "Se generaron los 6 reportes PDF en la carpeta del proyecto:\n"
+            + "- reporte_inventario.pdf\n"
+            + "- reporte_administradores.pdf\n"
+            + "- reporte_vendedores.pdf\n"
+            + "- reporte_clientes.pdf\n"
+            + "- reporte_facturas.pdf\n"
+            + "- reporte_promociones.pdf",
+            "Exportacion Completa PDF",
+            javax.swing.JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
     private void notifySingleReportExported(String fileName) {
         JOptionPane.showMessageDialog(
                 this,
@@ -106,10 +132,427 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         );
     }
 
-    @SuppressWarnings("unchecked")
+        private void hideTabbedPaneHeaders(javax.swing.JTabbedPane tabbedPane) {
+        tabbedPane.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+        tabbedPane.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
+            @Override
+            protected int calculateTabAreaHeight(int tabPlacement, int horizRunCount, int maxTabHeight) {
+                return 0;
+            }
+            @Override
+            protected int calculateTabAreaWidth(int tabPlacement, int vertRunCount, int maxTabWidth) {
+                return 0;
+            }
+            @Override
+            protected void paintTabArea(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
+            }
+            @Override
+            protected void paintContentBorder(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
+            }
+        });
+    }
+
+    private void applyMenuHoverStyle(javax.swing.JMenuBar bar) {
+        final java.awt.Color wineBg = new java.awt.Color(109, 25, 36);
+        final java.awt.Color darkFg = new java.awt.Color(58, 42, 40);
+        bar.setBackground(java.awt.Color.WHITE);
+        bar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, wineBg));
+
+        for (int i = 0; i < bar.getMenuCount(); i++) {
+            javax.swing.JMenu menu = bar.getMenu(i);
+            if (menu != null) {
+                styleMenuRecursive(menu, wineBg, darkFg);
+            }
+        }
+    }
+
+    private void styleMenuRecursive(javax.swing.JMenuItem item, java.awt.Color wineBg, java.awt.Color darkFg) {
+        item.setOpaque(true);
+        item.setBackground(java.awt.Color.WHITE);
+        item.setForeground(darkFg);
+        item.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+        item.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+
+        item.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                item.setBackground(wineBg);
+                item.setForeground(java.awt.Color.WHITE);
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                if (!(item instanceof javax.swing.JMenu && ((javax.swing.JMenu) item).isSelected())) {
+                    item.setBackground(java.awt.Color.WHITE);
+                    item.setForeground(darkFg);
+                }
+            }
+        });
+
+        if (item instanceof javax.swing.JMenu) {
+            javax.swing.JMenu menu = (javax.swing.JMenu) item;
+            menu.addMenuListener(new javax.swing.event.MenuListener() {
+                @Override
+                public void menuSelected(javax.swing.event.MenuEvent e) {
+                    menu.setBackground(wineBg);
+                    menu.setForeground(java.awt.Color.WHITE);
+                }
+                @Override
+                public void menuDeselected(javax.swing.event.MenuEvent e) {
+                    menu.setBackground(java.awt.Color.WHITE);
+                    menu.setForeground(darkFg);
+                }
+                @Override
+                public void menuCanceled(javax.swing.event.MenuEvent e) {
+                    menu.setBackground(java.awt.Color.WHITE);
+                    menu.setForeground(darkFg);
+                }
+            });
+            for (int j = 0; j < menu.getItemCount(); j++) {
+                javax.swing.JMenuItem sub = menu.getItem(j);
+                if (sub != null) {
+                    styleMenuRecursive(sub, wineBg, darkFg);
+                }
+            }
+        }
+    }
+
+    private javax.swing.JScrollPane cachedSalesScroll;
+    private javax.swing.JScrollPane cachedPromosScroll;
+    private javax.swing.JLabel cachedCashLabel;
+    private javax.swing.JButton cachedExportBtn;
+
+    private void switchAdminCommercialView(boolean showSalesMode) {
+        tabMain.setSelectedIndex(3);
+
+        // Capturar referencias originales una sola vez antes de reorganizar el layout
+        if (cachedSalesScroll == null || cachedPromosScroll == null) {
+            java.util.List<javax.swing.JScrollPane> scrolls = new java.util.ArrayList<>();
+            for (java.awt.Component comp : pnlSalesPromos.getComponents()) {
+                if (comp instanceof javax.swing.JScrollPane) {
+                    scrolls.add((javax.swing.JScrollPane) comp);
+                } else if (comp instanceof javax.swing.JLabel) {
+                    cachedCashLabel = (javax.swing.JLabel) comp;
+                } else if (comp instanceof javax.swing.JButton
+                        && comp != btnAddPromo && comp != btnEditPromo && comp != btnDeletePromo) {
+                    cachedExportBtn = (javax.swing.JButton) comp;
+                }
+            }
+            scrolls.sort(java.util.Comparator.comparingInt(java.awt.Component::getX));
+            if (scrolls.size() >= 2) {
+                cachedSalesScroll = scrolls.get(0);
+                cachedPromosScroll = scrolls.get(1);
+            }
+        }
+
+        pnlSalesPromos.removeAll();
+        pnlSalesPromos.setLayout(new java.awt.BorderLayout(0, 12));
+        pnlSalesPromos.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 18, 16, 18));
+
+        // Barra superior contextual
+        javax.swing.JPanel topBar = new javax.swing.JPanel(new java.awt.BorderLayout());
+        topBar.setBackground(java.awt.Color.WHITE);
+
+        if (showSalesMode) {
+            if (cachedCashLabel != null) {
+                topBar.add(cachedCashLabel, java.awt.BorderLayout.WEST);
+            }
+            if (cachedExportBtn != null) {
+                javax.swing.JPanel exportBtnsPanel = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
+                exportBtnsPanel.setBackground(java.awt.Color.WHITE);
+                javax.swing.JButton btnExportPdf = new javax.swing.JButton("Exportar 6 Reportes PDF");
+                btnExportPdf.setBackground(new java.awt.Color(196, 152, 59));
+                btnExportPdf.setForeground(new java.awt.Color(58, 42, 40));
+                btnExportPdf.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+                btnExportPdf.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+                btnExportPdf.addActionListener(e -> exportAllPdfAction());
+                exportBtnsPanel.add(btnExportPdf);
+                exportBtnsPanel.add(cachedExportBtn);
+                topBar.add(exportBtnsPanel, java.awt.BorderLayout.EAST);
+            }
+            pnlSalesPromos.add(topBar, java.awt.BorderLayout.NORTH);
+            if (cachedSalesScroll != null) {
+                cachedSalesScroll.setVisible(true);
+                pnlSalesPromos.add(cachedSalesScroll, java.awt.BorderLayout.CENTER);
+            }
+        } else {
+            javax.swing.JLabel lblPromoTitle = new javax.swing.JLabel("Calendario de Promociones Vigentes");
+            lblPromoTitle.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 16));
+            lblPromoTitle.setForeground(new java.awt.Color(109, 25, 36));
+            topBar.add(lblPromoTitle, java.awt.BorderLayout.WEST);
+
+            javax.swing.JPanel promoActions = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+            promoActions.setBackground(java.awt.Color.WHITE);
+            btnAddPromo.setVisible(true);
+            btnEditPromo.setVisible(true);
+            btnDeletePromo.setVisible(true);
+            promoActions.add(btnAddPromo);
+            promoActions.add(btnEditPromo);
+            promoActions.add(btnDeletePromo);
+            topBar.add(promoActions, java.awt.BorderLayout.EAST);
+
+            pnlSalesPromos.add(topBar, java.awt.BorderLayout.NORTH);
+            if (cachedPromosScroll != null) {
+                cachedPromosScroll.setVisible(true);
+                pnlSalesPromos.add(cachedPromosScroll, java.awt.BorderLayout.CENTER);
+            }
+        }
+
+        pnlSalesPromos.revalidate();
+        pnlSalesPromos.repaint();
+    }
+
+    private void openEditPersonDialog(ec.edu.espe.JEQualityFootwear.model.Person person, String roleTitle) {
+        java.awt.Color wineColor = new java.awt.Color(109, 25, 36);
+        java.awt.Color darkText  = new java.awt.Color(58, 42, 40);
+
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        panel.setBackground(new java.awt.Color(248, 245, 242));
+        panel.setPreferredSize(new java.awt.Dimension(420, 230));
+        java.awt.GridBagConstraints gbc = new java.awt.GridBagConstraints();
+        gbc.insets = new java.awt.Insets(5, 6, 5, 6);
+        gbc.fill = java.awt.GridBagConstraints.HORIZONTAL;
+
+        javax.swing.JTextField txtId = new javax.swing.JTextField(person.getId());
+        javax.swing.JTextField txtName = new javax.swing.JTextField(person.getName());
+        javax.swing.JTextField txtPhone = new javax.swing.JTextField(person.getPhoneNumber());
+        javax.swing.JTextField txtEmail = new javax.swing.JTextField(person.getEmail());
+        javax.swing.JTextField txtUser = new javax.swing.JTextField(person.getUsername());
+
+        String[] labels = {"Cedula / RUC:", "Nombre Completo:", "Telefono:", "Correo Electronico:", "Nombre de Usuario:"};
+        javax.swing.JTextField[] fields = {txtId, txtName, txtPhone, txtEmail, txtUser};
+
+        for (int i = 0; i < labels.length; i++) {
+            gbc.gridx = 0; gbc.gridy = i; gbc.weightx = 0.35;
+            javax.swing.JLabel lbl = new javax.swing.JLabel(labels[i]);
+            lbl.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+            lbl.setForeground(darkText);
+            panel.add(lbl, gbc);
+
+            gbc.gridx = 1; gbc.weightx = 0.65;
+            fields[i].setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 12));
+            fields[i].setForeground(darkText);
+            panel.add(fields[i], gbc);
+        }
+
+        int option = javax.swing.JOptionPane.showConfirmDialog(
+            this,
+            panel,
+            "Editar Datos de " + roleTitle,
+            javax.swing.JOptionPane.OK_CANCEL_OPTION,
+            javax.swing.JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (option != javax.swing.JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        String newId = txtId.getText().trim();
+        String newName = txtName.getText().trim();
+        String newPhone = txtPhone.getText().trim();
+        String newEmail = txtEmail.getText().trim();
+        String newUser = txtUser.getText().trim();
+
+        if (newId.isEmpty() || newName.isEmpty() || newPhone.isEmpty() || newEmail.isEmpty() || newUser.length() < 4) {
+            javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Complete todos los campos correctamente (usuario minimo 4 caracteres).",
+                "Validacion",
+                javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        ec.edu.espe.JEQualityFootwear.controller.SystemController ctrl = ec.edu.espe.JEQualityFootwear.controller.SystemController.getInstance();
+        for (ec.edu.espe.JEQualityFootwear.model.StaffMember sm : ctrl.getSalesManagement().getStaffList()) {
+            if (sm != person && sm.getUsername() != null && sm.getUsername().equalsIgnoreCase(newUser)) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Ese nombre de usuario ya pertenece a otro empleado.", "Usuario Duplicado", javax.swing.JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+        for (ec.edu.espe.JEQualityFootwear.model.Customer c : ctrl.getSalesManagement().getCustomerDirectory()) {
+            if (c != person && c.getUsername() != null && c.getUsername().equalsIgnoreCase(newUser)) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Ese nombre de usuario ya pertenece a otro cliente.", "Usuario Duplicado", javax.swing.JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+
+        person.setId(newId);
+        person.setName(newName);
+        person.setPhoneNumber(newPhone);
+        person.setEmail(newEmail);
+        person.setUsername(newUser);
+        ctrl.saveAll();
+
+        try {
+            java.lang.reflect.Method refresh = this.getClass().getDeclaredMethod("loadAllTables");
+            refresh.setAccessible(true);
+            refresh.invoke(this);
+        } catch (Exception ignored) {}
+
+        javax.swing.JOptionPane.showMessageDialog(
+            this,
+            "Datos de " + newName + " actualizados correctamente en MongoDB.",
+            "Actualizacion Exitosa",
+            javax.swing.JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void editSelectedCustomerAction() {
+        javax.swing.JTable targetTable = null;
+        for (java.awt.Component comp : pnlCustomers.getComponents()) {
+            if (comp instanceof javax.swing.JScrollPane) {
+                java.awt.Component view = ((javax.swing.JScrollPane) comp).getViewport().getView();
+                if (view instanceof javax.swing.JTable) {
+                    targetTable = (javax.swing.JTable) view;
+                    break;
+                }
+            }
+        }
+        if (targetTable == null || targetTable.getSelectedRow() < 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla primero.", "Seleccione Fila", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int code = Integer.parseInt(targetTable.getValueAt(targetTable.getSelectedRow(), 0).toString());
+        for (ec.edu.espe.JEQualityFootwear.model.Customer c : ec.edu.espe.JEQualityFootwear.controller.SystemController.getInstance().getSalesManagement().getCustomerDirectory()) {
+            if (c.getCustomerCode() == code) {
+                openEditPersonDialog(c, "Cliente #" + code);
+                return;
+            }
+        }
+    }
+
+    private void editSelectedStaffAction() {
+        javax.swing.JTable targetTable = null;
+        for (java.awt.Component comp : pnlStaff.getComponents()) {
+            if (comp instanceof javax.swing.JScrollPane) {
+                java.awt.Component view = ((javax.swing.JScrollPane) comp).getViewport().getView();
+                if (view instanceof javax.swing.JTable) {
+                    targetTable = (javax.swing.JTable) view;
+                    break;
+                }
+            }
+        }
+        if (targetTable == null || targetTable.getSelectedRow() < 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Seleccione un empleado de la tabla primero.", "Seleccione Fila", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int code = Integer.parseInt(targetTable.getValueAt(targetTable.getSelectedRow(), 0).toString());
+        for (ec.edu.espe.JEQualityFootwear.model.StaffMember sm : ec.edu.espe.JEQualityFootwear.controller.SystemController.getInstance().getSalesManagement().getStaffList()) {
+            if (sm.getEmployeeCode() == code) {
+                openEditPersonDialog(sm, "Empleado #" + code);
+                return;
+            }
+        }
+    }
+
+    private void injectAdminEditButtonsAndCleanTable() {
+        // 1. Ocultar columna vacia Subcategoria en Inventario buscando la tabla dentro de pnlInventory
+        for (java.awt.Component comp : pnlInventory.getComponents()) {
+            if (comp instanceof javax.swing.JScrollPane) {
+                java.awt.Component view = ((javax.swing.JScrollPane) comp).getViewport().getView();
+                if (view instanceof javax.swing.JTable) {
+                    javax.swing.JTable invTable = (javax.swing.JTable) view;
+                    try {
+                        javax.swing.table.TableColumn subCol = invTable.getColumn("Subcategoria");
+                        invTable.removeColumn(subCol);
+                    } catch (Exception ignored) {}
+                }
+            }
+        }
+
+        // 2. Agregar boton estetico "Editar Datos y Usuario" en Clientes (a la derecha de Eliminar Cuenta Cliente)
+        javax.swing.JButton btnEditCustomerData = new javax.swing.JButton("Editar Datos y Usuario");
+        btnEditCustomerData.setBackground(new java.awt.Color(109, 25, 36));
+        btnEditCustomerData.setForeground(java.awt.Color.WHITE);
+        btnEditCustomerData.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+        btnEditCustomerData.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnEditCustomerData.addActionListener(e -> editSelectedCustomerAction());
+
+        pnlCustomers.add(btnEditCustomerData);
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            int x = btnDeleteCustomer.getX() + btnDeleteCustomer.getWidth() + 14;
+            int y = btnDeleteCustomer.getY();
+            btnEditCustomerData.setBounds(x > 30 ? x : 410, y > 30 ? y : 465, 195, 32);
+        });
+
+        // 3. Agregar boton estetico "Editar Datos y Usuario" en Personal
+        javax.swing.JButton btnEditStaffData = new javax.swing.JButton("Editar Datos y Usuario");
+        btnEditStaffData.setBackground(new java.awt.Color(109, 25, 36));
+        btnEditStaffData.setForeground(java.awt.Color.WHITE);
+        btnEditStaffData.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
+        btnEditStaffData.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnEditStaffData.addActionListener(e -> editSelectedStaffAction());
+
+        pnlStaff.add(btnEditStaffData);
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            int maxRight = 560;
+            int btnY = 465;
+            for (java.awt.Component comp : pnlStaff.getComponents()) {
+                if (comp instanceof javax.swing.JButton && comp != btnEditStaffData) {
+                    maxRight = Math.max(maxRight, comp.getX() + comp.getWidth());
+                    btnY = comp.getY();
+                }
+            }
+            btnEditStaffData.setBounds(maxRight + 14, btnY, 195, 32);
+        });
+    }
+
+    private void setupAdminNavigationMenus() {
+        hideTabbedPaneHeaders(tabMain);
+        injectAdminEditButtonsAndCleanTable();
+        if (btnLogout != null) {
+            btnLogout.setVisible(false);
+        }
+        if (mniLogout != null && menuFile != null) {
+            menuFile.remove(mniLogout);
+        }
+                // Submenu de Reportes PDF dentro de Archivo
+        javax.swing.JMenu menuReportsPdf = new javax.swing.JMenu("Reportes PDF");
+        javax.swing.JMenuItem mniPdfAll = new javax.swing.JMenuItem("Exportar Todos (6 Reportes PDF)");
+        javax.swing.JMenuItem mniPdfInv = new javax.swing.JMenuItem("1. PDF de Inventario");
+        javax.swing.JMenuItem mniPdfAdm = new javax.swing.JMenuItem("2. PDF de Administradores");
+        javax.swing.JMenuItem mniPdfSel = new javax.swing.JMenuItem("3. PDF de Vendedores");
+        javax.swing.JMenuItem mniPdfCus = new javax.swing.JMenuItem("4. PDF de Clientes");
+        javax.swing.JMenuItem mniPdfFac = new javax.swing.JMenuItem("5. PDF de Facturas y Caja");
+        javax.swing.JMenuItem mniPdfPro = new javax.swing.JMenuItem("6. PDF de Promociones");
+
+        mniPdfAll.addActionListener(e -> exportAllPdfAction());
+        mniPdfInv.addActionListener(e -> notifySinglePdfExported(controller.exportInventoryPdf()));
+        mniPdfAdm.addActionListener(e -> notifySinglePdfExported(controller.exportAdminsPdf()));
+        mniPdfSel.addActionListener(e -> notifySinglePdfExported(controller.exportSellersPdf()));
+        mniPdfCus.addActionListener(e -> notifySinglePdfExported(controller.exportCustomersPdf()));
+        mniPdfFac.addActionListener(e -> notifySinglePdfExported(controller.exportInvoicesPdf()));
+        mniPdfPro.addActionListener(e -> notifySinglePdfExported(controller.exportPromotionsPdf()));
+
+        menuReportsPdf.add(mniPdfAll);
+        menuReportsPdf.addSeparator();
+        menuReportsPdf.add(mniPdfInv);
+        menuReportsPdf.add(mniPdfAdm);
+        menuReportsPdf.add(mniPdfSel);
+        menuReportsPdf.add(mniPdfCus);
+        menuReportsPdf.add(mniPdfFac);
+        menuReportsPdf.add(mniPdfPro);
+        menuFile.add(menuReportsPdf);
+        applyMenuHoverStyle(menuBar);
+    }
+
+@SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        menuInventory = new javax.swing.JMenu();
+        mniCatalog = new javax.swing.JMenuItem();
+        menuStaff = new javax.swing.JMenu();
+        mniStaffList = new javax.swing.JMenuItem();
+        menuCustomers = new javax.swing.JMenu();
+        mniCustList = new javax.swing.JMenuItem();
+        menuOperations = new javax.swing.JMenu();
+        subSales = new javax.swing.JMenu();
+        mniSalesBox = new javax.swing.JMenuItem();
+        mniPromos = new javax.swing.JMenuItem();
+        menuSession = new javax.swing.JMenu();
+        mniProfile = new javax.swing.JMenuItem();
+        mniExitSession = new javax.swing.JMenuItem();
         pnlTop = new javax.swing.JPanel();
         lblWelcome = new javax.swing.JLabel();
         btnLogout = new javax.swing.JButton();
@@ -156,18 +599,86 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         sepFile = new javax.swing.JPopupMenu.Separator();
         mniLogout = new javax.swing.JMenuItem();
 
+        menuInventory.setText("Inventario");
+
+        mniCatalog.setText("Catalogo y Stock de Productos");
+        mniCatalog.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniCatalogActionPerformed(evt);
+            }
+        });
+        menuInventory.add(mniCatalog);
+
+        menuStaff.setText("Personal");
+
+        mniStaffList.setText("Empleados y Rol de Pagos");
+        mniStaffList.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniStaffListActionPerformed(evt);
+            }
+        });
+        menuStaff.add(mniStaffList);
+
+        menuCustomers.setText("Clientes");
+
+        mniCustList.setText("Directorio de Clientes Registrados");
+        mniCustList.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniCustListActionPerformed(evt);
+            }
+        });
+        menuCustomers.add(mniCustList);
+
+        menuOperations.setText("Ventas y Promociones");
+
+        subSales.setText("Gestion Comercial");
+
+        mniSalesBox.setText("Historial de Ventas y Caja");
+        mniSalesBox.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniSalesBoxActionPerformed(evt);
+            }
+        });
+        subSales.add(mniSalesBox);
+
+        mniPromos.setText("Calendario de Promociones");
+        mniPromos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniPromosActionPerformed(evt);
+            }
+        });
+        subSales.add(mniPromos);
+
+        menuOperations.add(subSales);
+
+        menuSession.setText("Mi Cuenta y Sesion");
+
+        mniProfile.setText("Ver Perfil / Cambiar Usuario y Contrasena");
+        mniProfile.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniProfileActionPerformed(evt);
+            }
+        });
+        menuSession.add(mniProfile);
+
+        mniExitSession.setText("Cerrar Sesion");
+        mniExitSession.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniExitSessionActionPerformed(evt);
+            }
+        });
+        menuSession.add(mniExitSession);
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Panel de Administracion - Jorge Enriquez");
 
         pnlTop.setBackground(new java.awt.Color(109, 25, 36));
-        pnlTop.setForeground(new java.awt.Color(255, 255, 255));
 
         lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
         lblWelcome.setForeground(new java.awt.Color(255, 255, 255));
         lblWelcome.setText("Panel Administrador");
 
         btnLogout.setBackground(new java.awt.Color(196, 152, 59));
-        btnLogout.setForeground(new java.awt.Color(58, 42, 40));
         btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnLogout.setForeground(new java.awt.Color(58, 42, 40));
         btnLogout.setText("Cerrar Sesion");
@@ -199,10 +710,11 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         );
 
         pnlInventory.setBackground(new java.awt.Color(255, 255, 255));
-        pnlInventory.setForeground(new java.awt.Color(58, 42, 40));
 
         tblProducts.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
+            new Object [][] {
+
+            },
             new String [] {
                 "Codigo", "Modelo", "Seccion", "Subcategoria", "Talla", "Color", "Precio ($)", "Stock", "Vendidos"
             }
@@ -218,7 +730,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jScrollPane1.setViewportView(tblProducts);
 
         btnAddProduct.setBackground(new java.awt.Color(109, 25, 36));
-        btnAddProduct.setForeground(new java.awt.Color(255, 255, 255));
         btnAddProduct.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAddProduct.setForeground(new java.awt.Color(255, 255, 255));
         btnAddProduct.setText("+ Nuevo Producto");
@@ -229,7 +740,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnEditProduct.setBackground(new java.awt.Color(248, 245, 242));
-        btnEditProduct.setForeground(new java.awt.Color(58, 42, 40));
         btnEditProduct.setText("Editar Seleccionado");
         btnEditProduct.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -238,7 +748,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnDeleteProduct.setBackground(new java.awt.Color(248, 245, 242));
-        btnDeleteProduct.setForeground(new java.awt.Color(58, 42, 40));
         btnDeleteProduct.setText("Eliminar Producto");
         btnDeleteProduct.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -247,7 +756,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnAuditStock.setBackground(new java.awt.Color(196, 152, 59));
-        btnAuditStock.setForeground(new java.awt.Color(58, 42, 40));
         btnAuditStock.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAuditStock.setForeground(new java.awt.Color(58, 42, 40));
         btnAuditStock.setText("Auditoria Fisica de Stock");
@@ -292,10 +800,11 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         tabMain.addTab("Inventario y Catalogo", pnlInventory);
 
         pnlStaff.setBackground(new java.awt.Color(255, 255, 255));
-        pnlStaff.setForeground(new java.awt.Color(58, 42, 40));
 
         tblStaff.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
+            new Object [][] {
+
+            },
             new String [] {
                 "Cod.", "Rol", "Cedula/RUC", "Nombre", "Telefono", "Usuario", "Sueldo Base ($)", "Comisiones ($)", "Total Pagar ($)", "Ventas"
             }
@@ -311,7 +820,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jScrollPane2.setViewportView(tblStaff);
 
         btnAddStaff.setBackground(new java.awt.Color(109, 25, 36));
-        btnAddStaff.setForeground(new java.awt.Color(255, 255, 255));
         btnAddStaff.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAddStaff.setForeground(new java.awt.Color(255, 255, 255));
         btnAddStaff.setText("+ Agregar Empleado");
@@ -322,7 +830,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnEditStaff.setBackground(new java.awt.Color(248, 245, 242));
-        btnEditStaff.setForeground(new java.awt.Color(58, 42, 40));
         btnEditStaff.setText("Editar Sueldo / Clave");
         btnEditStaff.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -331,7 +838,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnDeleteStaff.setBackground(new java.awt.Color(248, 245, 242));
-        btnDeleteStaff.setForeground(new java.awt.Color(58, 42, 40));
         btnDeleteStaff.setText("Dar de Baja Empleado");
         btnDeleteStaff.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -372,10 +878,11 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         tabMain.addTab("Empleados y Rol de Pagos", pnlStaff);
 
         pnlCustomers.setBackground(new java.awt.Color(255, 255, 255));
-        pnlCustomers.setForeground(new java.awt.Color(58, 42, 40));
 
         tblCustomers.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
+            new Object [][] {
+
+            },
             new String [] {
                 "Cod. Cliente", "Cedula/RUC", "Nombre Completo", "Telefono", "Correo", "Usuario", "Facturas"
             }
@@ -391,10 +898,9 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jScrollPane3.setViewportView(tblCustomers);
 
         btnResetPass.setBackground(new java.awt.Color(196, 152, 59));
-        btnResetPass.setForeground(new java.awt.Color(58, 42, 40));
         btnResetPass.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnResetPass.setForeground(new java.awt.Color(58, 42, 40));
-        btnResetPass.setText("Restablecer Contrasena");
+        btnResetPass.setText("Restablecer Contraseña");
         btnResetPass.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnResetPassActionPerformed(evt);
@@ -402,7 +908,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnDeleteCustomer.setBackground(new java.awt.Color(248, 245, 242));
-        btnDeleteCustomer.setForeground(new java.awt.Color(58, 42, 40));
         btnDeleteCustomer.setText("Eliminar Cuenta Cliente");
         btnDeleteCustomer.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -440,14 +945,15 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         tabMain.addTab("Clientes Registrados", pnlCustomers);
 
         pnlSalesPromos.setBackground(new java.awt.Color(255, 255, 255));
-        pnlSalesPromos.setForeground(new java.awt.Color(58, 42, 40));
 
         lblCashRegister.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblCashRegister.setForeground(new java.awt.Color(109, 25, 36));
         lblCashRegister.setText("Saldo en Caja Registradora: $200.00 USD");
 
         tblInvoices.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
+            new Object [][] {
+
+            },
             new String [] {
                 "Nro Factura", "Cliente", "Vendedor", "Subtotal ($)", "IVA 15% ($)", "Total ($)", "Canal"
             }
@@ -463,7 +969,9 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jScrollPane4.setViewportView(tblInvoices);
 
         tblPromotions.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
+            new Object [][] {
+
+            },
             new String [] {
                 "Fecha Inicio", "Fecha Fin", "Promocion", "Modelos Aplicables"
             }
@@ -479,7 +987,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         jScrollPane5.setViewportView(tblPromotions);
 
         btnAddPromo.setBackground(new java.awt.Color(196, 152, 59));
-        btnAddPromo.setForeground(new java.awt.Color(58, 42, 40));
         btnAddPromo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnAddPromo.setForeground(new java.awt.Color(58, 42, 40));
         btnAddPromo.setText("+ Agregar Promocion");
@@ -490,7 +997,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnEditPromo.setBackground(new java.awt.Color(248, 245, 242));
-        btnEditPromo.setForeground(new java.awt.Color(58, 42, 40));
         btnEditPromo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnEditPromo.setForeground(new java.awt.Color(109, 25, 36));
         btnEditPromo.setText("Editar Promocion");
@@ -501,7 +1007,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnDeletePromo.setBackground(new java.awt.Color(248, 245, 242));
-        btnDeletePromo.setForeground(new java.awt.Color(58, 42, 40));
         btnDeletePromo.setText("Eliminar Promocion");
         btnDeletePromo.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -510,7 +1015,6 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
 
         btnExportCsv.setBackground(new java.awt.Color(109, 25, 36));
-        btnExportCsv.setForeground(new java.awt.Color(255, 255, 255));
         btnExportCsv.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnExportCsv.setForeground(new java.awt.Color(255, 255, 255));
         btnExportCsv.setText("Exportar 6 Reportes CSV");
@@ -540,7 +1044,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
                     .addGroup(pnlSalesPromosLayout.createSequentialGroup()
                         .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 490, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 446, Short.MAX_VALUE)))
+                        .addComponent(jScrollPane5)))
                 .addContainerGap())
         );
         pnlSalesPromosLayout.setVerticalGroup(
@@ -575,7 +1079,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         menuReports.add(mniExportAllCsv);
         menuReports.add(sepReports);
 
-        mniExportProductsCsv.setText("1. Reporte de Inventario");
+        mniExportProductsCsv.setText("1. Reporte de Inventario y Productos");
         mniExportProductsCsv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniExportProductsCsvActionPerformed(evt);
@@ -583,7 +1087,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
         menuReports.add(mniExportProductsCsv);
 
-        mniExportStaffCsv.setText("2. Reporte de Administradores");
+        mniExportStaffCsv.setText("2. Reporte de Empleados y Rol de Pagos");
         mniExportStaffCsv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniExportStaffCsvActionPerformed(evt);
@@ -591,7 +1095,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
         menuReports.add(mniExportStaffCsv);
 
-        mniExportCustomersCsv.setText("3. Reporte de Vendedores");
+        mniExportCustomersCsv.setText("3. Reporte de Clientes Registrados");
         mniExportCustomersCsv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniExportCustomersCsvActionPerformed(evt);
@@ -599,7 +1103,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
         menuReports.add(mniExportCustomersCsv);
 
-        mniExportSalesCsv.setText("4. Reporte de Clientes");
+        mniExportSalesCsv.setText("4. Reporte de Ventas y Facturas");
         mniExportSalesCsv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniExportSalesCsvActionPerformed(evt);
@@ -607,7 +1111,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         });
         menuReports.add(mniExportSalesCsv);
 
-        mniExportFinanceCsv.setText("5. Reporte de Facturas");
+        mniExportFinanceCsv.setText("5. Reporte de Resumen Financiero");
         mniExportFinanceCsv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniExportFinanceCsvActionPerformed(evt);
@@ -987,6 +1491,44 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         btnLogoutActionPerformed(evt);
     }//GEN-LAST:event_mniLogoutActionPerformed
 
+        private void mniCatalogActionPerformed(java.awt.event.ActionEvent evt) {
+        tabMain.setSelectedIndex(0);
+    }
+
+    private void mniStaffListActionPerformed(java.awt.event.ActionEvent evt) {
+        tabMain.setSelectedIndex(1);
+    }
+
+    private void mniCustListActionPerformed(java.awt.event.ActionEvent evt) {
+        tabMain.setSelectedIndex(2);
+    }
+
+    private void mniSalesBoxActionPerformed(java.awt.event.ActionEvent evt) {
+        switchAdminCommercialView(true);
+    }
+
+    private void mniPromosActionPerformed(java.awt.event.ActionEvent evt) {
+        switchAdminCommercialView(false);
+    }
+
+    private void mniProfileActionPerformed(java.awt.event.ActionEvent evt) {
+        ec.edu.espe.JEQualityFootwear.model.Person activeAdmin = null;
+        for (ec.edu.espe.JEQualityFootwear.model.StaffMember sm : ec.edu.espe.JEQualityFootwear.controller.SystemController.getInstance().getSalesManagement().getStaffList()) {
+            if (sm instanceof ec.edu.espe.JEQualityFootwear.model.Admin) {
+                activeAdmin = sm;
+                break;
+            }
+        }
+        if (activeAdmin != null) {
+            new FrmUserProfile(this, activeAdmin, null).setVisible(true);
+        }
+    }
+
+    private void mniExitSessionActionPerformed(java.awt.event.ActionEvent evt) {
+        this.dispose();
+        new FrmLogin().setVisible(true);
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAddProduct;
     private javax.swing.JButton btnAddPromo;
@@ -1010,8 +1552,16 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private javax.swing.JLabel lblCashRegister;
     private javax.swing.JLabel lblWelcome;
     private javax.swing.JMenuBar menuBar;
+    private javax.swing.JMenu menuCustomers;
     private javax.swing.JMenu menuFile;
+    private javax.swing.JMenu menuInventory;
+    private javax.swing.JMenu menuOperations;
     private javax.swing.JMenu menuReports;
+    private javax.swing.JMenu menuSession;
+    private javax.swing.JMenu menuStaff;
+    private javax.swing.JMenuItem mniCatalog;
+    private javax.swing.JMenuItem mniCustList;
+    private javax.swing.JMenuItem mniExitSession;
     private javax.swing.JMenuItem mniExportAllCsv;
     private javax.swing.JMenuItem mniExportCustomersCsv;
     private javax.swing.JMenuItem mniExportFinanceCsv;
@@ -1020,6 +1570,10 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private javax.swing.JMenuItem mniExportSalesCsv;
     private javax.swing.JMenuItem mniExportStaffCsv;
     private javax.swing.JMenuItem mniLogout;
+    private javax.swing.JMenuItem mniProfile;
+    private javax.swing.JMenuItem mniPromos;
+    private javax.swing.JMenuItem mniSalesBox;
+    private javax.swing.JMenuItem mniStaffList;
     private javax.swing.JPanel pnlCustomers;
     private javax.swing.JPanel pnlInventory;
     private javax.swing.JPanel pnlSalesPromos;
@@ -1027,6 +1581,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     private javax.swing.JPanel pnlTop;
     private javax.swing.JPopupMenu.Separator sepFile;
     private javax.swing.JPopupMenu.Separator sepReports;
+    private javax.swing.JMenu subSales;
     private javax.swing.JTabbedPane tabMain;
     private javax.swing.JTable tblCustomers;
     private javax.swing.JTable tblInvoices;

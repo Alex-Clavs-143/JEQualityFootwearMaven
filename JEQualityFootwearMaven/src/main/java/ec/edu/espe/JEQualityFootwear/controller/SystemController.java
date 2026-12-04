@@ -61,6 +61,34 @@ public class SystemController {
         MongoDataManager.exportAllToCsv(inventory, salesManagement, promotionCalendar);
     }
 
+    public String exportInventoryPdf() {
+        return ec.edu.espe.JEQualityFootwear.utils.PdfReportManager.exportInventoryToPdf(inventory);
+    }
+
+    public String exportAdminsPdf() {
+        return ec.edu.espe.JEQualityFootwear.utils.PdfReportManager.exportAdminsToPdf(salesManagement);
+    }
+
+    public String exportSellersPdf() {
+        return ec.edu.espe.JEQualityFootwear.utils.PdfReportManager.exportSellersToPdf(salesManagement);
+    }
+
+    public String exportCustomersPdf() {
+        return ec.edu.espe.JEQualityFootwear.utils.PdfReportManager.exportCustomersToPdf(salesManagement);
+    }
+
+    public String exportInvoicesPdf() {
+        return ec.edu.espe.JEQualityFootwear.utils.PdfReportManager.exportInvoicesToPdf(salesManagement);
+    }
+
+    public String exportPromotionsPdf() {
+        return ec.edu.espe.JEQualityFootwear.utils.PdfReportManager.exportPromotionsToPdf(promotionCalendar);
+    }
+
+    public void exportAllPdf() {
+        ec.edu.espe.JEQualityFootwear.utils.PdfReportManager.exportAllToPdf(inventory, salesManagement, promotionCalendar);
+    }
+
     public Inventory getInventory() {
         return inventory;
     }
