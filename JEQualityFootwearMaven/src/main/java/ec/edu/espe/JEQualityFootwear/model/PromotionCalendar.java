@@ -146,15 +146,39 @@ public class PromotionCalendar {
     }
 
     public String getBranchName() { return branchName; }
-    public void setBranchName(String branchName) { this.branchName = branchName; }
+    public void setBranchName(String branchName) {
+    if (branchName == null || branchName.trim().isEmpty()) {
+        throw new IllegalArgumentException("El nombre de la sucursal no puede estar vacio.");
+    }
+    this.branchName = branchName;
+}
     public String getBranchAddress() { return branchAddress; }
     public void setBranchAddress(String branchAddress) { this.branchAddress = branchAddress; }
     public String getContactPhone() { return contactPhone; }
-    public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
+    public void setContactPhone(String contactPhone) {
+    if (contactPhone == null || !contactPhone.matches("\\d+")) {
+        throw new IllegalArgumentException("El telefono debe contener solo numeros.");
+    }
+    this.contactPhone = contactPhone;
+}
     public int getOpeningHour() { return openingHour; }
-    public void setOpeningHour(int openingHour) { this.openingHour = openingHour; }
+    public void setOpeningHour(int openingHour) {
+    if (openingHour < 0 || openingHour > 23) {
+        throw new IllegalArgumentException("Hora de apertura invalida.");
+    }
+    this.openingHour = openingHour;
+}
     public int getClosingHour() { return closingHour; }
-    public void setClosingHour(int closingHour) { this.closingHour = closingHour; }
+    public void setClosingHour(int closingHour) {
+    if (closingHour < 0 || closingHour > 24) {
+        throw new IllegalArgumentException("Hora de cierre invalida.");
+    }
+    this.closingHour = closingHour;
+}
     public List<String> getScheduledPromotions() { return scheduledPromotions; }
     public void setScheduledPromotions(List<String> scheduledPromotions) { this.scheduledPromotions = scheduledPromotions; }
+@Override
+public String toString() {
+    return "PromotionCalendar{branchName='" + branchName + "', openingHour=" + openingHour + ", closingHour=" + closingHour + ", contactPhone='" + contactPhone + "'}";
+}
 }

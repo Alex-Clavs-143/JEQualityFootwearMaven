@@ -17,6 +17,8 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         this.customer = customer;
         this.controller = SystemController.getInstance();
         initComponents();
+    // Corregir texto blanco sobre fondo vino en hover de todos los JComboBox
+    applyComboWineRenderer(this.getContentPane());
         setupCustomerNavigationMenus();
         setLocationRelativeTo(null);
         tblProducts.getTableHeader().setBackground(new Color(109, 25, 36));
@@ -475,6 +477,39 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         this.dispose();
         new FrmLogin().setVisible(true);
     }
+
+    private void applyComboWineRenderer(java.awt.Container container) {
+    final java.awt.Color wineBg = new java.awt.Color(109, 25, 36);
+    final java.awt.Color darkFg = new java.awt.Color(58, 42, 40);
+    for (java.awt.Component comp : container.getComponents()) {
+        if (comp instanceof javax.swing.JComboBox) {
+            javax.swing.JComboBox<?> combo = (javax.swing.JComboBox<?>) comp;
+            combo.setBackground(java.awt.Color.WHITE);
+            combo.setForeground(darkFg);
+            combo.setRenderer(new javax.swing.DefaultListCellRenderer() {
+                @Override
+                public java.awt.Component getListCellRendererComponent(
+                        javax.swing.JList<?> list, Object value, int index,
+                        boolean isSelected, boolean cellHasFocus) {
+                    javax.swing.JLabel lbl = (javax.swing.JLabel) super.getListCellRendererComponent(
+                            list, value, index, isSelected, cellHasFocus);
+                    lbl.setOpaque(true);
+                    lbl.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 8, 4, 8));
+                    if (isSelected) {
+                        lbl.setBackground(wineBg);
+                        lbl.setForeground(java.awt.Color.WHITE);
+                    } else {
+                        lbl.setBackground(java.awt.Color.WHITE);
+                        lbl.setForeground(darkFg);
+                    }
+                    return lbl;
+                }
+            });
+        } else if (comp instanceof java.awt.Container) {
+            applyComboWineRenderer((java.awt.Container) comp);
+        }
+    }
+}
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JMenuBar customerMenuBar;
