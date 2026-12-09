@@ -106,6 +106,30 @@ public class SalesManagement {
         return null;
     }
 
+    public boolean isIdTaken(String id, Person exclude) {
+        if (id == null) return false;
+        String target = id.trim();
+        for (StaffMember s : staffList) {
+            if (s != exclude && s.getId() != null && s.getId().equals(target)) return true;
+        }
+        for (Customer c : customerDirectory) {
+            if (c != exclude && c.getId() != null && c.getId().equals(target)) return true;
+        }
+        return false;
+    }
+
+    public boolean isPhoneTaken(String phone, Person exclude) {
+        if (phone == null) return false;
+        String target = phone.trim();
+        for (StaffMember s : staffList) {
+            if (s != exclude && s.getPhoneNumber() != null && s.getPhoneNumber().equals(target)) return true;
+        }
+        for (Customer c : customerDirectory) {
+            if (c != exclude && c.getPhoneNumber() != null && c.getPhoneNumber().equals(target)) return true;
+        }
+        return false;
+    }
+
     public Person findPersonByIdOrUsername(String idOrUsernameToSearch) {
         if (idOrUsernameToSearch == null) {
             return null;
@@ -156,47 +180,25 @@ public class SalesManagement {
         return customerDirectory.remove(customer);
     }
 
-    public int getSystemId() {
-        return systemId;
-    }
-
-    public void setSystemId(int systemId) {
-        this.systemId = systemId;
-    }
-
-    public float getCommission() {
-        return commission;
-    }
-
+    public int getSystemId() { return systemId; }
+    public void setSystemId(int systemId) { this.systemId = systemId; }
+    public float getCommission() { return commission; }
     public void setCommission(float commission) {
         if (commission < 0) {
             throw new IllegalArgumentException("No se debe permitir un porcentaje de comision negativo");
         }
         this.commission = commission;
     }
-
-    public float getCashRegisterBalance() {
-        return cashRegisterBalance;
-    }
-
+    public float getCashRegisterBalance() { return cashRegisterBalance; }
     public void setCashRegisterBalance(float cashRegisterBalance) {
         if (cashRegisterBalance < 0) {
             throw new IllegalArgumentException("No se debe permitir un saldo de caja registradora negativo");
         }
         this.cashRegisterBalance = cashRegisterBalance;
     }
-
-    public List<Invoice> getSalesRegistry() {
-        return salesRegistry;
-    }
-
-    public List<StaffMember> getStaffList() {
-        return staffList;
-    }
-
-    public List<Customer> getCustomerDirectory() {
-        return customerDirectory;
-    }
+    public List<Invoice> getSalesRegistry() { return salesRegistry; }
+    public List<StaffMember> getStaffList() { return staffList; }
+    public List<Customer> getCustomerDirectory() { return customerDirectory; }
 
     @Override
     public String toString() {

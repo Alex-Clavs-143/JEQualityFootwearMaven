@@ -149,9 +149,6 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
             javax.swing.table.TableColumn col2 = tblProducts.getColumn("Categoria");
             tblProducts.removeColumn(col2);
         } catch (Exception ignored) {}
-        if (btnLogout != null) {
-            btnLogout.setVisible(false);
-        }
         applyMenuHoverStyle(customerMenuBar);
     }
 
@@ -161,19 +158,7 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
 
         pnlTop = new javax.swing.JPanel();
         lblWelcome = new javax.swing.JLabel();
-        btnLogout = new javax.swing.JButton();
         tabCustomer = new javax.swing.JTabbedPane();
-        customerMenuBar = new javax.swing.JMenuBar();
-        menuStore = new javax.swing.JMenu();
-        mniCatalog = new javax.swing.JMenuItem();
-        menuQueries = new javax.swing.JMenu();
-        subHistory = new javax.swing.JMenu();
-        mniInvoices = new javax.swing.JMenuItem();
-        mniPromos = new javax.swing.JMenuItem();
-        menuSession = new javax.swing.JMenu();
-        mniProfile = new javax.swing.JMenuItem();
-        jSeparator1 = new javax.swing.JPopupMenu.Separator();
-        mniExitSession = new javax.swing.JMenuItem();
         pnlCatalog = new javax.swing.JPanel();
         lblFilter = new javax.swing.JLabel();
         cmbSection = new javax.swing.JComboBox<>();
@@ -186,27 +171,26 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         jScrollPane3 = new javax.swing.JScrollPane();
         txtStoreInfo = new javax.swing.JTextArea();
         btnDeleteAccount = new javax.swing.JButton();
+        customerMenuBar = new javax.swing.JMenuBar();
+        menuStore = new javax.swing.JMenu();
+        mniCatalog = new javax.swing.JMenuItem();
+        menuQueries = new javax.swing.JMenu();
+        subHistory = new javax.swing.JMenu();
+        mniInvoices = new javax.swing.JMenuItem();
+        mniPromos = new javax.swing.JMenuItem();
+        menuSession = new javax.swing.JMenu();
+        mniProfile = new javax.swing.JMenuItem();
+        jSeparator1 = new javax.swing.JPopupMenu.Separator();
+        mniExitSession = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Catalogo y Portal de Cliente - Jorge Enriquez");
 
         pnlTop.setBackground(new java.awt.Color(109, 25, 36));
-        pnlTop.setForeground(new java.awt.Color(255, 255, 255));
 
         lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
         lblWelcome.setForeground(new java.awt.Color(255, 255, 255));
         lblWelcome.setText("Bienvenido/a");
-
-        btnLogout.setBackground(new java.awt.Color(196, 152, 59));
-        btnLogout.setForeground(new java.awt.Color(58, 42, 40));
-        btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnLogout.setForeground(new java.awt.Color(58, 42, 40));
-        btnLogout.setText("Cerrar Sesion");
-        btnLogout.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnLogoutActionPerformed(evt);
-            }
-        });
 
         javax.swing.GroupLayout pnlTopLayout = new javax.swing.GroupLayout(pnlTop);
         pnlTop.setLayout(pnlTopLayout);
@@ -215,22 +199,17 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
             .addGroup(pnlTopLayout.createSequentialGroup()
                 .addGap(15, 15, 15)
                 .addComponent(lblWelcome, javax.swing.GroupLayout.PREFERRED_SIZE, 560, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 75, Short.MAX_VALUE)
-                .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(15, 15, 15))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         pnlTopLayout.setVerticalGroup(
             pnlTopLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlTopLayout.createSequentialGroup()
-                .addGap(12, 12, 12)
-                .addGroup(pnlTopLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblWelcome)
-                    .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(12, Short.MAX_VALUE))
+                .addGap(14, 14, 14)
+                .addComponent(lblWelcome)
+                .addContainerGap(19, Short.MAX_VALUE))
         );
 
         pnlCatalog.setBackground(new java.awt.Color(255, 255, 255));
-        pnlCatalog.setForeground(new java.awt.Color(58, 42, 40));
 
         lblFilter.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblFilter.setForeground(new java.awt.Color(109, 25, 36));
@@ -244,7 +223,9 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         });
 
         tblProducts.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {},
+            new Object [][] {
+
+            },
             new String [] {
                 "Codigo", "Modelo", "Seccion", "Categoria", "Talla", "Color", "Precio ($)", "Disponibles"
             }
@@ -289,11 +270,9 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         tabCustomer.addTab("Catalogo de Calzado", pnlCatalog);
 
         pnlInvoices.setBackground(new java.awt.Color(255, 255, 255));
-        pnlInvoices.setForeground(new java.awt.Color(58, 42, 40));
 
         txtInvoicesHistory.setEditable(false);
         txtInvoicesHistory.setBackground(new java.awt.Color(248, 245, 242));
-        txtInvoicesHistory.setForeground(new java.awt.Color(58, 42, 40));
         txtInvoicesHistory.setColumns(20);
         txtInvoicesHistory.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
         txtInvoicesHistory.setRows(5);
@@ -319,17 +298,14 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         tabCustomer.addTab("Mis Facturas y Compras", pnlInvoices);
 
         pnlPromosAccount.setBackground(new java.awt.Color(255, 255, 255));
-        pnlPromosAccount.setForeground(new java.awt.Color(58, 42, 40));
 
         txtStoreInfo.setEditable(false);
         txtStoreInfo.setBackground(new java.awt.Color(248, 245, 242));
-        txtStoreInfo.setForeground(new java.awt.Color(58, 42, 40));
         txtStoreInfo.setColumns(20);
         txtStoreInfo.setRows(5);
         jScrollPane3.setViewportView(txtStoreInfo);
 
         btnDeleteAccount.setBackground(new java.awt.Color(109, 25, 36));
-        btnDeleteAccount.setForeground(new java.awt.Color(255, 255, 255));
         btnDeleteAccount.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnDeleteAccount.setForeground(new java.awt.Color(255, 255, 255));
         btnDeleteAccount.setText("Eliminar Mi Cuenta Permanentemente");
@@ -364,22 +340,8 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
 
         tabCustomer.addTab("Promociones y Mi Cuenta", pnlPromosAccount);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnlTop, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(tabCustomer)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlTop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(tabCustomer))
-        );
+        menuStore.setText("Tienda y Catalogo");
 
-                menuStore.setText("Tienda y Catalogo");
         mniCatalog.setText("Catalogo de Calzado");
         mniCatalog.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -387,9 +349,11 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
             }
         });
         menuStore.add(mniCatalog);
+
         customerMenuBar.add(menuStore);
 
         menuQueries.setText("Compras y Beneficios");
+
         subHistory.setText("Mis Movimientos");
 
         mniInvoices.setText("Mis Facturas y Compras");
@@ -407,10 +371,13 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
             }
         });
         subHistory.add(mniPromos);
+
         menuQueries.add(subHistory);
+
         customerMenuBar.add(menuQueries);
 
         menuSession.setText("Mi Cuenta y Sesion");
+
         mniProfile.setText("Ver Perfil / Cambiar Usuario y Contrasena");
         mniProfile.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -427,16 +394,28 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
             }
         });
         menuSession.add(mniExitSession);
+
         customerMenuBar.add(menuSession);
 
         setJMenuBar(customerMenuBar);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(pnlTop, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(tabCustomer)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(pnlTop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(tabCustomer))
+        );
+
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
-        this.dispose();
-        new FrmLogin().setVisible(true);
-    }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void cmbSectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbSectionActionPerformed
         loadCatalog(cmbSection.getSelectedItem().toString());
@@ -512,8 +491,15 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
 }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnDeleteAccount;
+    private javax.swing.JComboBox<String> cmbSection;
     private javax.swing.JMenuBar customerMenuBar;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JPopupMenu.Separator jSeparator1;
+    private javax.swing.JLabel lblFilter;
+    private javax.swing.JLabel lblWelcome;
     private javax.swing.JMenu menuQueries;
     private javax.swing.JMenu menuSession;
     private javax.swing.JMenu menuStore;
@@ -522,19 +508,11 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
     private javax.swing.JMenuItem mniInvoices;
     private javax.swing.JMenuItem mniProfile;
     private javax.swing.JMenuItem mniPromos;
-    private javax.swing.JMenu subHistory;
-    private javax.swing.JButton btnDeleteAccount;
-    private javax.swing.JButton btnLogout;
-    private javax.swing.JComboBox<String> cmbSection;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JScrollPane jScrollPane3;
-    private javax.swing.JLabel lblFilter;
-    private javax.swing.JLabel lblWelcome;
     private javax.swing.JPanel pnlCatalog;
     private javax.swing.JPanel pnlInvoices;
     private javax.swing.JPanel pnlPromosAccount;
     private javax.swing.JPanel pnlTop;
+    private javax.swing.JMenu subHistory;
     private javax.swing.JTabbedPane tabCustomer;
     private javax.swing.JTable tblProducts;
     private javax.swing.JTextArea txtInvoicesHistory;

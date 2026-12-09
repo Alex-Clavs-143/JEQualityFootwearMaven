@@ -26,8 +26,8 @@ public class Person {
     }
 
     public void setId(String id) {
-        if (id == null || id.trim().isEmpty() || !id.trim().matches("\\d{10}|\\d{13}")) {
-            throw new IllegalArgumentException("La cedula debe tener 10 digitos o el RUC 13 digitos validos");
+        if (id == null || id.trim().isEmpty() || !id.trim().matches("\\d{10}")) {
+            throw new IllegalArgumentException("La cedula debe tener exactamente 10 digitos numericos.");
         }
         this.id = id.trim();
     }

@@ -172,20 +172,24 @@ public class FrmRegisterCustomer extends javax.swing.JDialog {
             String user = txtUsername.getText().trim();
             String pass = new String(txtPassword.getPassword()).trim();
 
-            if (!SystemController.isValidEcuadorIdOrRuc(id)) {
-                JOptionPane.showMessageDialog(this, "La cedula debe tener 10 digitos o el RUC 13 digitos terminados en 001.", "Error de Validacion", JOptionPane.ERROR_MESSAGE);
+            if (!id.matches("\\d{10}")) {
+                showStyledAlert("La cedula debe contener exactamente 10 digitos numericos.", "Validacion de Cedula", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            if (!SystemController.isValidPhone(phone)) {
-                JOptionPane.showMessageDialog(this, "El telefono debe tener exactamente 10 digitos numericos.", "Error de Validacion", JOptionPane.ERROR_MESSAGE);
+            if (!phone.matches("\\d{10}")) {
+                showStyledAlert("El telefono celular debe contener exactamente 10 digitos numericos.", "Validacion de Telefono", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            if (controller.getSalesManagement().findPersonByIdOrUsername(id) != null) {
-                JOptionPane.showMessageDialog(this, "Ya existe un usuario registrado con esa Cedula/RUC.", "Duplicado", JOptionPane.WARNING_MESSAGE);
+            if (controller.getSalesManagement().isIdTaken(id, null)) {
+                showStyledAlert("Ya existe un usuario o empleado registrado con esa Cedula.", "Cedula Duplicada", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (controller.getSalesManagement().isPhoneTaken(phone, null)) {
+                showStyledAlert("Ese numero de telefono ya esta registrado en otro usuario.", "Telefono Duplicado", JOptionPane.WARNING_MESSAGE);
                 return;
             }
             if (controller.getSalesManagement().findPersonByIdOrUsername(user) != null) {
-                JOptionPane.showMessageDialog(this, "Ese nombre de usuario ya esta en uso.", "Duplicado", JOptionPane.WARNING_MESSAGE);
+                showStyledAlert("Ese nombre de usuario ya esta en uso.", "Usuario Duplicado", JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
@@ -194,12 +198,21 @@ public class FrmRegisterCustomer extends javax.swing.JDialog {
             controller.getSalesManagement().getCustomerDirectory().add(newCustomer);
             controller.saveAll();
 
-            JOptionPane.showMessageDialog(this, "Cuenta creada exitosamente. Ya puede iniciar sesion.", "Registro Exitoso", JOptionPane.INFORMATION_MESSAGE);
+            showStyledAlert("Cuenta creada exitosamente. Ya puede iniciar sesion.", "Registro Exitoso", JOptionPane.INFORMATION_MESSAGE);
             this.dispose();
         } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Datos Invalidos", JOptionPane.ERROR_MESSAGE);
+            showStyledAlert(ex.getMessage(), "Datos Invalidos", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnSaveActionPerformed
+
+    private void showStyledAlert(String msg, String title, int type) {
+        javax.swing.UIManager.put("OptionPane.background", new java.awt.Color(248, 245, 242));
+        javax.swing.UIManager.put("Panel.background", new java.awt.Color(248, 245, 242));
+        javax.swing.UIManager.put("OptionPane.messageForeground", new java.awt.Color(58, 42, 40));
+        javax.swing.UIManager.put("Button.background", new java.awt.Color(109, 25, 36));
+        javax.swing.UIManager.put("Button.foreground", java.awt.Color.WHITE);
+        JOptionPane.showMessageDialog(this, msg, title, type);
+    }
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
         this.dispose();
