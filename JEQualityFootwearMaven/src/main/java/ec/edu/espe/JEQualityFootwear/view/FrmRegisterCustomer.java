@@ -209,8 +209,6 @@ public class FrmRegisterCustomer extends javax.swing.JDialog {
         javax.swing.UIManager.put("OptionPane.background", new java.awt.Color(248, 245, 242));
         javax.swing.UIManager.put("Panel.background", new java.awt.Color(248, 245, 242));
         javax.swing.UIManager.put("OptionPane.messageForeground", new java.awt.Color(58, 42, 40));
-        javax.swing.UIManager.put("Button.background", new java.awt.Color(109, 25, 36));
-        javax.swing.UIManager.put("Button.foreground", java.awt.Color.WHITE);
         JOptionPane.showMessageDialog(this, msg, title, type);
     }
 

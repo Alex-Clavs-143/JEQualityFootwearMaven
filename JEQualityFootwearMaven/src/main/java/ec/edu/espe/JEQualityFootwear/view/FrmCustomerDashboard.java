@@ -25,7 +25,6 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         tblProducts.getTableHeader().setForeground(Color.WHITE);
         lblWelcome.setText("JORGE ENRIQUEZ  |  Bienvenido/a: " + customer.getName() + " (Cliente #" + customer.getCustomerCode() + ")");
         loadCatalog("Todos");
-        loadInvoicesAndPromos();
     }
 
     private void loadCatalog(String section) {
@@ -38,21 +37,8 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         for (Product p : list) {
             String sec = p.getCategory() != null ? p.getCategory().getGender() : "";
             String sub = p.getCategory() != null ? p.getCategory().getCategoryName() : "";
-            model.addRow(new Object[]{p.getProductId(), p.getName(), sec, sub, p.getSize(), p.getColor(), p.getPrice(), p.getCurrentStock()});
+            model.addRow(new Object[]{p.getProductId(), p.getName(), sec, controller.getPromotionCalendar().getDiscountStatusLabel(p.getProductId()), p.getSize(), p.getColor(), p.getPrice(), p.getCurrentStock()});
         }
-    }
-
-    private void loadInvoicesAndPromos() {
-        StringBuilder sb = new StringBuilder();
-        if (customer.getPurchaseHistory().isEmpty()) {
-            sb.append("Aun no registra facturas asociadas a su cuenta.");
-        } else {
-            for (Invoice inv : customer.getPurchaseHistory()) {
-                sb.append(inv.getDetails()).append("\n");
-            }
-        }
-        txtInvoicesHistory.setText(sb.toString());
-        txtStoreInfo.setText(controller.getPromotionCalendar().getStoreStatusReport());
     }
 
         private void hideTabbedPaneHeaders(javax.swing.JTabbedPane tabbedPane) {
@@ -140,9 +126,15 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
     }
 
     private void setupCustomerNavigationMenus() {
+        if (getJMenuBar() != null && getJMenuBar().getMenuCount() > 0) {
+            javax.swing.JMenu firstMenu = getJMenuBar().getMenu(0);
+            javax.swing.JMenuItem mniReviews = new javax.swing.JMenuItem("Dejar Resena / Comentario");
+            mniReviews.addActionListener(e -> { this.setVisible(false); new FrmCustomerReviews(this, this.customer).setVisible(true); });
+            firstMenu.add(mniReviews);
+        }
         hideTabbedPaneHeaders(tabCustomer);
         try {
-            javax.swing.table.TableColumn col = tblProducts.getColumn("Subcategoria");
+            javax.swing.table.TableColumn col = tblProducts.getColumn("Descuento");
             tblProducts.removeColumn(col);
         } catch (Exception ignored) {}
         try {
@@ -164,13 +156,6 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         cmbSection = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblProducts = new javax.swing.JTable();
-        pnlInvoices = new javax.swing.JPanel();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        txtInvoicesHistory = new javax.swing.JTextArea();
-        pnlPromosAccount = new javax.swing.JPanel();
-        jScrollPane3 = new javax.swing.JScrollPane();
-        txtStoreInfo = new javax.swing.JTextArea();
-        btnDeleteAccount = new javax.swing.JButton();
         customerMenuBar = new javax.swing.JMenuBar();
         menuStore = new javax.swing.JMenu();
         mniCatalog = new javax.swing.JMenuItem();
@@ -268,77 +253,9 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
         );
 
         tabCustomer.addTab("Catalogo de Calzado", pnlCatalog);
-
-        pnlInvoices.setBackground(new java.awt.Color(255, 255, 255));
-
-        txtInvoicesHistory.setEditable(false);
-        txtInvoicesHistory.setBackground(new java.awt.Color(248, 245, 242));
-        txtInvoicesHistory.setColumns(20);
-        txtInvoicesHistory.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
-        txtInvoicesHistory.setRows(5);
-        jScrollPane2.setViewportView(txtInvoicesHistory);
-
-        javax.swing.GroupLayout pnlInvoicesLayout = new javax.swing.GroupLayout(pnlInvoices);
-        pnlInvoices.setLayout(pnlInvoicesLayout);
-        pnlInvoicesLayout.setHorizontalGroup(
-            pnlInvoicesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlInvoicesLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 788, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-        pnlInvoicesLayout.setVerticalGroup(
-            pnlInvoicesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlInvoicesLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 398, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-
-        tabCustomer.addTab("Mis Facturas y Compras", pnlInvoices);
-
-        pnlPromosAccount.setBackground(new java.awt.Color(255, 255, 255));
-
-        txtStoreInfo.setEditable(false);
-        txtStoreInfo.setBackground(new java.awt.Color(248, 245, 242));
-        txtStoreInfo.setColumns(20);
-        txtStoreInfo.setRows(5);
-        jScrollPane3.setViewportView(txtStoreInfo);
-
-        btnDeleteAccount.setBackground(new java.awt.Color(109, 25, 36));
-        btnDeleteAccount.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnDeleteAccount.setForeground(new java.awt.Color(255, 255, 255));
-        btnDeleteAccount.setText("Eliminar Mi Cuenta Permanentemente");
-        btnDeleteAccount.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnDeleteAccountActionPerformed(evt);
-            }
+        tabCustomer.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
+            @Override protected int calculateTabAreaHeight(int tabPlacement, int horizRunCount, int maxTabHeight) { return 0; }
         });
-
-        javax.swing.GroupLayout pnlPromosAccountLayout = new javax.swing.GroupLayout(pnlPromosAccount);
-        pnlPromosAccount.setLayout(pnlPromosAccountLayout);
-        pnlPromosAccountLayout.setHorizontalGroup(
-            pnlPromosAccountLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlPromosAccountLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(pnlPromosAccountLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 788, Short.MAX_VALUE)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlPromosAccountLayout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnDeleteAccount, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap())
-        );
-        pnlPromosAccountLayout.setVerticalGroup(
-            pnlPromosAccountLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlPromosAccountLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 348, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnDeleteAccount, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12))
-        );
-
-        tabCustomer.addTab("Promociones y Mi Cuenta", pnlPromosAccount);
 
         menuStore.setText("Tienda y Catalogo");
 
@@ -419,29 +336,18 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
 
     private void cmbSectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbSectionActionPerformed
         loadCatalog(cmbSection.getSelectedItem().toString());
-    }//GEN-LAST:event_cmbSectionActionPerformed
-
-    private void btnDeleteAccountActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteAccountActionPerformed
-        int opt = JOptionPane.showConfirmDialog(this, "Esta seguro de eliminar permanentemente su cuenta?", "Confirmar Eliminacion", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (opt == JOptionPane.YES_OPTION) {
-            controller.getSalesManagement().removeCustomerAccount(customer);
-            controller.saveAll();
-            JOptionPane.showMessageDialog(this, "Cuenta eliminada exitosamente.");
-            this.dispose();
-            new FrmLogin().setVisible(true);
-        }
-    }//GEN-LAST:event_btnDeleteAccountActionPerformed
+    }//GEN-LAST:event_cmbSectionActionPerformed//GEN-LAST:event_btnDeleteAccountActionPerformed
 
         private void mniCatalogActionPerformed(java.awt.event.ActionEvent evt) {
         tabCustomer.setSelectedIndex(0);
     }
 
     private void mniInvoicesActionPerformed(java.awt.event.ActionEvent evt) {
-        tabCustomer.setSelectedIndex(1);
+        this.setVisible(false); new FrmCustomerOrders(this, customer).setVisible(true);
     }
 
     private void mniPromosActionPerformed(java.awt.event.ActionEvent evt) {
-        tabCustomer.setSelectedIndex(2);
+        this.setVisible(false); new FrmCustomerPromotions(this).setVisible(true);
     }
 
     private void mniProfileActionPerformed(java.awt.event.ActionEvent evt) {
@@ -491,12 +397,9 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
 }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnDeleteAccount;
     private javax.swing.JComboBox<String> cmbSection;
     private javax.swing.JMenuBar customerMenuBar;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JPopupMenu.Separator jSeparator1;
     private javax.swing.JLabel lblFilter;
     private javax.swing.JLabel lblWelcome;
@@ -509,13 +412,9 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
     private javax.swing.JMenuItem mniProfile;
     private javax.swing.JMenuItem mniPromos;
     private javax.swing.JPanel pnlCatalog;
-    private javax.swing.JPanel pnlInvoices;
-    private javax.swing.JPanel pnlPromosAccount;
     private javax.swing.JPanel pnlTop;
     private javax.swing.JMenu subHistory;
     private javax.swing.JTabbedPane tabCustomer;
     private javax.swing.JTable tblProducts;
-    private javax.swing.JTextArea txtInvoicesHistory;
-    private javax.swing.JTextArea txtStoreInfo;
     // End of variables declaration//GEN-END:variables
 }

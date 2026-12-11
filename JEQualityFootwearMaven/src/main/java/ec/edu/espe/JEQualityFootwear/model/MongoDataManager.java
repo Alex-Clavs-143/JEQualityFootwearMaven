@@ -38,6 +38,7 @@ public class MongoDataManager {
             .setDateFormat("dd/MM/yyyy HH:mm:ss")
             .create();
     private static MongoClient mongoClient;
+    private static boolean loadingInitialData = false;
 
     private static class InvoicesData {
         int systemId;
@@ -110,7 +111,7 @@ public class MongoDataManager {
         if (!existingDocuments.isEmpty()) {
             boolean isList = legacyFile.equals(ADMINS_FILE)
                     || legacyFile.equals(SELLERS_FILE)
-                    || legacyFile.equals(CUSTOMERS_FILE);
+                    || legacyFile.equals(CUSTOMERS_FILE) || legacyFile.equals("categories.json");
             for (Document document : existingDocuments) {
                 document.remove("_id");
             }
@@ -141,7 +142,7 @@ public class MongoDataManager {
 
     private static void saveCollection(MongoDatabase db, String name, Object data) {
         MongoCollection<Document> collection = db.getCollection(name);
-        if (name.equals("admins") || name.equals("sellers") || name.equals("customers")) {
+        if (name.equals("admins") || name.equals("sellers") || name.equals("customers") || name.equals("categories")) {
             saveDocumentList(collection, name, (List<?>) data);
         } else {
             saveSingletonDocument(collection, data);
@@ -149,7 +150,7 @@ public class MongoDataManager {
     }
 
     private static void saveDocumentList(MongoCollection<Document> collection, String collectionName, List<?> records) {
-        String keyField = collectionName.equals("customers") ? "customerCode" : "employeeCode";
+        String keyField = collectionName.equals("customers") ? "customerCode" : (collectionName.equals("categories") ? "gender" : "employeeCode");
         Map<String, List<Document>> existingByKey = new HashMap<>();
 
         for (Document existing : collection.find(ne("_id", "current"))) {
@@ -527,5 +528,294 @@ public class MongoDataManager {
         exportInventoryToCsv(inventory);
         exportInvoicesToCsv(salesManagement);
         exportPromotionsToCsv(promotionCalendar);
+    }
+
+    public static List<Category> loadCategories() {
+        List<Category> result = new ArrayList<>();
+        try {
+            MongoDatabase db = database();
+            Type catType = new TypeToken<ArrayList<Category>>() {}.getType();
+            List<Category> loaded = loadCollection(db, "categories", catType);
+            if (loaded != null && !loaded.isEmpty()) {
+                result.addAll(loaded);
+            } else {
+                result.add(new Category("Calzado Formal y Casual", "Hombres"));
+                result.add(new Category("Calzado Dama y Tacones", "Mujeres"));
+                result.add(new Category("Calzado Escolar y Juvenil", "Ninos"));
+                result.add(new Category("Cinturones y Cuidado del Calzado", "Accesorios"));
+                saveCategories(result);
+            }
+        } catch (RuntimeException e) {
+            System.out.println("[AVISO MONGO] No se pudo cargar categories: " + e.getMessage());
+        }
+        return result;
+    }
+
+    public static void saveCategories(List<Category> categories) {
+        if (categories == null) return;
+        try {
+            MongoDatabase db = database();
+            saveCollection(db, "categories", categories);
+        } catch (RuntimeException e) {
+            System.out.println("[AVISO MONGO] No se pudo guardar categories: " + e.getMessage());
+        }
+    }
+
+    public static void recordStockMovement(StockMovement movement) {
+        if (movement == null) return;
+        if (!"AJUSTE_AUDITORIA".equals(movement.getType())) {
+            return;
+        }
+        try {
+            MongoDatabase db = database();
+            MongoCollection<Document> collection = db.getCollection("stock_movements");
+            Document doc = Document.parse(gson.toJson(movement));
+            doc.remove("_id");
+            collection.insertOne(doc);
+        } catch (RuntimeException e) {
+            System.out.println("[AVISO MONGO] No se pudo registrar stock_movement: " + e.getMessage());
+        }
+    }
+
+    public static void recordPayroll(PayrollRecord record) {
+        if (record == null) return;
+        try {
+            MongoDatabase db = database();
+            MongoCollection<Document> collection = db.getCollection("payroll_history");
+            Document doc = Document.parse(gson.toJson(record));
+            doc.remove("_id");
+            collection.insertOne(doc);
+        } catch (RuntimeException e) {
+            System.out.println("[AVISO MONGO] No se pudo registrar payroll_history: " + e.getMessage());
+        }
+    }
+
+    public static void recordCashMovement(CashMovement movement) {
+        if (movement == null) return;
+        try {
+            MongoDatabase db = database();
+            MongoCollection<Document> collection = db.getCollection("cash_movements");
+            Document doc = Document.parse(gson.toJson(movement));
+            doc.remove("_id");
+            collection.insertOne(doc);
+        } catch (RuntimeException e) {
+            System.out.println("[AVISO MONGO] No se pudo registrar cash_movements: " + e.getMessage());
+        }
+    }
+
+    public static List<Document> fetchRawDocuments(String collectionName) {
+        List<Document> docs = new ArrayList<>();
+        try {
+            MongoDatabase db = database();
+            db.getCollection(collectionName).find().into(docs);
+        } catch (RuntimeException e) {
+            System.out.println("[AVISO MONGO] No se pudo leer " + collectionName + ": " + e.getMessage());
+        }
+        return docs;
+    }
+
+    public static String exportCategoriesToCsv(List<Category> categories) {
+        String fileName = "reporte_categories.csv";
+        try (PrintWriter writer = createCsvWriter(fileName)) {
+            writer.println("Nro;Seccion / Genero;Nombre de Categoria");
+            if (categories != null) {
+                for (int i = 0; i < categories.size(); i++) {
+                    Category c = categories.get(i);
+                    writer.println((i + 1) + ";" + escapeCsv(c.getGender()) + ";" + escapeCsv(c.getCategoryName()));
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("[ERROR CSV] " + e.getMessage());
+        }
+        return fileName;
+    }
+
+    public static String exportStockMovementsToCsv() {
+        String fileName = "reporte_stock_movements.csv";
+        try (PrintWriter writer = createCsvWriter(fileName)) {
+            writer.println("ID Movimiento;Codigo Producto;Producto;Tipo Movimiento;Cantidad;Stock Anterior;Stock Nuevo;Referencia;Fecha");
+            for (Document d : fetchRawDocuments("stock_movements")) {
+                writer.println(escapeCsv(String.valueOf(d.getOrDefault("movementId", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("productId", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("productName", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("type", ""))) + ";"
+                        + d.getOrDefault("quantity", 0) + ";"
+                        + d.getOrDefault("previousStock", 0) + ";"
+                        + d.getOrDefault("newStock", 0) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("reference", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("date", ""))));
+            }
+        } catch (IOException e) {
+            System.out.println("[ERROR CSV] " + e.getMessage());
+        }
+        return fileName;
+    }
+
+    public static String exportPayrollToCsv() {
+        String fileName = "reporte_payroll_history.csv";
+        try (PrintWriter writer = createCsvWriter(fileName)) {
+            writer.println("ID Pago;Codigo Empleado;Nombre;Rol;Sueldo Base ($);Comision Pagada ($);Total Pagado ($);Ventas;Fecha Pago");
+            for (Document d : fetchRawDocuments("payroll_history")) {
+                writer.println(escapeCsv(String.valueOf(d.getOrDefault("payrollId", ""))) + ";"
+                        + d.getOrDefault("employeeCode", 0) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("employeeName", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("role", ""))) + ";"
+                        + d.getOrDefault("baseSalary", 0) + ";"
+                        + d.getOrDefault("commissionPaid", 0) + ";"
+                        + d.getOrDefault("totalPaid", 0) + ";"
+                        + d.getOrDefault("salesCount", 0) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("paymentDate", ""))));
+            }
+        } catch (IOException e) {
+            System.out.println("[ERROR CSV] " + e.getMessage());
+        }
+        return fileName;
+    }
+
+    public static String exportCashMovementsToCsv() {
+        String fileName = "reporte_cash_movements.csv";
+        try (PrintWriter writer = createCsvWriter(fileName)) {
+            writer.println("ID Movimiento;Tipo;Monto ($);Saldo Anterior ($);Nuevo Saldo ($);Concepto;Fecha");
+            for (Document d : fetchRawDocuments("cash_movements")) {
+                writer.println(escapeCsv(String.valueOf(d.getOrDefault("movementId", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("type", ""))) + ";"
+                        + d.getOrDefault("amount", 0) + ";"
+                        + d.getOrDefault("previousBalance", 0) + ";"
+                        + d.getOrDefault("newBalance", 0) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("concept", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("date", ""))));
+            }
+        } catch (IOException e) {
+            System.out.println("[ERROR CSV] " + e.getMessage());
+        }
+        return fileName;
+    }
+
+        public static String exportAuditLogsToCsv() {
+        String fileName = "reporte_audit_logs.csv";
+        try (PrintWriter writer = createCsvWriter(fileName)) {
+            writer.println("ID Log;Tipo Accion;Modulo;Realizado Por;Detalles;Fecha Hora");
+            for (Document d : fetchRawDocuments("audit_logs")) {
+                writer.println(escapeCsv(String.valueOf(d.getOrDefault("logId", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("actionType", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("module", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("performedBy", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("details", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("timestamp", ""))));
+            }
+        } catch (IOException e) {
+            System.out.println("[ERROR CSV] " + e.getMessage());
+        }
+        return fileName;
+    }
+
+    public static String exportCustomerReviewsToCsv() {
+        String fileName = "reporte_customer_reviews.csv";
+        try (PrintWriter writer = createCsvWriter(fileName)) {
+            writer.println("ID Resena;Codigo Producto;Producto;Codigo Cliente;Cliente;Calificacion;Comentario;Fecha");
+            for (Document d : fetchRawDocuments("customer_reviews")) {
+                writer.println(escapeCsv(String.valueOf(d.getOrDefault("reviewId", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("productId", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("productName", ""))) + ";"
+                        + d.getOrDefault("customerCode", 0) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("customerName", ""))) + ";"
+                        + d.getOrDefault("rating", 0) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("comment", ""))) + ";"
+                        + escapeCsv(String.valueOf(d.getOrDefault("reviewDate", ""))));
+            }
+        } catch (IOException e) {
+            System.out.println("[ERROR CSV] " + e.getMessage());
+        }
+        return fileName;
+    }
+    public static List<AuditLog> loadAuditLogs() {
+        List<AuditLog> list = new ArrayList<>();
+        try {
+            MongoDatabase db = database();
+            if (db != null) {
+                MongoCollection<Document> col = db.getCollection("audit_logs");
+                for (Document d : col.find()) {
+                    list.add(new AuditLog(
+                            d.getString("logId"),
+                            d.getString("actionType"),
+                            d.getString("module"),
+                            d.getString("performedBy"),
+                            d.getString("details"),
+                            d.getString("timestamp")
+                    ));
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("[MONGO audit_logs] " + e.getMessage());
+        }
+        return list;
+    }
+
+    public static void saveAuditLog(AuditLog log) {
+        try {
+            MongoDatabase db = database();
+            if (db != null && log != null) {
+                MongoCollection<Document> col = db.getCollection("audit_logs");
+                Document doc = new Document("logId", log.getLogId())
+                        .append("actionType", log.getActionType())
+                        .append("module", log.getModule())
+                        .append("performedBy", log.getPerformedBy())
+                        .append("details", log.getDetails())
+                        .append("timestamp", log.getTimestamp());
+                col.insertOne(doc);
+            }
+        } catch (Exception e) {
+            System.out.println("[MONGO SAVE audit_logs] " + e.getMessage());
+        }
+    }
+
+    public static List<CustomerFeedback> loadCustomerFeedback() {
+        List<CustomerFeedback> list = new ArrayList<>();
+        try {
+            MongoDatabase db = database();
+            if (db != null) {
+                MongoCollection<Document> col = db.getCollection("customer_reviews");
+                if (col.countDocuments() == 0) {
+                    saveCustomerFeedback(new CustomerFeedback("REV-1001", "P001", "Zapato Oxford Clasico", 1001, "Cliente Frecuente", 5, "Excelente calidad de cuero y muy comodos desde el primer uso.", "10/12/2026 18:30"));
+                }
+                for (Document d : col.find()) {
+                    int custCode = d.get("customerCode") instanceof Number ? ((Number) d.get("customerCode")).intValue() : 0;
+                    int ratingVal = d.get("rating") instanceof Number ? ((Number) d.get("rating")).intValue() : 5;
+                    list.add(new CustomerFeedback(
+                            d.getString("reviewId"),
+                            d.getString("productId"),
+                            d.getString("productName"),
+                            custCode,
+                            d.getString("customerName"),
+                            ratingVal,
+                            d.getString("comment"),
+                            d.getString("reviewDate")
+                    ));
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("[MONGO customer_reviews] " + e.getMessage());
+        }
+        return list;
+    }
+
+    public static void saveCustomerFeedback(CustomerFeedback fb) {
+        try {
+            MongoDatabase db = database();
+            if (db != null && fb != null) {
+                MongoCollection<Document> col = db.getCollection("customer_reviews");
+                Document doc = new Document("reviewId", fb.getReviewId())
+                        .append("productId", fb.getProductId())
+                        .append("productName", fb.getProductName())
+                        .append("customerCode", fb.getCustomerCode())
+                        .append("customerName", fb.getCustomerName())
+                        .append("rating", fb.getRating())
+                        .append("comment", fb.getComment())
+                        .append("reviewDate", fb.getReviewDate());
+                col.insertOne(doc);
+            }
+        } catch (Exception e) {
+            System.out.println("[MONGO SAVE customer_reviews] " + e.getMessage());
+        }
     }
 }

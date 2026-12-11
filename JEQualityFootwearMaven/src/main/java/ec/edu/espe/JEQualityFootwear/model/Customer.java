@@ -13,6 +13,11 @@ public class Customer extends Person {
         this.purchaseHistory = new ArrayList<>();
     }
 
+    @Override
+    public String getRoleName() {
+        return "Cliente";
+    }
+
     public void addBillToHistory(Invoice customerBill) {
         if (customerBill != null) {
             if (this.purchaseHistory == null) {

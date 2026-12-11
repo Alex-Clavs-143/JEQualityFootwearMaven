@@ -210,16 +210,12 @@
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel1">
           <Properties>
-            <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="2" name="C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\icons\infiniteLoops.png"/>
-            </Property>
+            <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor"><Image iconType="3" name="/icons/infiniteLoops.png"/></Property>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel2">
           <Properties>
-            <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-              <Image iconType="2" name="C:\Users\david\POO\JEQualityFootwearMaven\JEQualityFootwearMaven\icons\JorgeEnriquez.jpg"/>
-            </Property>
+            <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor"><Image iconType="3" name="/icons/JorgeEnriquez.jpg"/></Property>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblVersion">

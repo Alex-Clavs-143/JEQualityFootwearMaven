@@ -325,4 +325,181 @@ public class PdfReportManager {
         exportInvoicesToPdf(sm);
         exportPromotionsToPdf(calendar);
     }
+
+    public static String exportCategoriesToPdf(java.util.List<ec.edu.espe.JEQualityFootwear.model.Category> categories) {
+        String fileName = "reporte_categorias.pdf";
+        try {
+            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4);
+            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
+            doc.open();
+            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - REPORTE DE CATEGORIAS"));
+            doc.add(new com.lowagie.text.Paragraph(" "));
+            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(3);
+            table.setWidthPercentage(100);
+            table.addCell("Nro"); table.addCell("Seccion / Genero"); table.addCell("Nombre Categoria");
+            if (categories != null) {
+                for (int i = 0; i < categories.size(); i++) {
+                    table.addCell(String.valueOf(i + 1));
+                    table.addCell(categories.get(i).getGender());
+                    table.addCell(categories.get(i).getCategoryName());
+                }
+            }
+            doc.add(table);
+            doc.close();
+        } catch (Exception e) {
+            System.out.println("[ERROR PDF] " + e.getMessage());
+        }
+        return fileName;
+    }
+
+    public static String exportStockMovementsToPdf() {
+        String fileName = "reporte_kardex_stock.pdf";
+        try {
+            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
+            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
+            doc.open();
+            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - KARDEX / MOVIMIENTOS DE INVENTARIO"));
+            doc.add(new com.lowagie.text.Paragraph(" "));
+            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(7);
+            table.setWidthPercentage(100);
+            table.addCell("ID"); table.addCell("Producto"); table.addCell("Tipo");
+            table.addCell("Cant."); table.addCell("Stock Ant."); table.addCell("Stock Nuevo"); table.addCell("Referencia");
+            for (org.bson.Document d : ec.edu.espe.JEQualityFootwear.model.MongoDataManager.fetchRawDocuments("stock_movements")) {
+                table.addCell(String.valueOf(d.getOrDefault("movementId", "")));
+                table.addCell(String.valueOf(d.getOrDefault("productName", "")));
+                table.addCell(String.valueOf(d.getOrDefault("type", "")));
+                table.addCell(String.valueOf(d.getOrDefault("quantity", 0)));
+                table.addCell(String.valueOf(d.getOrDefault("previousStock", 0)));
+                table.addCell(String.valueOf(d.getOrDefault("newStock", 0)));
+                table.addCell(String.valueOf(d.getOrDefault("reference", "")));
+            }
+            doc.add(table);
+            doc.close();
+        } catch (Exception e) {
+            System.out.println("[ERROR PDF] " + e.getMessage());
+        }
+        return fileName;
+    }
+
+    public static String exportPayrollToPdf() {
+        String fileName = "reporte_rol_pagos.pdf";
+        try {
+            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
+            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
+            doc.open();
+            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - HISTORIAL DE ROL DE PAGOS"));
+            doc.add(new com.lowagie.text.Paragraph(" "));
+            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(6);
+            table.setWidthPercentage(100);
+            table.addCell("ID Pago"); table.addCell("Empleado"); table.addCell("Rol");
+            table.addCell("Sueldo Base ($)"); table.addCell("Comision ($)"); table.addCell("Total Pagado ($)");
+            for (org.bson.Document d : ec.edu.espe.JEQualityFootwear.model.MongoDataManager.fetchRawDocuments("payroll_history")) {
+                table.addCell(String.valueOf(d.getOrDefault("payrollId", "")));
+                table.addCell(String.valueOf(d.getOrDefault("employeeName", "")));
+                table.addCell(String.valueOf(d.getOrDefault("role", "")));
+                table.addCell(String.valueOf(d.getOrDefault("baseSalary", 0)));
+                table.addCell(String.valueOf(d.getOrDefault("commissionPaid", 0)));
+                table.addCell(String.valueOf(d.getOrDefault("totalPaid", 0)));
+            }
+            doc.add(table);
+            doc.close();
+        } catch (Exception e) {
+            System.out.println("[ERROR PDF] " + e.getMessage());
+        }
+        return fileName;
+    }
+
+    public static String exportCashMovementsToPdf() {
+        String fileName = "reporte_movimientos_caja.pdf";
+        try {
+            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
+            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
+            doc.open();
+            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - MOVIMIENTOS DE CAJA REGISTRADORA"));
+            doc.add(new com.lowagie.text.Paragraph(" "));
+            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(6);
+            table.setWidthPercentage(100);
+            table.addCell("ID"); table.addCell("Tipo"); table.addCell("Monto ($)");
+            table.addCell("Saldo Ant. ($)"); table.addCell("Nuevo Saldo ($)"); table.addCell("Concepto");
+            for (org.bson.Document d : ec.edu.espe.JEQualityFootwear.model.MongoDataManager.fetchRawDocuments("cash_movements")) {
+                table.addCell(String.valueOf(d.getOrDefault("movementId", "")));
+                table.addCell(String.valueOf(d.getOrDefault("type", "")));
+                table.addCell(String.valueOf(d.getOrDefault("amount", 0)));
+                table.addCell(String.valueOf(d.getOrDefault("previousBalance", 0)));
+                table.addCell(String.valueOf(d.getOrDefault("newBalance", 0)));
+                table.addCell(String.valueOf(d.getOrDefault("concept", "")));
+            }
+            doc.add(table);
+            doc.close();
+        } catch (Exception e) {
+            System.out.println("[ERROR PDF] " + e.getMessage());
+        }
+        return fileName;
+    }
+
+    public static String exportAuditLogsToPdf() {
+        String fileName = "reporte_auditoria.pdf";
+        try {
+            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
+            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
+            doc.open();
+            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - REGISTRO DE AUDITORIA"));
+            doc.add(new com.lowagie.text.Paragraph(" "));
+            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(6);
+            table.setWidthPercentage(100);
+            table.addCell("ID Log");
+            table.addCell("Accion");
+            table.addCell("Modulo");
+            table.addCell("Usuario");
+            table.addCell("Detalles");
+            table.addCell("Fecha Hora");
+            for (org.bson.Document d : ec.edu.espe.JEQualityFootwear.model.MongoDataManager.fetchRawDocuments("audit_logs")) {
+                table.addCell(String.valueOf(d.getOrDefault("logId", "")));
+                table.addCell(String.valueOf(d.getOrDefault("actionType", "")));
+                table.addCell(String.valueOf(d.getOrDefault("module", "")));
+                table.addCell(String.valueOf(d.getOrDefault("performedBy", "")));
+                table.addCell(String.valueOf(d.getOrDefault("details", "")));
+                table.addCell(String.valueOf(d.getOrDefault("timestamp", "")));
+            }
+            doc.add(table);
+            doc.close();
+        } catch (Exception e) {
+            System.out.println("[ERROR PDF] " + e.getMessage());
+        }
+        return fileName;
+    }
+
+    public static String exportCustomerReviewsToPdf() {
+        String fileName = "reporte_resenas_clientes.pdf";
+        try {
+            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
+            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
+            doc.open();
+            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - RESENAS DE CLIENTES"));
+            doc.add(new com.lowagie.text.Paragraph(" "));
+            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(7);
+            table.setWidthPercentage(100);
+            table.addCell("ID");
+            table.addCell("Producto");
+            table.addCell("Cliente");
+            table.addCell("Calificacion");
+            table.addCell("Comentario");
+            table.addCell("Fecha");
+            table.addCell("Cod. Prod.");
+            for (org.bson.Document d : ec.edu.espe.JEQualityFootwear.model.MongoDataManager.fetchRawDocuments("customer_reviews")) {
+                table.addCell(String.valueOf(d.getOrDefault("reviewId", "")));
+                table.addCell(String.valueOf(d.getOrDefault("productName", "")));
+                table.addCell(String.valueOf(d.getOrDefault("customerName", "")));
+                table.addCell(String.valueOf(d.getOrDefault("rating", 0)));
+                table.addCell(String.valueOf(d.getOrDefault("comment", "")));
+                table.addCell(String.valueOf(d.getOrDefault("reviewDate", "")));
+                table.addCell(String.valueOf(d.getOrDefault("productId", "")));
+            }
+            doc.add(table);
+            doc.close();
+        } catch (Exception e) {
+            System.out.println("[ERROR PDF] " + e.getMessage());
+        }
+        return fileName;
+    }
 }

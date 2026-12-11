@@ -29,14 +29,27 @@ public class SalesManagement {
                                 List<Integer> purchasedItemQuantities, int systemId, Payment payment, String issuanceChannel) {
         this.invoiceSequence = this.salesRegistry.size() + 1;
         String sequenceNumber = "001-001-00000" + this.invoiceSequence;
-        Invoice invoice = new Invoice(sequenceNumber, new Date(), customer, seller, shoppingCart, purchasedItemQuantities, issuanceChannel);
+        List<Product> discountedProducts = new ArrayList<>();
+        ec.edu.espe.JEQualityFootwear.controller.SystemController sc = ec.edu.espe.JEQualityFootwear.controller.SystemController.getInstance();
+        for (Product orig : shoppingCart) {
+            int pct = sc.getPromotionCalendar().getActiveDiscountForProduct(orig.getProductId());
+            if (pct > 0) {
+                float promoPrice = (float) (Math.round(orig.getPrice() * (1.0 - pct / 100.0) * 100.0) / 100.0);
+                discountedProducts.add(new Product(orig.getProductId(), orig.getName(), promoPrice, orig.getSize(), orig.getCategory(), orig.getColor(), orig.getCurrentStock()));
+            } else {
+                discountedProducts.add(orig);
+            }
+        }
+        Invoice invoice = new Invoice(sequenceNumber, new Date(), customer, seller, discountedProducts, purchasedItemQuantities, issuanceChannel);
         invoice.setCashTendered(payment.getAmountReceived());
         invoice.setChangeDue(payment.getCashChangeGiven());
 
         for (int index = 0; index < shoppingCart.size(); index++) {
             Product purchasedProduct = shoppingCart.get(index);
             int purchasedQuantity = purchasedItemQuantities.get(index);
+            int prevStock = purchasedProduct.getCurrentStock();
             purchasedProduct.updateStock(-purchasedQuantity);
+            MongoDataManager.recordStockMovement(new StockMovement(purchasedProduct.getProductId(), purchasedProduct.getName(), "SALIDA_VENTA", purchasedQuantity, prevStock, purchasedProduct.getCurrentStock(), "Factura " + sequenceNumber));
         }
 
         this.cashRegisterBalance += invoice.getTotalAmount();
@@ -203,5 +216,39 @@ public class SalesManagement {
     @Override
     public String toString() {
         return "SalesManagement{systemId=" + systemId + ", comisionPorcentaje=" + (commission * 100) + "%, ventasRegistradas=" + salesRegistry.size() + ", saldoEnCaja=$" + cashRegisterBalance + "}";
+    }
+
+    public void addCashFunds(float amount, String concept) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("El monto a ingresar debe ser mayor a }.00");
+        }
+        float prev = this.cashRegisterBalance;
+        this.cashRegisterBalance += amount;
+        MongoDataManager.recordCashMovement(new CashMovement("INGRESO_CAPITAL", amount, prev, this.cashRegisterBalance, concept));
+    }
+
+    public PayrollRecord payStaffPayroll(StaffMember staff) {
+        if (staff == null) {
+            throw new IllegalArgumentException("Empleado no valido.");
+        }
+        float totalToPay = staff.calculateSalary();
+        if (totalToPay > this.cashRegisterBalance) {
+            throw new IllegalStateException(String.format("Fondos insuficientes en caja. Disponible: $%.2f | Requerido: $%.2f", this.cashRegisterBalance, totalToPay));
+        }
+        float prevBalance = this.cashRegisterBalance;
+        this.cashRegisterBalance -= totalToPay;
+
+        String role = (staff instanceof Seller) ? "Vendedor" : "Administrador";
+        float commPaid = (staff instanceof Seller) ? ((Seller) staff).getAccumulatedCommission() : 0.0f;
+        int salesDone = (staff instanceof Seller) ? ((Seller) staff).getCompletedSalesCount() : 0;
+
+        if (staff instanceof Seller) {
+            ((Seller) staff).resetMonthlyStats();
+        }
+
+        PayrollRecord record = new PayrollRecord(staff.getEmployeeCode(), staff.getName(), role, staff.getSalary(), commPaid, totalToPay, salesDone);
+        MongoDataManager.recordPayroll(record);
+        MongoDataManager.recordCashMovement(new CashMovement("EGRESO_NOMINA", totalToPay, prevBalance, this.cashRegisterBalance, "Pago rol mensual: " + staff.getName()));
+        return record;
     }
 }

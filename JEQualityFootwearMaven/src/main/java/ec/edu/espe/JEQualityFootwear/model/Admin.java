@@ -6,6 +6,11 @@ public class Admin extends StaffMember {
         super(employeeCode, salary, id, name, phoneNumber, email, username, password);
     }
 
+    @Override
+    public String getRoleName() {
+        return "Administrador";
+    }
+
     public void manageUser(Person person) {
         if (person != null) {
             System.out.println("[ADMIN] Gestionando perfil de usuario: " + person.getInfo());

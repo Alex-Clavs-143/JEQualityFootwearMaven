@@ -8,6 +8,7 @@ import java.util.List;
 public class Inventory {
     private List<Product> products;
     private Date lastAuditDate;
+    private boolean suppressMovementLog = false;
 
     public Inventory() {
         this.products = new ArrayList<>();
@@ -64,7 +65,23 @@ public class Inventory {
     public boolean performAudit(String productId, int physicalCount) {
         Product product = findProduct(productId);
         if (product != null && physicalCount >= 0) {
+            int prevStock = product.getCurrentStock();
+            int diff = physicalCount - prevStock;
             product.setCurrentStock(physicalCount);
+
+            String detail = (diff == 0)
+                    ? "Auditoria fisica sin diferencia de stock"
+                    : "Auditoria fisica de stock (" + (diff > 0 ? "+" + diff : diff) + " unidades)";
+
+            MongoDataManager.recordStockMovement(new StockMovement(
+                    product.getProductId(),
+                    product.getName(),
+                    "AJUSTE_AUDITORIA",
+                    Math.abs(diff),
+                    prevStock,
+                    physicalCount,
+                    detail
+            ));
             this.lastAuditDate = new Date();
             return true;
         }
@@ -97,6 +114,10 @@ public class Inventory {
             throw new IllegalArgumentException("La fecha de auditoria no debe aceptar valores null");
         }
         this.lastAuditDate = lastAuditDate;
+    }
+
+    public void setSuppressMovementLog(boolean suppressMovementLog) {
+        this.suppressMovementLog = suppressMovementLog;
     }
 
     @Override

@@ -1,6 +1,11 @@
 package ec.edu.espe.JEQualityFootwear.model;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -114,6 +119,59 @@ public class PromotionCalendar {
         } catch (Exception ignored) {}
 
         return new String[]{startDate, endDate, promoDesc, models};
+    }
+
+        public int getActiveDiscountForProduct(String productId) {
+        if (productId == null || productId.trim().isEmpty() || scheduledPromotions == null) {
+            return 0;
+        }
+        String target = productId.trim().toUpperCase();
+        LocalDate today = LocalDate.now();
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        Pattern pDates = Pattern.compile("Fechas:\\s*\\[(\\d{2}/\\d{2}/\\d{4})\\s*-\\s*(\\d{2}/\\d{2}/\\d{4})\\]");
+        Pattern pPct   = Pattern.compile("(\\d{1,2})\\s*%");
+        int maxDiscount = 0;
+
+        for (String entry : scheduledPromotions) {
+            if (entry == null) continue;
+            String upperEntry = entry.toUpperCase();
+            int idxModels = upperEntry.indexOf("MODELOS:");
+            if (idxModels == -1) continue;
+            String modelsPart = upperEntry.substring(idxModels + 8);
+            boolean matchesProduct = false;
+            for (String token : modelsPart.split("[,;]")) {
+                if (token.trim().equals(target)) {
+                    matchesProduct = true;
+                    break;
+                }
+            }
+            if (!matchesProduct) continue;
+
+            Matcher mDate = pDates.matcher(entry);
+            if (mDate.find()) {
+                try {
+                    LocalDate start = LocalDate.parse(mDate.group(1), fmt);
+                    LocalDate end   = LocalDate.parse(mDate.group(2), fmt);
+                    if (today.isBefore(start) || today.isAfter(end)) {
+                        continue;
+                    }
+                } catch (Exception ignored) {}
+            }
+
+            Matcher mPct = pPct.matcher(entry);
+            if (mPct.find()) {
+                int pct = Integer.parseInt(mPct.group(1));
+                if (pct > maxDiscount && pct <= 95) {
+                    maxDiscount = pct;
+                }
+            }
+        }
+        return maxDiscount;
+    }
+
+    public String getDiscountStatusLabel(String productId) {
+        int pct = getActiveDiscountForProduct(productId);
+        return pct > 0 ? (pct + "% ACTIVO") : "Sin descuento";
     }
 
     public boolean isStoreOpen() {

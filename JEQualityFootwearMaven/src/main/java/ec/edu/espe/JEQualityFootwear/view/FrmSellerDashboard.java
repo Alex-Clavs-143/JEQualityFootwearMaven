@@ -20,12 +20,28 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         this.seller = seller;
         this.controller = SystemController.getInstance();
         initComponents();
+        javax.swing.ListCellRenderer<Object> wineComboRenderer = new javax.swing.DefaultListCellRenderer() {
+            @Override
+            public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (isSelected) {
+                    setBackground(new java.awt.Color(109, 25, 36));
+                    setForeground(java.awt.Color.WHITE);
+                } else {
+                    setBackground(java.awt.Color.WHITE);
+                    setForeground(new java.awt.Color(58, 42, 40));
+                }
+                return this;
+            }
+        };
+        cmbChannel.setRenderer(wineComboRenderer);
+        cmbSectionFilter.setRenderer(wineComboRenderer);
         setupSellerNavigationMenus();
         setLocationRelativeTo(null);
         styleTables();
         lblWelcome.setText("JORGE ENRIQUEZ  |  Vendedor: " + seller.getName() + " (Cod #" + seller.getEmployeeCode() + ")");
         loadCatalog("Todos");
-        refreshCommissionsTab();
+        
     }
 
     private void styleTables() {
@@ -35,8 +51,6 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         tblCatalog.getTableHeader().setForeground(white);
         tblCart.getTableHeader().setBackground(wine);
         tblCart.getTableHeader().setForeground(white);
-        tblMySales.getTableHeader().setBackground(wine);
-        tblMySales.getTableHeader().setForeground(white);
     }
 
     private void loadCatalog(String section) {
@@ -48,7 +62,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
 
         for (Product p : list) {
             String sec = p.getCategory() != null ? p.getCategory().getGender() : "";
-            model.addRow(new Object[]{p.getProductId(), p.getName(), sec, p.getSize(), p.getColor(), p.getPrice(), p.getCurrentStock()});
+            model.addRow(new Object[]{p.getProductId(), p.getName(), sec, controller.getPromotionCalendar().getDiscountStatusLabel(p.getProductId()), p.getSize(), p.getColor(), p.getPrice(), p.getCurrentStock()});
         }
     }
 
@@ -59,27 +73,14 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         for (int i = 0; i < cartProducts.size(); i++) {
             Product p = cartProducts.get(i);
             int q = cartQuantities.get(i);
-            float lineTotal = p.getPrice() * q;
-            subtotal += lineTotal;
-            model.addRow(new Object[]{p.getProductId(), p.getName(), q, p.getPrice(), lineTotal});
+            int pct = controller.getPromotionCalendar().getActiveDiscountForProduct(p.getProductId());
+            double unitPrice = pct > 0 ? Math.round(p.getPrice() * (1.0 - pct / 100.0) * 100.0) / 100.0 : p.getPrice();
+            double lineTotal = unitPrice * q;            subtotal += lineTotal;
+            model.addRow(new Object[]{p.getProductId(), p.getName(), q, unitPrice, lineTotal});
         }
         float vat = subtotal * Invoice.VAT_RATE;
         float total = subtotal + vat;
         lblTotals.setText(String.format("Subtotal: $%.2f  |  IVA (15%%): $%.2f  |  TOTAL A PAGAR: $%.2f USD", subtotal, vat, total));
-    }
-
-    private void refreshCommissionsTab() {
-        lblCommissionSummary.setText(String.format(
-                "Ventas Cerradas: %d   |   Sueldo Base: $%.2f   |   Comisiones Acumuladas: $%.2f   |   SUELDO TOTAL: $%.2f USD",
-                seller.getCompletedSalesCount(), seller.getSalary(), seller.getAccumulatedCommission(), seller.calculateSalary()
-        ));
-        DefaultTableModel model = (DefaultTableModel) tblMySales.getModel();
-        model.setRowCount(0);
-        for (Invoice inv : controller.getSalesManagement().getSalesRegistry()) {
-            if (inv.getSeller() != null && inv.getSeller().getEmployeeCode() == seller.getEmployeeCode()) {
-                model.addRow(new Object[]{inv.getInvoiceNumber(), inv.getCustomer().getName(), String.format("%.2f", inv.getSubtotal()), String.format("%.2f", inv.getTotalAmount()), inv.getIssuanceChannel()});
-            }
-        }
     }
 
         private void hideTabbedPaneHeaders(javax.swing.JTabbedPane tabbedPane) {
@@ -169,7 +170,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
     private void setupSellerNavigationMenus() {
         hideTabbedPaneHeaders(tabSeller);
         try {
-            javax.swing.table.TableColumn col = tblCatalog.getColumn("Subcategoria");
+            javax.swing.table.TableColumn col = tblCatalog.getColumn("Descuento");
             tblCatalog.removeColumn(col);
         } catch (Exception ignored) {}
         applyMenuHoverStyle(sellerMenuBar);
@@ -199,10 +200,6 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         cmbChannel = new javax.swing.JComboBox<>();
         lblTotals = new javax.swing.JLabel();
         btnProcessSale = new javax.swing.JButton();
-        pnlMySales = new javax.swing.JPanel();
-        lblCommissionSummary = new javax.swing.JLabel();
-        jScrollPane3 = new javax.swing.JScrollPane();
-        tblMySales = new javax.swing.JTable();
         sellerMenuBar = new javax.swing.JMenuBar();
         menuPos = new javax.swing.JMenu();
         subBilling = new javax.swing.JMenu();
@@ -315,7 +312,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         lblChannel.setForeground(new java.awt.Color(58, 42, 40));
         lblChannel.setText("Entrega Factura:");
 
-        cmbChannel.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "FISICA (IMPRESA EN CAJA)", "ELECTRONICA (PDF VIA EMAIL)", "FISICA IMPRESA + ELECTRONICA (PDF VIA EMAIL)" }));
+        cmbChannel.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "NO EMITIR FACTURA", "IMPRIMIR FACTURA" }));
 
         lblTotals.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTotals.setForeground(new java.awt.Color(109, 25, 36));
@@ -324,7 +321,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         btnProcessSale.setBackground(new java.awt.Color(109, 25, 36));
         btnProcessSale.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         btnProcessSale.setForeground(new java.awt.Color(255, 255, 255));
-        btnProcessSale.setText("COBRAR Y EMITIR FACTURA");
+        btnProcessSale.setText("COBRAR");
         btnProcessSale.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnProcessSaleActionPerformed(evt);
@@ -396,53 +393,6 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         );
 
         tabSeller.addTab("Nueva Venta", pnlPos);
-
-        pnlMySales.setBackground(new java.awt.Color(255, 255, 255));
-
-        lblCommissionSummary.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
-        lblCommissionSummary.setForeground(new java.awt.Color(109, 25, 36));
-        lblCommissionSummary.setText("Resumen de Comisiones...");
-
-        tblMySales.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-
-            },
-            new String [] {
-                "Nro Factura", "Cliente", "Subtotal ($)", "Total ($)", "Canal Entrega"
-            }
-        ) {
-            boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
-            };
-
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
-            }
-        });
-        jScrollPane3.setViewportView(tblMySales);
-
-        javax.swing.GroupLayout pnlMySalesLayout = new javax.swing.GroupLayout(pnlMySales);
-        pnlMySales.setLayout(pnlMySalesLayout);
-        pnlMySalesLayout.setHorizontalGroup(
-            pnlMySalesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlMySalesLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(pnlMySalesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblCommissionSummary, javax.swing.GroupLayout.DEFAULT_SIZE, 956, Short.MAX_VALUE)
-                    .addComponent(jScrollPane3))
-                .addContainerGap())
-        );
-        pnlMySalesLayout.setVerticalGroup(
-            pnlMySalesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlMySalesLayout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(lblCommissionSummary)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 396, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-
-        tabSeller.addTab("Mis Ventas y Comisiones", pnlMySales);
 
         menuPos.setText("Punto de Venta");
 
@@ -587,7 +537,10 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
 
         float subtotal = 0.0f;
         for (int i = 0; i < cartProducts.size(); i++) {
-            subtotal += cartProducts.get(i).getPrice() * cartQuantities.get(i);
+            Product p = cartProducts.get(i);
+            int pct = controller.getPromotionCalendar().getActiveDiscountForProduct(p.getProductId());
+            double unitPrice = pct > 0 ? Math.round(p.getPrice() * (1.0 - pct / 100.0) * 100.0) / 100.0 : p.getPrice();
+            subtotal += (float) (unitPrice * cartQuantities.get(i));
         }
         float grandTotal = subtotal + (subtotal * Invoice.VAT_RATE);
 
@@ -613,7 +566,12 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
 
         controller.saveAll();
         String receipt = controller.getSalesManagement().generateReceipt(invoice);
-        JOptionPane.showMessageDialog(this, receipt + String.format("\nVUELTO ENTREGADO: $%.2f USD", payment.getChangeGiven()), "Venta Completada", JOptionPane.INFORMATION_MESSAGE);
+        String fullDoc = receipt + String.format("\nVUELTO ENTREGADO: $%.2f USD", payment.getChangeGiven());
+        if ("IMPRIMIR FACTURA".equalsIgnoreCase(channel)) {
+            new FrmInvoicePreview(this, invoice.getInvoiceNumber(), fullDoc).setVisible(true);
+        } else {
+            JOptionPane.showMessageDialog(this, fullDoc, "Venta Completada (Sin impresion)", JOptionPane.INFORMATION_MESSAGE);
+        }
 
         cartProducts.clear();
         cartQuantities.clear();
@@ -621,7 +579,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         txtCashReceived.setText("");
         refreshCartTable();
         loadCatalog(cmbSectionFilter.getSelectedItem().toString());
-        refreshCommissionsTab();
+        
     }//GEN-LAST:event_btnProcessSaleActionPerformed
 
         private void mniNewSaleActionPerformed(java.awt.event.ActionEvent evt) {
@@ -629,7 +587,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
     }
 
     private void mniMySalesActionPerformed(java.awt.event.ActionEvent evt) {
-        tabSeller.setSelectedIndex(1);
+        this.setVisible(false); new FrmSellerSalesHistory(this, seller).setVisible(true);
     }
 
     private void mniProfileActionPerformed(java.awt.event.ActionEvent evt) {
@@ -653,11 +611,9 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cmbSectionFilter;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JPopupMenu.Separator jSeparator1;
     private javax.swing.JLabel lblCash;
     private javax.swing.JLabel lblChannel;
-    private javax.swing.JLabel lblCommissionSummary;
     private javax.swing.JLabel lblCustomerId;
     private javax.swing.JLabel lblFilter;
     private javax.swing.JLabel lblTotals;
@@ -668,7 +624,6 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
     private javax.swing.JMenuItem mniMySales;
     private javax.swing.JMenuItem mniNewSale;
     private javax.swing.JMenuItem mniProfile;
-    private javax.swing.JPanel pnlMySales;
     private javax.swing.JPanel pnlPos;
     private javax.swing.JPanel pnlTop;
     private javax.swing.JMenuBar sellerMenuBar;
@@ -676,7 +631,6 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
     private javax.swing.JTabbedPane tabSeller;
     private javax.swing.JTable tblCart;
     private javax.swing.JTable tblCatalog;
-    private javax.swing.JTable tblMySales;
     private javax.swing.JTextField txtCashReceived;
     private javax.swing.JTextField txtCustomerId;
     // End of variables declaration//GEN-END:variables

@@ -112,9 +112,9 @@ public class FrmSplash extends javax.swing.JFrame {
             }
         });
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\david\\POO\\JEQualityFootwearMaven\\JEQualityFootwearMaven\\icons\\infiniteLoops.png")); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icons/infiniteLoops.png"))); // NOI18N
 
-        jLabel2.setIcon(new javax.swing.ImageIcon("C:\\Users\\david\\POO\\JEQualityFootwearMaven\\JEQualityFootwearMaven\\icons\\JorgeEnriquez.jpg")); // NOI18N
+        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/icons/JorgeEnriquez.jpg"))); // NOI18N
 
         lblVersion.setForeground(new java.awt.Color(90, 74, 72));
         lblVersion.setText("0.9.0      ©Infinite Loops");

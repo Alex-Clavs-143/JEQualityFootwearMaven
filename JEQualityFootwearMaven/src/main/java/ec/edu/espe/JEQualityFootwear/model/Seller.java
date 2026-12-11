@@ -10,6 +10,11 @@ public class Seller extends StaffMember {
         this.completedSalesCount = 0;
     }
 
+    @Override
+    public String getRoleName() {
+        return "Vendedor";
+    }
+
     public void sell() {
         this.completedSalesCount++;
     }
@@ -55,5 +60,10 @@ public class Seller extends StaffMember {
                 + ", comisiones=$" + accumulatedCommission
                 + ", sueldoTotal=$" + calculateSalary()
                 + ", ventasRealizadas=" + completedSalesCount + "}";
+    }
+
+    public void resetMonthlyStats() {
+        this.accumulatedCommission = 0.0f;
+        this.completedSalesCount = 0;
     }
 }

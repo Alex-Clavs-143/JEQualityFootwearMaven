@@ -17,6 +17,10 @@ public class Person {
         setPassword(password);
     }
 
+    public String getRoleName() {
+        return "Persona";
+    }
+
     public String getInfo() {
         return "ID/RUC: " + id + " | Nombre: " + name + " | Tel: " + phoneNumber + " | Email: " + email;
     }

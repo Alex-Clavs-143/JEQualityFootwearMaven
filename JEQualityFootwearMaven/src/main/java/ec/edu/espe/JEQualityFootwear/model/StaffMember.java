@@ -10,6 +10,11 @@ public class StaffMember extends Person {
         setSalary(salary);
     }
 
+    @Override
+    public String getRoleName() {
+        return "Personal";
+    }
+
     public float calculateSalary() {
         return salary;
     }

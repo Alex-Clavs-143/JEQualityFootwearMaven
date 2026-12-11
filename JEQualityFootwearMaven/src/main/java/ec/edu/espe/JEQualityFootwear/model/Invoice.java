@@ -210,7 +210,8 @@ public class Invoice {
         }
         String uppercaseChannel = issuanceChannel.toUpperCase();
         if (!uppercaseChannel.contains("FISICA") && !uppercaseChannel.contains("ELECTRONICA")) {
-            throw new IllegalArgumentException("El sistema debe rechazar canales de entrega invalidos");
+            if (issuanceChannel != null && (issuanceChannel.equalsIgnoreCase("NO EMITIR FACTURA") || issuanceChannel.equalsIgnoreCase("IMPRIMIR FACTURA"))) { this.issuanceChannel = issuanceChannel.trim().toUpperCase(); return; }
+        throw new IllegalArgumentException("El sistema debe rechazar canales de entrega invalidos");
         }
         this.issuanceChannel = issuanceChannel;
     }
