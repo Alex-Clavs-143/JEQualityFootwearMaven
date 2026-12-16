@@ -1,8 +1,8 @@
 package ec.edu.espe.JEQualityFootwear.view;
 
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import ec.edu.espe.JEQualityFootwear.model.PromotionCalendar;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
 import javax.swing.JFrame;
 import javax.swing.table.DefaultTableModel;
 
@@ -15,8 +15,7 @@ public class FrmCustomerPromotions extends javax.swing.JFrame {
         this.parentFrame = parentFrame;
         initComponents();
         getContentPane().setBackground(java.awt.Color.WHITE);
-        tblActivePromos.getTableHeader().setBackground(new java.awt.Color(107, 20, 26));
-        tblActivePromos.getTableHeader().setForeground(java.awt.Color.WHITE);
+        UiThemeUtils.styleTableHeader(tblActivePromos);
         loadPromotionsTable();
     }
 
@@ -24,17 +23,8 @@ public class FrmCustomerPromotions extends javax.swing.JFrame {
         DefaultTableModel model = (DefaultTableModel) tblActivePromos.getModel();
         model.setRowCount(0);
         for (String raw : controller.getPromotionCalendar().getScheduledPromotions()) {
-            String start = "-", end = "-", desc = raw, models = "-";
-            Matcher mDates = Pattern.compile("Fechas:\\s*\\[([^\\]-]+)-([^\\]]+)\\]").matcher(raw);
-            if (mDates.find()) {
-                start = mDates.group(1).trim();
-                end = mDates.group(2).trim();
-            }
-            Matcher mPromo = Pattern.compile("Promo:\\s*([^|]+)").matcher(raw);
-            if (mPromo.find()) desc = mPromo.group(1).trim();
-            int idxM = raw.toUpperCase().indexOf("MODELOS:");
-            if (idxM != -1) models = raw.substring(idxM + 8).trim();
-            model.addRow(new Object[]{start, end, desc, models});
+            String[] parsed = PromotionCalendar.parsePromotionEntry(raw);
+            model.addRow(new Object[]{parsed[0], parsed[1], parsed[2], parsed[3]});
         }
         lblInfo.setText("Promociones vigentes disponibles en tienda: " + model.getRowCount());
     }

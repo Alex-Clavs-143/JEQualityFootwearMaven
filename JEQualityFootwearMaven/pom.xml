@@ -65,6 +65,7 @@
                         </goals>
                         <configuration>
                             <finalName>JEQualityFootwear-1.0.0</finalName>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>ec.edu.espe.JEQualityFootwear.view.FrmSplash</mainClass>
@@ -85,28 +86,166 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>org.panteleyev</groupId>
-                <artifactId>jpackage-maven-plugin</artifactId>
-                <version>1.6.5</version>
-                <configuration>
-                    <name>JEQualityFootwear</name>
-                    <appVersion>1.0.0</appVersion>
-                    <vendor>Calzado Jorge Enriquez</vendor>
-                    <destination>${project.build.directory}/dist_exe</destination>
-                    <input>${project.build.directory}</input>
-                    <mainJar>JEQualityFootwear-1.0.0.jar</mainJar>
-                    <mainClass>ec.edu.espe.JEQualityFootwear.view.FrmSplash</mainClass>
-                    <type>APP_IMAGE</type>
-                </configuration>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <version>3.2.0</version>
                 <executions>
                     <execution>
+                        <id>clean-dist-before-package</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                        <configuration>
+                            <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                            <filesets>
+                                <fileset>
+                                    <directory>${project.build.directory}/jpackage-input</directory>
+                                </fileset>
+                                <fileset>
+                                    <directory>${project.build.directory}/dist_exe</directory>
+                                </fileset>
+                                <fileset>
+                                    <directory>${project.build.directory}/dist_linux</directory>
+                                </fileset>
+                            </filesets>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.4.0</version>
+                <executions>
+                    <execution>
+                        <id>stage-jpackage-input</id>
                         <phase>package</phase>
                         <goals>
-                            <goal>jpackage</goal>
+                            <goal>copy-resources</goal>
                         </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/jpackage-input</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.build.directory}</directory>
+                                    <includes>
+                                        <include>JEQualityFootwear-1.0.0.jar</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <directory>${project.basedir}</directory>
+                                    <includes>
+                                        <include>.env</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>stage-linux-launcher</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/dist_linux</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.build.directory}</directory>
+                                    <includes>
+                                        <include>JEQualityFootwear-1.0.0.jar</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <directory>${project.basedir}</directory>
+                                    <includes>
+                                        <include>.env</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <directory>${project.basedir}/src/packaging/linux</directory>
+                                    <includes>
+                                        <include>JEQualityFootwear.sh</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <profile>
+            <id>windows-package</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                </os>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.panteleyev</groupId>
+                        <artifactId>jpackage-maven-plugin</artifactId>
+                        <version>1.6.5</version>
+                        <configuration>
+                            <name>JEQualityFootwear</name>
+                            <appVersion>1.0.0</appVersion>
+                            <vendor>Calzado Jorge Enriquez</vendor>
+                            <destination>${project.build.directory}/dist_exe</destination>
+                            <input>${project.build.directory}/jpackage-input</input>
+                            <mainJar>JEQualityFootwear-1.0.0.jar</mainJar>
+                            <mainClass>ec.edu.espe.JEQualityFootwear.view.FrmSplash</mainClass>
+                            <type>APP_IMAGE</type>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jpackage</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>linux-package</id>
+            <activation>
+                <os>
+                    <family>unix</family>
+                </os>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.panteleyev</groupId>
+                        <artifactId>jpackage-maven-plugin</artifactId>
+                        <version>1.6.5</version>
+                        <configuration>
+                            <name>JEQualityFootwear</name>
+                            <appVersion>1.0.0</appVersion>
+                            <vendor>Calzado Jorge Enriquez</vendor>
+                            <destination>${project.build.directory}/dist_linux</destination>
+                            <input>${project.build.directory}/jpackage-input</input>
+                            <mainJar>JEQualityFootwear-1.0.0.jar</mainJar>
+                            <mainClass>ec.edu.espe.JEQualityFootwear.view.FrmSplash</mainClass>
+                            <type>APP_IMAGE</type>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jpackage</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

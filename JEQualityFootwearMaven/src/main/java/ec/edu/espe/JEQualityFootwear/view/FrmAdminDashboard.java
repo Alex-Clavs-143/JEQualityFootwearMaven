@@ -2,7 +2,7 @@ package ec.edu.espe.JEQualityFootwear.view;
 
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.*;
-import java.awt.Color;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -15,68 +15,15 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         this.admin = admin;
         this.controller = SystemController.getInstance();
         initComponents();
-        setupExtendedReportsMenu();
         setLocationRelativeTo(null);
-        styleTables();
-        hideTabbedPaneHeaders(tabMain);
-        lblWelcome.setText("JORGE ENRIQUEZ  |  Administrador: " + admin.getName() + " (Cod #" + admin.getEmployeeCode() + ")");
-        loadAllTables();
-    }
-
-    
-            private void setupExtendedReportsMenu() {
-        if (menuFile == null) return;
-        menuFile.setText("Archivo");
-        if (menuInventory1 != null) {
-            menuFile.setFont(menuInventory1.getFont());
-            menuFile.setForeground(menuInventory1.getForeground());
-        }
-        menuFile.setVisible(true);
-
-        if (menuReports != null) {
-            javax.swing.JMenuItem mniExportAuditCsv = new javax.swing.JMenuItem("11. Reporte de Auditoria del Sistema (CSV)");
-            mniExportAuditCsv.addActionListener(new java.awt.event.ActionListener() {
-                public void actionPerformed(java.awt.event.ActionEvent evt) {
-                    notifySingleReportExported(controller.exportAuditLogsCsv());
-                }
-            });
-javax.swing.JMenuItem mniExportReviewsCsv = new javax.swing.JMenuItem("12. Reporte de Resenas de Clientes (CSV)");
-            mniExportReviewsCsv.addActionListener(new java.awt.event.ActionListener() {
-                public void actionPerformed(java.awt.event.ActionEvent evt) {
-                    notifySingleReportExported(controller.exportCustomerReviewsCsv());
-                }
-            });
-}
-
-        if (menuReportsPdf != null) {
-            javax.swing.JMenuItem mniPdfAudit = new javax.swing.JMenuItem("11. PDF de Auditoria del Sistema");
-            mniPdfAudit.addActionListener(new java.awt.event.ActionListener() {
-                public void actionPerformed(java.awt.event.ActionEvent evt) {
-                    notifySinglePdfExported(controller.exportAuditLogsPdf());
-                }
-            });
-javax.swing.JMenuItem mniPdfReviews = new javax.swing.JMenuItem("12. PDF de Resenas de Clientes");
-            mniPdfReviews.addActionListener(new java.awt.event.ActionListener() {
-                public void actionPerformed(java.awt.event.ActionEvent evt) {
-                    notifySinglePdfExported(controller.exportCustomerReviewsPdf());
-                }
-            });
-}
-    }
-    private void styleTables() {
-        Color wine = new Color(109, 25, 36);
-        Color white = Color.WHITE;
-        tblProducts.getTableHeader().setBackground(wine);
-        tblProducts.getTableHeader().setForeground(white);
-        
-        
-    }
-
-    private void loadAllTables() {
+        UiThemeUtils.styleTableHeader(tblProducts);
+        UiThemeUtils.hideTabbedPaneHeaders(tabMain);
+        updateWelcomeLabel();
         loadProductsTable();
-        loadStaffTable();
-        loadCustomersTable();
-        loadSalesAndPromotions();
+    }
+
+    private void updateWelcomeLabel() {
+        lblWelcome.setText("JORGE ENRIQUEZ  |  Administrador: " + admin.getName() + " (Cod #" + admin.getEmployeeCode() + ")");
     }
 
     private void loadProductsTable() {
@@ -99,43 +46,12 @@ javax.swing.JMenuItem mniPdfReviews = new javax.swing.JMenuItem("12. PDF de Rese
         }
     }
 
-
-
-    private void loadStaffTable() {
-    }
-
-    private void loadCustomersTable() {
-    }
-
-    private void loadSalesAndPromotions() {
-    }
-
-
-
-
-
-        private void notifySinglePdfExported(String fileName) {
-        javax.swing.JOptionPane.showMessageDialog(
+    private void notifySinglePdfExported(String fileName) {
+        JOptionPane.showMessageDialog(
             this,
             "Archivo PDF generado exitosamente en la carpeta del proyecto:\n- " + fileName,
             "Exportacion Individual PDF",
-            javax.swing.JOptionPane.INFORMATION_MESSAGE
-        );
-    }
-
-    private void exportAllPdfAction() {
-        controller.exportAllPdf();
-        javax.swing.JOptionPane.showMessageDialog(
-            this,
-            "Se generaron todos los reportes PDF en la carpeta del proyecto:\n"
-            + "- reporte_inventario.pdf\n"
-            + "- reporte_administradores.pdf\n"
-            + "- reporte_vendedores.pdf\n"
-            + "- reporte_clientes.pdf\n"
-            + "- reporte_facturas.pdf\n"
-            + "- reporte_promociones.pdf",
-            "Exportacion Completa PDF",
-            javax.swing.JOptionPane.INFORMATION_MESSAGE
+            JOptionPane.INFORMATION_MESSAGE
         );
     }
 
@@ -148,106 +64,9 @@ javax.swing.JMenuItem mniPdfReviews = new javax.swing.JMenuItem("12. PDF de Rese
         );
     }
 
-        private void hideTabbedPaneHeaders(javax.swing.JTabbedPane tabbedPane) {
-        tabbedPane.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        tabbedPane.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
-            @Override
-            protected int calculateTabAreaHeight(int tabPlacement, int horizRunCount, int maxTabHeight) {
-                return 0;
-            }
-            @Override
-            protected int calculateTabAreaWidth(int tabPlacement, int vertRunCount, int maxTabWidth) {
-                return 0;
-            }
-            @Override
-            protected void paintTabArea(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
-            }
-            @Override
-            protected void paintContentBorder(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
-            }
-        });
-    }
-
-    private void applyMenuHoverStyle(javax.swing.JMenuBar bar) {
-        final java.awt.Color wineBg = new java.awt.Color(109, 25, 36);
-        final java.awt.Color darkFg = new java.awt.Color(58, 42, 40);
-        bar.setBackground(java.awt.Color.WHITE);
-        bar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, wineBg));
-
-        for (int i = 0; i < bar.getMenuCount(); i++) {
-            javax.swing.JMenu menu = bar.getMenu(i);
-            if (menu != null) {
-                styleMenuRecursive(menu, wineBg, darkFg);
-            }
-        }
-    }
-
-    private void styleMenuRecursive(javax.swing.JMenuItem item, java.awt.Color wineBg, java.awt.Color darkFg) {
-        item.setOpaque(true);
-        item.setBackground(java.awt.Color.WHITE);
-        item.setForeground(darkFg);
-        item.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
-        item.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-
-        item.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseEntered(java.awt.event.MouseEvent e) {
-                item.setBackground(wineBg);
-                item.setForeground(java.awt.Color.WHITE);
-            }
-            @Override
-            public void mouseExited(java.awt.event.MouseEvent e) {
-                if (!(item instanceof javax.swing.JMenu && ((javax.swing.JMenu) item).isSelected())) {
-                    item.setBackground(java.awt.Color.WHITE);
-                    item.setForeground(darkFg);
-                }
-            }
-        });
-
-        if (item instanceof javax.swing.JMenu) {
-            javax.swing.JMenu menu = (javax.swing.JMenu) item;
-            menu.addMenuListener(new javax.swing.event.MenuListener() {
-                @Override
-                public void menuSelected(javax.swing.event.MenuEvent e) {
-                    menu.setBackground(wineBg);
-                    menu.setForeground(java.awt.Color.WHITE);
-                }
-                @Override
-                public void menuDeselected(javax.swing.event.MenuEvent e) {
-                    menu.setBackground(java.awt.Color.WHITE);
-                    menu.setForeground(darkFg);
-                }
-                @Override
-                public void menuCanceled(javax.swing.event.MenuEvent e) {
-                    menu.setBackground(java.awt.Color.WHITE);
-                    menu.setForeground(darkFg);
-                }
-            });
-            for (int j = 0; j < menu.getItemCount(); j++) {
-                javax.swing.JMenuItem sub = menu.getItem(j);
-                if (sub != null) {
-                    styleMenuRecursive(sub, wineBg, darkFg);
-                }
-            }
-        }
-    }
-
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        menuInventory = new javax.swing.JMenu();
-        mniCatalog = new javax.swing.JMenuItem();
-        menuStaff = new javax.swing.JMenu();
-        mniStaffList = new javax.swing.JMenuItem();
-        menuCustomers = new javax.swing.JMenu();
-        mniCustList = new javax.swing.JMenuItem();
-        menuOperations = new javax.swing.JMenu();
-        subSales = new javax.swing.JMenu();
-        mniSalesBox = new javax.swing.JMenuItem();
-        mniPromos = new javax.swing.JMenuItem();
-        menuSession = new javax.swing.JMenu();
-        mniProfile = new javax.swing.JMenuItem();
-        mniExitSession = new javax.swing.JMenuItem();
         pnlTop = new javax.swing.JPanel();
         lblWelcome = new javax.swing.JLabel();
         tabMain = new javax.swing.JTabbedPane();
@@ -292,90 +111,20 @@ javax.swing.JMenuItem mniPdfReviews = new javax.swing.JMenuItem("12. PDF de Rese
         mniPdfAudit = new javax.swing.JMenuItem();
         mniPdfReviews = new javax.swing.JMenuItem();
         sepPdfExt = new javax.swing.JPopupMenu.Separator();
-        menuInventory1 = new javax.swing.JMenu();
-        mniCatalog1 = new javax.swing.JMenuItem();
-        menuStaff1 = new javax.swing.JMenu();
-        mniStaffList1 = new javax.swing.JMenuItem();
-        menuCustomers1 = new javax.swing.JMenu();
-        mniCustList1 = new javax.swing.JMenuItem();
-        menuOperations1 = new javax.swing.JMenu();
-        subSales1 = new javax.swing.JMenu();
-        mniSalesBox1 = new javax.swing.JMenuItem();
-        mniPromos1 = new javax.swing.JMenuItem();
-        menuSession1 = new javax.swing.JMenu();
-        mniProfile1 = new javax.swing.JMenuItem();
+        menuInventory = new javax.swing.JMenu();
+        mniCatalog = new javax.swing.JMenuItem();
+        menuStaff = new javax.swing.JMenu();
+        mniStaffList = new javax.swing.JMenuItem();
+        menuCustomers = new javax.swing.JMenu();
+        mniCustList = new javax.swing.JMenuItem();
+        menuOperations = new javax.swing.JMenu();
+        subSales = new javax.swing.JMenu();
+        mniSalesBox = new javax.swing.JMenuItem();
+        mniPromos = new javax.swing.JMenuItem();
+        menuSession = new javax.swing.JMenu();
+        mniProfile = new javax.swing.JMenuItem();
         sepSession = new javax.swing.JPopupMenu.Separator();
-        mniExitSession1 = new javax.swing.JMenuItem();
-
-        menuInventory.setText("Inventario");
-
-        mniCatalog.setText("Catalogo y Stock de Productos");
-        mniCatalog.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mniCatalogActionPerformed(evt);
-            }
-        });
-        menuInventory.add(mniCatalog);
-
-        menuStaff.setText("Personal");
-
-        mniStaffList.setText("Empleados y Rol de Pagos");
-        mniStaffList.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mniStaffListActionPerformed(evt);
-            }
-        });
-        menuStaff.add(mniStaffList);
-
-        menuCustomers.setText("Clientes");
-
-        mniCustList.setText("Directorio de Clientes Registrados");
-        mniCustList.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mniCustListActionPerformed(evt);
-            }
-        });
-        menuCustomers.add(mniCustList);
-
-        menuOperations.setText("Ventas y Promociones");
-
-        subSales.setText("Gestion Comercial");
-
-        mniSalesBox.setText("Historial de Ventas y Caja");
-        mniSalesBox.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mniSalesBoxActionPerformed(evt);
-            }
-        });
-        subSales.add(mniSalesBox);
-
-        mniPromos.setText("Calendario de Promociones");
-        mniPromos.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mniPromosActionPerformed(evt);
-            }
-        });
-        subSales.add(mniPromos);
-
-        menuOperations.add(subSales);
-
-        menuSession.setText("Mi Cuenta y Sesion");
-
-        mniProfile.setText("Ver Perfil / Cambiar Usuario y Contrasena");
-        mniProfile.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mniProfileActionPerformed(evt);
-            }
-        });
-        menuSession.add(mniProfile);
-
-        mniExitSession.setText("Cerrar Sesion");
-        mniExitSession.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mniExitSessionActionPerformed(evt);
-            }
-        });
-        menuSession.add(mniExitSession);
+        mniExitSession = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Panel de Administracion - Jorge Enriquez");
@@ -717,86 +466,86 @@ javax.swing.JMenuItem mniPdfReviews = new javax.swing.JMenuItem("12. PDF de Rese
 
         menuBar.add(menuFile);
 
-        menuInventory1.setText("Inventario");
+        menuInventory.setText("Inventario");
 
-        mniCatalog1.setText("Catalogo y Stock de Productos");
-        mniCatalog1.addActionListener(new java.awt.event.ActionListener() {
+        mniCatalog.setText("Catalogo y Stock de Productos");
+        mniCatalog.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniCatalogActionPerformed(evt);
             }
         });
-        menuInventory1.add(mniCatalog1);
+        menuInventory.add(mniCatalog);
 
-        menuBar.add(menuInventory1);
+        menuBar.add(menuInventory);
 
-        menuStaff1.setText("Personal");
+        menuStaff.setText("Personal");
 
-        mniStaffList1.setText("Empleados y Rol de Pagos");
-        mniStaffList1.addActionListener(new java.awt.event.ActionListener() {
+        mniStaffList.setText("Empleados y Rol de Pagos");
+        mniStaffList.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniStaffListActionPerformed(evt);
             }
         });
-        menuStaff1.add(mniStaffList1);
+        menuStaff.add(mniStaffList);
 
-        menuBar.add(menuStaff1);
+        menuBar.add(menuStaff);
 
-        menuCustomers1.setText("Clientes");
+        menuCustomers.setText("Clientes");
 
-        mniCustList1.setText("Directorio de Clientes Registrados");
-        mniCustList1.addActionListener(new java.awt.event.ActionListener() {
+        mniCustList.setText("Directorio de Clientes Registrados");
+        mniCustList.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniCustListActionPerformed(evt);
             }
         });
-        menuCustomers1.add(mniCustList1);
+        menuCustomers.add(mniCustList);
 
-        menuBar.add(menuCustomers1);
+        menuBar.add(menuCustomers);
 
-        menuOperations1.setText("Ventas y Promociones");
+        menuOperations.setText("Ventas y Promociones");
 
-        subSales1.setText("Gestion Comercial");
+        subSales.setText("Gestion Comercial");
 
-        mniSalesBox1.setText("Historial de Ventas y Caja");
-        mniSalesBox1.addActionListener(new java.awt.event.ActionListener() {
+        mniSalesBox.setText("Historial de Ventas y Caja");
+        mniSalesBox.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniSalesBoxActionPerformed(evt);
             }
         });
-        subSales1.add(mniSalesBox1);
+        subSales.add(mniSalesBox);
 
-        mniPromos1.setText("Calendario de Promociones");
-        mniPromos1.addActionListener(new java.awt.event.ActionListener() {
+        mniPromos.setText("Calendario de Promociones");
+        mniPromos.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniPromosActionPerformed(evt);
             }
         });
-        subSales1.add(mniPromos1);
+        subSales.add(mniPromos);
 
-        menuOperations1.add(subSales1);
+        menuOperations.add(subSales);
 
-        menuBar.add(menuOperations1);
+        menuBar.add(menuOperations);
 
-        menuSession1.setText("Mi Cuenta y Sesion");
+        menuSession.setText("Mi Cuenta y Sesion");
 
-        mniProfile1.setText("Ver Perfil / Cambiar Usuario y Contrasena");
-        mniProfile1.addActionListener(new java.awt.event.ActionListener() {
+        mniProfile.setText("Ver Perfil / Cambiar Usuario y Contrasena");
+        mniProfile.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniProfileActionPerformed(evt);
             }
         });
-        menuSession1.add(mniProfile1);
-        menuSession1.add(sepSession);
+        menuSession.add(mniProfile);
+        menuSession.add(sepSession);
 
-        mniExitSession1.setText("Cerrar Sesion");
-        mniExitSession1.addActionListener(new java.awt.event.ActionListener() {
+        mniExitSession.setText("Cerrar Sesion");
+        mniExitSession.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 mniExitSessionActionPerformed(evt);
             }
         });
-        menuSession1.add(mniExitSession1);
+        menuSession.add(mniExitSession);
 
-        menuBar.add(menuSession1);
+        menuBar.add(menuSession);
 
         setJMenuBar(menuBar);
 
@@ -944,153 +693,147 @@ javax.swing.JMenuItem mniPdfReviews = new javax.swing.JMenuItem("12. PDF de Rese
     }//GEN-LAST:event_btnAuditStockActionPerformed
 
 
-    private void mniCatalogActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniCatalogActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniCatalogActionPerformed
         tabMain.setSelectedIndex(0);
-    }
+    }//GEN-LAST:event_mniCatalogActionPerformed
 
-    private void mniStaffListActionPerformed(java.awt.event.ActionEvent evt) {
-        this.setVisible(false); new FrmAdminStaff(this).setVisible(true);
-    }
+    private void mniStaffListActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniStaffListActionPerformed
+        this.setVisible(false);
+        new FrmAdminStaff(this, admin).setVisible(true);
+    }//GEN-LAST:event_mniStaffListActionPerformed
 
-    private void mniCustListActionPerformed(java.awt.event.ActionEvent evt) {
-        this.setVisible(false); new FrmAdminCustomers(this).setVisible(true);
-    }
+    private void mniCustListActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniCustListActionPerformed
+        this.setVisible(false);
+        new FrmAdminCustomers(this).setVisible(true);
+    }//GEN-LAST:event_mniCustListActionPerformed
 
-    private void mniSalesBoxActionPerformed(java.awt.event.ActionEvent evt) {
-        this.setVisible(false); new FrmAdminSales(this).setVisible(true);
-    }
+    private void mniSalesBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniSalesBoxActionPerformed
+        this.setVisible(false);
+        new FrmAdminSales(this).setVisible(true);
+    }//GEN-LAST:event_mniSalesBoxActionPerformed
 
-    private void mniPromosActionPerformed(java.awt.event.ActionEvent evt) {
-        this.setVisible(false); new FrmAdminPromotions(this).setVisible(true);
-    }
+    private void mniPromosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPromosActionPerformed
+        this.setVisible(false);
+        new FrmAdminPromotions(this).setVisible(true);
+    }//GEN-LAST:event_mniPromosActionPerformed
 
-    private void mniProfileActionPerformed(java.awt.event.ActionEvent evt) {
-        ec.edu.espe.JEQualityFootwear.model.Person activeAdmin = null;
-        for (ec.edu.espe.JEQualityFootwear.model.StaffMember sm : ec.edu.espe.JEQualityFootwear.controller.SystemController.getInstance().getSalesManagement().getStaffList()) {
-            if (sm instanceof ec.edu.espe.JEQualityFootwear.model.Admin) {
-                activeAdmin = sm;
-                break;
-            }
+    private void mniProfileActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniProfileActionPerformed
+        if (this.admin != null) {
+            new FrmUserProfile(this, this.admin, this::updateWelcomeLabel).setVisible(true);
         }
-        if (activeAdmin != null) {
-            new FrmUserProfile(this, activeAdmin, null).setVisible(true);
-        }
-    }
+    }//GEN-LAST:event_mniProfileActionPerformed
 
-    private void mniExitSessionActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniExitSessionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExitSessionActionPerformed
         this.dispose();
         new FrmLogin().setVisible(true);
-    }
+    }//GEN-LAST:event_mniExitSessionActionPerformed
 
-    private void mniPdfAllActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniPdfAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfAllActionPerformed
         controller.exportAllPdf();
-        javax.swing.JOptionPane.showMessageDialog(this, "Se generaron todos los reportes PDF en la carpeta del proyecto.", "Exportacion PDF", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+        JOptionPane.showMessageDialog(this, "Se generaron todos los reportes PDF en la carpeta del proyecto.", "Exportacion PDF", JOptionPane.INFORMATION_MESSAGE);
+    }//GEN-LAST:event_mniPdfAllActionPerformed
 
-    private void mniPdfInvActionPerformed(java.awt.event.ActionEvent evt) {
-        javax.swing.JOptionPane.showMessageDialog(this, "PDF generado: " + controller.exportInventoryPdf(), "Exportacion PDF", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+    private void mniPdfInvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfInvActionPerformed
+        notifySinglePdfExported(controller.exportInventoryPdf());
+    }//GEN-LAST:event_mniPdfInvActionPerformed
 
-    private void mniPdfAdmActionPerformed(java.awt.event.ActionEvent evt) {
-        javax.swing.JOptionPane.showMessageDialog(this, "PDF generado: " + controller.exportAdminsPdf(), "Exportacion PDF", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+    private void mniPdfAdmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfAdmActionPerformed
+        notifySinglePdfExported(controller.exportAdminsPdf());
+    }//GEN-LAST:event_mniPdfAdmActionPerformed
 
-    private void mniPdfSelActionPerformed(java.awt.event.ActionEvent evt) {
-        javax.swing.JOptionPane.showMessageDialog(this, "PDF generado: " + controller.exportSellersPdf(), "Exportacion PDF", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+    private void mniPdfSelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfSelActionPerformed
+        notifySinglePdfExported(controller.exportSellersPdf());
+    }//GEN-LAST:event_mniPdfSelActionPerformed
 
-    private void mniPdfCusActionPerformed(java.awt.event.ActionEvent evt) {
-        javax.swing.JOptionPane.showMessageDialog(this, "PDF generado: " + controller.exportCustomersPdf(), "Exportacion PDF", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+    private void mniPdfCusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfCusActionPerformed
+        notifySinglePdfExported(controller.exportCustomersPdf());
+    }//GEN-LAST:event_mniPdfCusActionPerformed
 
-    private void mniPdfFacActionPerformed(java.awt.event.ActionEvent evt) {
-        javax.swing.JOptionPane.showMessageDialog(this, "PDF generado: " + controller.exportInvoicesPdf(), "Exportacion PDF", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+    private void mniPdfFacActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfFacActionPerformed
+        notifySinglePdfExported(controller.exportInvoicesPdf());
+    }//GEN-LAST:event_mniPdfFacActionPerformed
 
-    private void mniPdfProActionPerformed(java.awt.event.ActionEvent evt) {
-        javax.swing.JOptionPane.showMessageDialog(this, "PDF generado: " + controller.exportPromotionsPdf(), "Exportacion PDF", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
-    private void mniExportAllCsvActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniPdfProActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfProActionPerformed
+        notifySinglePdfExported(controller.exportPromotionsPdf());
+    }//GEN-LAST:event_mniPdfProActionPerformed
+
+    private void mniExportAllCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportAllCsvActionPerformed
         controller.exportAllCsv();
-        javax.swing.JOptionPane.showMessageDialog(this, "Se generaron todos los reportes CSV en la carpeta del proyecto.", "Exportacion CSV", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+        JOptionPane.showMessageDialog(this, "Se generaron todos los reportes CSV en la carpeta del proyecto.", "Exportacion CSV", JOptionPane.INFORMATION_MESSAGE);
+    }//GEN-LAST:event_mniExportAllCsvActionPerformed
 
-    private void mniExportProductsCsvActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniExportProductsCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportProductsCsvActionPerformed
         notifySingleReportExported(controller.exportInventoryCsv());
-    }
+    }//GEN-LAST:event_mniExportProductsCsvActionPerformed
 
-    private void mniExportStaffCsvActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniExportStaffCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportStaffCsvActionPerformed
         controller.exportAdminsCsv();
         notifySingleReportExported(controller.exportSellersCsv());
-    }
+    }//GEN-LAST:event_mniExportStaffCsvActionPerformed
 
-    private void mniExportCustomersCsvActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniExportCustomersCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportCustomersCsvActionPerformed
         notifySingleReportExported(controller.exportCustomersCsv());
-    }
+    }//GEN-LAST:event_mniExportCustomersCsvActionPerformed
 
-    private void mniExportSalesCsvActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniExportSalesCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportSalesCsvActionPerformed
         notifySingleReportExported(controller.exportInvoicesCsv());
-    }
+    }//GEN-LAST:event_mniExportSalesCsvActionPerformed
 
-    private void mniExportFinanceCsvActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniExportFinanceCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportFinanceCsvActionPerformed
         notifySingleReportExported(controller.exportPayrollCsv());
-    }
+    }//GEN-LAST:event_mniExportFinanceCsvActionPerformed
 
-    private void mniExportPromosCsvActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniExportPromosCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportPromosCsvActionPerformed
         notifySingleReportExported(controller.exportPromotionsCsv());
-    }
+    }//GEN-LAST:event_mniExportPromosCsvActionPerformed
 
-    private void mniExportCatCsvActionPerformed(java.awt.event.ActionEvent evt) {
-        controller.exportCategoriesCsv();
-        javax.swing.JOptionPane.showMessageDialog(this, "Reporte CSV de Categorias generado en la carpeta del proyecto.", "Exportacion CSV", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+    private void mniExportCatCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportCatCsvActionPerformed
+        notifySingleReportExported(controller.exportCategoriesCsv());
+    }//GEN-LAST:event_mniExportCatCsvActionPerformed
 
-    private void mniExportKardexCsvActionPerformed(java.awt.event.ActionEvent evt) {
-        controller.exportStockMovementsCsv();
-        javax.swing.JOptionPane.showMessageDialog(this, "Reporte CSV de Movimientos de Stock / Kardex generado en la carpeta del proyecto.", "Exportacion CSV", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+    private void mniExportKardexCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportKardexCsvActionPerformed
+        notifySingleReportExported(controller.exportStockMovementsCsv());
+    }//GEN-LAST:event_mniExportKardexCsvActionPerformed
 
-    private void mniExportPayrollCsvActionPerformed(java.awt.event.ActionEvent evt) {
-        controller.exportPayrollCsv();
-        javax.swing.JOptionPane.showMessageDialog(this, "Reporte CSV de Rol de Pagos generado en la carpeta del proyecto.", "Exportacion CSV", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+    private void mniExportPayrollCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportPayrollCsvActionPerformed
+        notifySingleReportExported(controller.exportPayrollCsv());
+    }//GEN-LAST:event_mniExportPayrollCsvActionPerformed
 
-    private void mniExportCashCsvActionPerformed(java.awt.event.ActionEvent evt) {
-        controller.exportCashMovementsCsv();
-        javax.swing.JOptionPane.showMessageDialog(this, "Reporte CSV de Movimientos de Caja generado en la carpeta del proyecto.", "Exportacion CSV", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-    }
+    private void mniExportCashCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportCashCsvActionPerformed
+        notifySingleReportExported(controller.exportCashMovementsCsv());
+    }//GEN-LAST:event_mniExportCashCsvActionPerformed
 
-    private void mniPdfCatActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniPdfCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfCatActionPerformed
         notifySinglePdfExported(controller.exportCategoriesPdf());
-    }
+    }//GEN-LAST:event_mniPdfCatActionPerformed
 
-    private void mniPdfKardexActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniPdfKardexActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfKardexActionPerformed
         notifySinglePdfExported(controller.exportStockMovementsPdf());
-    }
+    }//GEN-LAST:event_mniPdfKardexActionPerformed
 
-    private void mniPdfPayrollActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniPdfPayrollActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfPayrollActionPerformed
         notifySinglePdfExported(controller.exportPayrollPdf());
-    }
+    }//GEN-LAST:event_mniPdfPayrollActionPerformed
 
-    private void mniPdfCashActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniPdfCashActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfCashActionPerformed
         notifySinglePdfExported(controller.exportCashMovementsPdf());
-    }
+    }//GEN-LAST:event_mniPdfCashActionPerformed
 
-    private void mniExportAuditCsvActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniExportAuditCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportAuditCsvActionPerformed
         notifySingleReportExported(controller.exportAuditLogsCsv());
-    }
+    }//GEN-LAST:event_mniExportAuditCsvActionPerformed
 
-    private void mniExportReviewsCsvActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniExportReviewsCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportReviewsCsvActionPerformed
         notifySingleReportExported(controller.exportCustomerReviewsCsv());
-    }
+    }//GEN-LAST:event_mniExportReviewsCsvActionPerformed
 
-    private void mniPdfAuditActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniPdfAuditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfAuditActionPerformed
         notifySinglePdfExported(controller.exportAuditLogsPdf());
-    }
+    }//GEN-LAST:event_mniPdfAuditActionPerformed
 
-    private void mniPdfReviewsActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniPdfReviewsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfReviewsActionPerformed
         notifySinglePdfExported(controller.exportCustomerReviewsPdf());
-    }
+    }//GEN-LAST:event_mniPdfReviewsActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAddProduct;
@@ -1101,24 +844,16 @@ javax.swing.JMenuItem mniPdfReviews = new javax.swing.JMenuItem("12. PDF de Rese
     private javax.swing.JLabel lblWelcome;
     private javax.swing.JMenuBar menuBar;
     private javax.swing.JMenu menuCustomers;
-    private javax.swing.JMenu menuCustomers1;
     private javax.swing.JMenu menuFile;
     private javax.swing.JMenu menuInventory;
-    private javax.swing.JMenu menuInventory1;
     private javax.swing.JMenu menuOperations;
-    private javax.swing.JMenu menuOperations1;
     private javax.swing.JMenu menuReports;
     private javax.swing.JMenu menuReportsPdf;
     private javax.swing.JMenu menuSession;
-    private javax.swing.JMenu menuSession1;
     private javax.swing.JMenu menuStaff;
-    private javax.swing.JMenu menuStaff1;
     private javax.swing.JMenuItem mniCatalog;
-    private javax.swing.JMenuItem mniCatalog1;
     private javax.swing.JMenuItem mniCustList;
-    private javax.swing.JMenuItem mniCustList1;
     private javax.swing.JMenuItem mniExitSession;
-    private javax.swing.JMenuItem mniExitSession1;
     private javax.swing.JMenuItem mniExportAllCsv;
     private javax.swing.JMenuItem mniExportAuditCsv;
     private javax.swing.JMenuItem mniExportCashCsv;
@@ -1146,13 +881,9 @@ javax.swing.JMenuItem mniPdfReviews = new javax.swing.JMenuItem("12. PDF de Rese
     private javax.swing.JMenuItem mniPdfReviews;
     private javax.swing.JMenuItem mniPdfSel;
     private javax.swing.JMenuItem mniProfile;
-    private javax.swing.JMenuItem mniProfile1;
     private javax.swing.JMenuItem mniPromos;
-    private javax.swing.JMenuItem mniPromos1;
     private javax.swing.JMenuItem mniSalesBox;
-    private javax.swing.JMenuItem mniSalesBox1;
     private javax.swing.JMenuItem mniStaffList;
-    private javax.swing.JMenuItem mniStaffList1;
     private javax.swing.JPanel pnlInventory;
     private javax.swing.JPanel pnlTop;
     private javax.swing.JPopupMenu.Separator sepPdf;
@@ -1161,7 +892,6 @@ javax.swing.JMenuItem mniPdfReviews = new javax.swing.JMenuItem("12. PDF de Rese
     private javax.swing.JPopupMenu.Separator sepReportsExt;
     private javax.swing.JPopupMenu.Separator sepSession;
     private javax.swing.JMenu subSales;
-    private javax.swing.JMenu subSales1;
     private javax.swing.JTabbedPane tabMain;
     private javax.swing.JTable tblProducts;
     // End of variables declaration//GEN-END:variables

@@ -2,6 +2,7 @@ package ec.edu.espe.JEQualityFootwear.view;
 
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.Invoice;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
@@ -15,13 +16,8 @@ public class FrmAdminSales extends javax.swing.JFrame {
         this.parentFrame = parentFrame;
         initComponents();
         getContentPane().setBackground(java.awt.Color.WHITE);
-        tblInvoices.getTableHeader().setBackground(new java.awt.Color(107, 20, 26)); tblInvoices.getTableHeader().setForeground(java.awt.Color.WHITE);
-                loadSalesTable();
-        javax.swing.JMenu menuCash = new javax.swing.JMenu("Caja");
-        javax.swing.JMenuItem mniAddFunds = new javax.swing.JMenuItem("Ingresar Dinero / Fondear Caja");
-        mniAddFunds.addActionListener(e -> addCashFundsAction());
-        menuCash.add(mniAddFunds);
-        menuBar.add(menuCash);
+        UiThemeUtils.styleTableHeader(tblInvoices);
+        loadSalesTable();
     }
 
     private void addCashFundsAction() {
@@ -81,6 +77,8 @@ public class FrmAdminSales extends javax.swing.JFrame {
         menuNav = new javax.swing.JMenu();
         mniBack = new javax.swing.JMenuItem();
         mniLogout = new javax.swing.JMenuItem();
+        menuCash = new javax.swing.JMenu();
+        mniAddFunds = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Historial de Ventas y Caja Registradora");
@@ -155,6 +153,18 @@ public class FrmAdminSales extends javax.swing.JFrame {
 
         menuBar.add(menuNav);
 
+        menuCash.setText("Caja");
+
+        mniAddFunds.setText("Ingresar Dinero / Fondear Caja");
+        mniAddFunds.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniAddFundsActionPerformed(evt);
+            }
+        });
+        menuCash.add(mniAddFunds);
+
+        menuBar.add(menuCash);
+
         setJMenuBar(menuBar);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -211,13 +221,19 @@ public class FrmAdminSales extends javax.swing.JFrame {
         dispose();
     }//GEN-LAST:event_mniLogoutActionPerformed
 
+    private void mniAddFundsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniAddFundsActionPerformed
+        addCashFundsAction();
+    }//GEN-LAST:event_mniAddFundsActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnViewInvoiceDetail;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblInfo;
     private javax.swing.JMenuBar menuBar;
+    private javax.swing.JMenu menuCash;
     private javax.swing.JMenu menuNav;
+    private javax.swing.JMenuItem mniAddFunds;
     private javax.swing.JMenuItem mniBack;
     private javax.swing.JMenuItem mniLogout;
     private javax.swing.JPanel pnlTop;

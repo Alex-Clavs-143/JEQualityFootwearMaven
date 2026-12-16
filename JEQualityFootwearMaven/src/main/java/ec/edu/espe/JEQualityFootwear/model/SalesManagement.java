@@ -35,7 +35,7 @@ public class SalesManagement {
             int pct = sc.getPromotionCalendar().getActiveDiscountForProduct(orig.getProductId());
             if (pct > 0) {
                 float promoPrice = (float) (Math.round(orig.getPrice() * (1.0 - pct / 100.0) * 100.0) / 100.0);
-                discountedProducts.add(new Product(orig.getProductId(), orig.getName(), promoPrice, orig.getSize(), orig.getCategory(), orig.getColor(), orig.getCurrentStock()));
+                discountedProducts.add(new Product(orig.getProductId(), orig.getName(), promoPrice, orig.getCurrentStock(), orig.getCategory(), orig.getColor(), orig.getSize()));
             } else {
                 discountedProducts.add(orig);
             }
@@ -220,7 +220,7 @@ public class SalesManagement {
 
     public void addCashFunds(float amount, String concept) {
         if (amount <= 0) {
-            throw new IllegalArgumentException("El monto a ingresar debe ser mayor a }.00");
+            throw new IllegalArgumentException("El monto a ingresar debe ser mayor a $0.00");
         }
         float prev = this.cashRegisterBalance;
         this.cashRegisterBalance += amount;

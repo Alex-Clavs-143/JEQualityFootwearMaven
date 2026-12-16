@@ -2,124 +2,6 @@
 
 <Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
   <NonVisualComponents>
-    <Container class="javax.swing.JMenu" name="menuInventory">
-      <Properties>
-        <Property name="text" type="java.lang.String" value="Inventario"/>
-      </Properties>
-
-      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
-        <Property name="useNullLayout" type="boolean" value="true"/>
-      </Layout>
-      <SubComponents>
-        <MenuItem class="javax.swing.JMenuItem" name="mniCatalog">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="Catalogo y Stock de Productos"/>
-          </Properties>
-          <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniCatalogActionPerformed"/>
-          </Events>
-        </MenuItem>
-      </SubComponents>
-    </Container>
-    <Container class="javax.swing.JMenu" name="menuStaff">
-      <Properties>
-        <Property name="text" type="java.lang.String" value="Personal"/>
-      </Properties>
-
-      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
-        <Property name="useNullLayout" type="boolean" value="true"/>
-      </Layout>
-      <SubComponents>
-        <MenuItem class="javax.swing.JMenuItem" name="mniStaffList">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="Empleados y Rol de Pagos"/>
-          </Properties>
-          <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniStaffListActionPerformed"/>
-          </Events>
-        </MenuItem>
-      </SubComponents>
-    </Container>
-    <Container class="javax.swing.JMenu" name="menuCustomers">
-      <Properties>
-        <Property name="text" type="java.lang.String" value="Clientes"/>
-      </Properties>
-
-      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
-        <Property name="useNullLayout" type="boolean" value="true"/>
-      </Layout>
-      <SubComponents>
-        <MenuItem class="javax.swing.JMenuItem" name="mniCustList">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="Directorio de Clientes Registrados"/>
-          </Properties>
-          <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniCustListActionPerformed"/>
-          </Events>
-        </MenuItem>
-      </SubComponents>
-    </Container>
-    <Container class="javax.swing.JMenu" name="menuOperations">
-      <Properties>
-        <Property name="text" type="java.lang.String" value="Ventas y Promociones"/>
-      </Properties>
-
-      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
-        <Property name="useNullLayout" type="boolean" value="true"/>
-      </Layout>
-      <SubComponents>
-        <Menu class="javax.swing.JMenu" name="subSales">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="Gestion Comercial"/>
-          </Properties>
-          <SubComponents>
-            <MenuItem class="javax.swing.JMenuItem" name="mniSalesBox">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Historial de Ventas y Caja"/>
-              </Properties>
-              <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniSalesBoxActionPerformed"/>
-              </Events>
-            </MenuItem>
-            <MenuItem class="javax.swing.JMenuItem" name="mniPromos">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Calendario de Promociones"/>
-              </Properties>
-              <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniPromosActionPerformed"/>
-              </Events>
-            </MenuItem>
-          </SubComponents>
-        </Menu>
-      </SubComponents>
-    </Container>
-    <Container class="javax.swing.JMenu" name="menuSession">
-      <Properties>
-        <Property name="text" type="java.lang.String" value="Mi Cuenta y Sesion"/>
-      </Properties>
-
-      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
-        <Property name="useNullLayout" type="boolean" value="true"/>
-      </Layout>
-      <SubComponents>
-        <MenuItem class="javax.swing.JMenuItem" name="mniProfile">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="Ver Perfil / Cambiar Usuario y Contrasena"/>
-          </Properties>
-          <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniProfileActionPerformed"/>
-          </Events>
-        </MenuItem>
-        <MenuItem class="javax.swing.JMenuItem" name="mniExitSession">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="Cerrar Sesion"/>
-          </Properties>
-          <Events>
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniExitSessionActionPerformed"/>
-          </Events>
-        </MenuItem>
-      </SubComponents>
-    </Container>
     <Menu class="javax.swing.JMenuBar" name="menuBar">
       <SubComponents>
         <Menu class="javax.swing.JMenu" name="menuFile">
@@ -359,12 +241,12 @@
             </Menu>
           </SubComponents>
         </Menu>
-        <Menu class="javax.swing.JMenu" name="menuInventory1">
+        <Menu class="javax.swing.JMenu" name="menuInventory">
           <Properties>
             <Property name="text" type="java.lang.String" value="Inventario"/>
           </Properties>
           <SubComponents>
-            <MenuItem class="javax.swing.JMenuItem" name="mniCatalog1">
+            <MenuItem class="javax.swing.JMenuItem" name="mniCatalog">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Catalogo y Stock de Productos"/>
               </Properties>
@@ -374,12 +256,12 @@
             </MenuItem>
           </SubComponents>
         </Menu>
-        <Menu class="javax.swing.JMenu" name="menuStaff1">
+        <Menu class="javax.swing.JMenu" name="menuStaff">
           <Properties>
             <Property name="text" type="java.lang.String" value="Personal"/>
           </Properties>
           <SubComponents>
-            <MenuItem class="javax.swing.JMenuItem" name="mniStaffList1">
+            <MenuItem class="javax.swing.JMenuItem" name="mniStaffList">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Empleados y Rol de Pagos"/>
               </Properties>
@@ -389,12 +271,12 @@
             </MenuItem>
           </SubComponents>
         </Menu>
-        <Menu class="javax.swing.JMenu" name="menuCustomers1">
+        <Menu class="javax.swing.JMenu" name="menuCustomers">
           <Properties>
             <Property name="text" type="java.lang.String" value="Clientes"/>
           </Properties>
           <SubComponents>
-            <MenuItem class="javax.swing.JMenuItem" name="mniCustList1">
+            <MenuItem class="javax.swing.JMenuItem" name="mniCustList">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Directorio de Clientes Registrados"/>
               </Properties>
@@ -404,17 +286,17 @@
             </MenuItem>
           </SubComponents>
         </Menu>
-        <Menu class="javax.swing.JMenu" name="menuOperations1">
+        <Menu class="javax.swing.JMenu" name="menuOperations">
           <Properties>
             <Property name="text" type="java.lang.String" value="Ventas y Promociones"/>
           </Properties>
           <SubComponents>
-            <Menu class="javax.swing.JMenu" name="subSales1">
+            <Menu class="javax.swing.JMenu" name="subSales">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Gestion Comercial"/>
               </Properties>
               <SubComponents>
-                <MenuItem class="javax.swing.JMenuItem" name="mniSalesBox1">
+                <MenuItem class="javax.swing.JMenuItem" name="mniSalesBox">
                   <Properties>
                     <Property name="text" type="java.lang.String" value="Historial de Ventas y Caja"/>
                   </Properties>
@@ -422,7 +304,7 @@
                     <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mniSalesBoxActionPerformed"/>
                   </Events>
                 </MenuItem>
-                <MenuItem class="javax.swing.JMenuItem" name="mniPromos1">
+                <MenuItem class="javax.swing.JMenuItem" name="mniPromos">
                   <Properties>
                     <Property name="text" type="java.lang.String" value="Calendario de Promociones"/>
                   </Properties>
@@ -434,12 +316,12 @@
             </Menu>
           </SubComponents>
         </Menu>
-        <Menu class="javax.swing.JMenu" name="menuSession1">
+        <Menu class="javax.swing.JMenu" name="menuSession">
           <Properties>
             <Property name="text" type="java.lang.String" value="Mi Cuenta y Sesion"/>
           </Properties>
           <SubComponents>
-            <MenuItem class="javax.swing.JMenuItem" name="mniProfile1">
+            <MenuItem class="javax.swing.JMenuItem" name="mniProfile">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Ver Perfil / Cambiar Usuario y Contrasena"/>
               </Properties>
@@ -449,7 +331,7 @@
             </MenuItem>
             <MenuItem class="javax.swing.JPopupMenu$Separator" name="sepSession">
             </MenuItem>
-            <MenuItem class="javax.swing.JMenuItem" name="mniExitSession1">
+            <MenuItem class="javax.swing.JMenuItem" name="mniExitSession">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Cerrar Sesion"/>
               </Properties>

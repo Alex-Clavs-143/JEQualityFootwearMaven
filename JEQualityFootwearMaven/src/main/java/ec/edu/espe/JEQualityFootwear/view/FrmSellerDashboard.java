@@ -2,14 +2,13 @@ package ec.edu.espe.JEQualityFootwear.view;
 
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.*;
-import java.awt.Color;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmSellerDashboard extends javax.swing.JFrame {
-    private ec.edu.espe.JEQualityFootwear.model.Seller currentSellerRef;
 
     private final Seller seller;
     private final SystemController controller;
@@ -20,37 +19,23 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         this.seller = seller;
         this.controller = SystemController.getInstance();
         initComponents();
-        javax.swing.ListCellRenderer<Object> wineComboRenderer = new javax.swing.DefaultListCellRenderer() {
-            @Override
-            public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                if (isSelected) {
-                    setBackground(new java.awt.Color(109, 25, 36));
-                    setForeground(java.awt.Color.WHITE);
-                } else {
-                    setBackground(java.awt.Color.WHITE);
-                    setForeground(new java.awt.Color(58, 42, 40));
-                }
-                return this;
-            }
-        };
-        cmbChannel.setRenderer(wineComboRenderer);
-        cmbSectionFilter.setRenderer(wineComboRenderer);
-        setupSellerNavigationMenus();
+        UiThemeUtils.styleComboBox(cmbChannel);
+        UiThemeUtils.styleComboBox(cmbSectionFilter);
+        UiThemeUtils.hideTabbedPaneHeaders(tabSeller);
+        UiThemeUtils.applyMenuHoverStyle(sellerMenuBar);
         setLocationRelativeTo(null);
         styleTables();
-        lblWelcome.setText("JORGE ENRIQUEZ  |  Vendedor: " + seller.getName() + " (Cod #" + seller.getEmployeeCode() + ")");
+        updateWelcomeLabel();
         loadCatalog("Todos");
-        
+    }
+
+    private void updateWelcomeLabel() {
+        lblWelcome.setText("JORGE ENRIQUEZ  |  Vendedor: " + seller.getName() + " (Cod #" + seller.getEmployeeCode() + ")");
     }
 
     private void styleTables() {
-        Color wine = new Color(109, 25, 36);
-        Color white = Color.WHITE;
-        tblCatalog.getTableHeader().setBackground(wine);
-        tblCatalog.getTableHeader().setForeground(white);
-        tblCart.getTableHeader().setBackground(wine);
-        tblCart.getTableHeader().setForeground(white);
+        UiThemeUtils.styleTableHeader(tblCatalog);
+        UiThemeUtils.styleTableHeader(tblCart);
     }
 
     private void loadCatalog(String section) {
@@ -62,7 +47,7 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
 
         for (Product p : list) {
             String sec = p.getCategory() != null ? p.getCategory().getGender() : "";
-            model.addRow(new Object[]{p.getProductId(), p.getName(), sec, controller.getPromotionCalendar().getDiscountStatusLabel(p.getProductId()), p.getSize(), p.getColor(), p.getPrice(), p.getCurrentStock()});
+            model.addRow(new Object[]{p.getProductId(), p.getName(), sec, p.getSize(), p.getColor(), p.getPrice(), p.getCurrentStock()});
         }
     }
 
@@ -73,107 +58,14 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         for (int i = 0; i < cartProducts.size(); i++) {
             Product p = cartProducts.get(i);
             int q = cartQuantities.get(i);
-            int pct = controller.getPromotionCalendar().getActiveDiscountForProduct(p.getProductId());
-            double unitPrice = pct > 0 ? Math.round(p.getPrice() * (1.0 - pct / 100.0) * 100.0) / 100.0 : p.getPrice();
-            double lineTotal = unitPrice * q;            subtotal += lineTotal;
+            double unitPrice = controller.getSalesController().getEffectiveUnitPrice(p);
+            double lineTotal = unitPrice * q;
+            subtotal += lineTotal;
             model.addRow(new Object[]{p.getProductId(), p.getName(), q, unitPrice, lineTotal});
         }
         float vat = subtotal * Invoice.VAT_RATE;
         float total = subtotal + vat;
         lblTotals.setText(String.format("Subtotal: $%.2f  |  IVA (15%%): $%.2f  |  TOTAL A PAGAR: $%.2f USD", subtotal, vat, total));
-    }
-
-        private void hideTabbedPaneHeaders(javax.swing.JTabbedPane tabbedPane) {
-        tabbedPane.setBorder(javax.swing.BorderFactory.createEmptyBorder());
-        tabbedPane.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
-            @Override
-            protected int calculateTabAreaHeight(int tabPlacement, int horizRunCount, int maxTabHeight) {
-                return 0;
-            }
-            @Override
-            protected int calculateTabAreaWidth(int tabPlacement, int vertRunCount, int maxTabWidth) {
-                return 0;
-            }
-            @Override
-            protected void paintTabArea(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
-            }
-            @Override
-            protected void paintContentBorder(java.awt.Graphics g, int tabPlacement, int selectedIndex) {
-            }
-        });
-    }
-
-    private void applyMenuHoverStyle(javax.swing.JMenuBar bar) {
-        final java.awt.Color wineBg = new java.awt.Color(109, 25, 36);
-        final java.awt.Color darkFg = new java.awt.Color(58, 42, 40);
-        bar.setBackground(java.awt.Color.WHITE);
-        bar.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, wineBg));
-
-        for (int i = 0; i < bar.getMenuCount(); i++) {
-            javax.swing.JMenu menu = bar.getMenu(i);
-            if (menu != null) {
-                styleMenuRecursive(menu, wineBg, darkFg);
-            }
-        }
-    }
-
-    private void styleMenuRecursive(javax.swing.JMenuItem item, java.awt.Color wineBg, java.awt.Color darkFg) {
-        item.setOpaque(true);
-        item.setBackground(java.awt.Color.WHITE);
-        item.setForeground(darkFg);
-        item.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
-        item.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-
-        item.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseEntered(java.awt.event.MouseEvent e) {
-                item.setBackground(wineBg);
-                item.setForeground(java.awt.Color.WHITE);
-            }
-            @Override
-            public void mouseExited(java.awt.event.MouseEvent e) {
-                if (!(item instanceof javax.swing.JMenu && ((javax.swing.JMenu) item).isSelected())) {
-                    item.setBackground(java.awt.Color.WHITE);
-                    item.setForeground(darkFg);
-                }
-            }
-        });
-
-        if (item instanceof javax.swing.JMenu) {
-            javax.swing.JMenu menu = (javax.swing.JMenu) item;
-            menu.addMenuListener(new javax.swing.event.MenuListener() {
-                @Override
-                public void menuSelected(javax.swing.event.MenuEvent e) {
-                    menu.setBackground(wineBg);
-                    menu.setForeground(java.awt.Color.WHITE);
-                }
-                @Override
-                public void menuDeselected(javax.swing.event.MenuEvent e) {
-                    menu.setBackground(java.awt.Color.WHITE);
-                    menu.setForeground(darkFg);
-                }
-                @Override
-                public void menuCanceled(javax.swing.event.MenuEvent e) {
-                    menu.setBackground(java.awt.Color.WHITE);
-                    menu.setForeground(darkFg);
-                }
-            });
-            for (int j = 0; j < menu.getItemCount(); j++) {
-                javax.swing.JMenuItem sub = menu.getItem(j);
-                if (sub != null) {
-                    styleMenuRecursive(sub, wineBg, darkFg);
-                }
-            }
-        }
-    }
-
-    private void setupSellerNavigationMenus() {
-        hideTabbedPaneHeaders(tabSeller);
-        try {
-            javax.swing.table.TableColumn col = tblCatalog.getColumn("Descuento");
-            tblCatalog.removeColumn(col);
-        } catch (Exception ignored) {}
-        applyMenuHoverStyle(sellerMenuBar);
     }
 
 @SuppressWarnings("unchecked")
@@ -582,26 +474,25 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         
     }//GEN-LAST:event_btnProcessSaleActionPerformed
 
-        private void mniNewSaleActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniNewSaleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniNewSaleActionPerformed
         tabSeller.setSelectedIndex(0);
-    }
+    }//GEN-LAST:event_mniNewSaleActionPerformed
 
-    private void mniMySalesActionPerformed(java.awt.event.ActionEvent evt) {
-        this.setVisible(false); new FrmSellerSalesHistory(this, seller).setVisible(true);
-    }
+    private void mniMySalesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniMySalesActionPerformed
+        this.setVisible(false);
+        new FrmSellerSalesHistory(this, seller).setVisible(true);
+    }//GEN-LAST:event_mniMySalesActionPerformed
 
-    private void mniProfileActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniProfileActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniProfileActionPerformed
         if (this.seller != null) {
-            new FrmUserProfile(this, this.seller, () -> {
-                lblWelcome.setText("JORGE ENRIQUEZ  |  Vendedor: " + seller.getName() + " (Cod #" + seller.getEmployeeCode() + ")");
-            }).setVisible(true);
+            new FrmUserProfile(this, this.seller, this::updateWelcomeLabel).setVisible(true);
         }
-    }
+    }//GEN-LAST:event_mniProfileActionPerformed
 
-    private void mniExitSessionActionPerformed(java.awt.event.ActionEvent evt) {
+    private void mniExitSessionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExitSessionActionPerformed
         this.dispose();
         new FrmLogin().setVisible(true);
-    }
+    }//GEN-LAST:event_mniExitSessionActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAddToCart;

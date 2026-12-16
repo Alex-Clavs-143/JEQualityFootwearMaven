@@ -3,6 +3,7 @@ package ec.edu.espe.JEQualityFootwear.view;
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.Customer;
 import ec.edu.espe.JEQualityFootwear.model.Invoice;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JFrame;
@@ -21,8 +22,7 @@ public class FrmCustomerOrders extends javax.swing.JFrame {
         this.customer = customer;
         initComponents();
         getContentPane().setBackground(java.awt.Color.WHITE);
-        tblMyOrders.getTableHeader().setBackground(new java.awt.Color(107, 20, 26));
-        tblMyOrders.getTableHeader().setForeground(java.awt.Color.WHITE);
+        UiThemeUtils.styleTableHeader(tblMyOrders);
         loadCustomerOrdersTable();
     }
 

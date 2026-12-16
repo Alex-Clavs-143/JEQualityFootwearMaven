@@ -9,9 +9,7 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import static com.mongodb.client.model.Filters.eq;
 import static com.mongodb.client.model.Filters.ne;
-import java.io.File;
 import java.io.FileOutputStream;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
@@ -29,16 +27,12 @@ import org.bson.Document;
 
 public class MongoDataManager {
 
-    private static final String ADMINS_FILE = "admins.json";
-    private static final String SELLERS_FILE = "sellers.json";
-    private static final String CUSTOMERS_FILE = "customers.json";
     private static final String DATABASE_NAME = "JEQualityFootwear";
     private static final Gson gson = new GsonBuilder()
             .setPrettyPrinting()
             .setDateFormat("dd/MM/yyyy HH:mm:ss")
             .create();
     private static MongoClient mongoClient;
-    private static boolean loadingInitialData = false;
 
     private static class InvoicesData {
         int systemId;
@@ -53,8 +47,8 @@ public class MongoDataManager {
             return value.trim();
         }
 
-        Path envFile = Path.of(".env");
-        if (!Files.isRegularFile(envFile)) {
+        Path envFile = resolveEnvFile();
+        if (envFile == null) {
             return null;
         }
 
@@ -81,6 +75,21 @@ public class MongoDataManager {
         return null;
     }
 
+    private static Path resolveEnvFile() {
+        Path[] candidates = {
+            Path.of(".env"),
+            Path.of("app", ".env"),
+            Path.of("lib", "app", ".env"),
+            Path.of("..", ".env")
+        };
+        for (Path candidate : candidates) {
+            if (Files.isRegularFile(candidate)) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
     private static MongoDatabase database() {
         String uri = configurationValue("MONGODB_URI");
         if (uri == null || uri.isBlank()) {
@@ -93,7 +102,7 @@ public class MongoDataManager {
         return mongoClient.getDatabase(databaseName == null || databaseName.isBlank() ? DATABASE_NAME : databaseName);
     }
 
-    private static String readPayload(MongoCollection<Document> collection, String legacyFile) {
+    private static String readPayload(MongoCollection<Document> collection, String collectionName) {
         Document saved = collection.find(eq("_id", "current")).first();
         if (saved != null && saved.getString("payload") != null) {
             return saved.getString("payload");
@@ -109,34 +118,26 @@ public class MongoDataManager {
         }
 
         if (!existingDocuments.isEmpty()) {
-            boolean isList = legacyFile.equals(ADMINS_FILE)
-                    || legacyFile.equals(SELLERS_FILE)
-                    || legacyFile.equals(CUSTOMERS_FILE) || legacyFile.equals("categories.json");
+            boolean isList = collectionName.equals("admins")
+                    || collectionName.equals("sellers")
+                    || collectionName.equals("customers")
+                    || collectionName.equals("categories");
             for (Document document : existingDocuments) {
                 document.remove("_id");
             }
             return gson.toJson(isList ? existingDocuments : existingDocuments.get(0));
         }
 
-        File file = new File(legacyFile);
-        if (!file.exists()) {
-            return null;
-        }
-
-        try (FileReader reader = new FileReader(file, StandardCharsets.UTF_8)) {
-            return gson.toJson(gson.fromJson(reader, Object.class));
-        } catch (IOException e) {
-            throw new IllegalStateException("No se pudo importar " + legacyFile, e);
-        }
+        return null;
     }
 
     private static <T> T loadCollection(MongoDatabase db, String name, Class<T> type) {
-        String payload = readPayload(db.getCollection(name), name + ".json");
+        String payload = readPayload(db.getCollection(name), name);
         return payload == null ? null : gson.fromJson(payload, type);
     }
 
     private static <T> T loadCollection(MongoDatabase db, String name, Type type) {
-        String payload = readPayload(db.getCollection(name), name + ".json");
+        String payload = readPayload(db.getCollection(name), name);
         return payload == null ? null : gson.fromJson(payload, type);
     }
 

@@ -10,9 +10,11 @@ import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import ec.edu.espe.JEQualityFootwear.model.Admin;
+import ec.edu.espe.JEQualityFootwear.model.Category;
 import ec.edu.espe.JEQualityFootwear.model.Customer;
 import ec.edu.espe.JEQualityFootwear.model.Inventory;
 import ec.edu.espe.JEQualityFootwear.model.Invoice;
+import ec.edu.espe.JEQualityFootwear.model.MongoDataManager;
 import ec.edu.espe.JEQualityFootwear.model.Product;
 import ec.edu.espe.JEQualityFootwear.model.PromotionCalendar;
 import ec.edu.espe.JEQualityFootwear.model.SalesManagement;
@@ -326,25 +328,25 @@ public class PdfReportManager {
         exportPromotionsToPdf(calendar);
     }
 
-    public static String exportCategoriesToPdf(java.util.List<ec.edu.espe.JEQualityFootwear.model.Category> categories) {
+    public static String exportCategoriesToPdf(List<Category> categories) {
         String fileName = "reporte_categorias.pdf";
         try {
-            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4);
-            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
-            doc.open();
-            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - REPORTE DE CATEGORIAS"));
-            doc.add(new com.lowagie.text.Paragraph(" "));
-            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(3);
-            table.setWidthPercentage(100);
-            table.addCell("Nro"); table.addCell("Seccion / Genero"); table.addCell("Nombre Categoria");
+            Document doc = createStyledDocument(fileName, "Reporte de Categorias del Catalogo", "Secciones y lineas de producto registradas");
+            String[] headers = {"Nro", "Seccion / Genero", "Nombre Categoria"};
+            float[] widths = {10f, 35f, 55f};
+            PdfPTable table = createStyledTable(headers, widths);
+            int count = 0;
             if (categories != null) {
                 for (int i = 0; i < categories.size(); i++) {
-                    table.addCell(String.valueOf(i + 1));
-                    table.addCell(categories.get(i).getGender());
-                    table.addCell(categories.get(i).getCategoryName());
+                    Category c = categories.get(i);
+                    addRow(table, new String[]{
+                        String.valueOf(i + 1), c.getGender(), c.getCategoryName()
+                    }, i % 2 == 1);
+                    count++;
                 }
             }
             doc.add(table);
+            addSummaryFooter(doc, "Total Categorias Registradas: " + count);
             doc.close();
         } catch (Exception e) {
             System.out.println("[ERROR PDF] " + e.getMessage());
@@ -355,25 +357,24 @@ public class PdfReportManager {
     public static String exportStockMovementsToPdf() {
         String fileName = "reporte_kardex_stock.pdf";
         try {
-            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
-            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
-            doc.open();
-            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - KARDEX / MOVIMIENTOS DE INVENTARIO"));
-            doc.add(new com.lowagie.text.Paragraph(" "));
-            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(7);
-            table.setWidthPercentage(100);
-            table.addCell("ID"); table.addCell("Producto"); table.addCell("Tipo");
-            table.addCell("Cant."); table.addCell("Stock Ant."); table.addCell("Stock Nuevo"); table.addCell("Referencia");
-            for (org.bson.Document d : ec.edu.espe.JEQualityFootwear.model.MongoDataManager.fetchRawDocuments("stock_movements")) {
-                table.addCell(String.valueOf(d.getOrDefault("movementId", "")));
-                table.addCell(String.valueOf(d.getOrDefault("productName", "")));
-                table.addCell(String.valueOf(d.getOrDefault("type", "")));
-                table.addCell(String.valueOf(d.getOrDefault("quantity", 0)));
-                table.addCell(String.valueOf(d.getOrDefault("previousStock", 0)));
-                table.addCell(String.valueOf(d.getOrDefault("newStock", 0)));
-                table.addCell(String.valueOf(d.getOrDefault("reference", "")));
+            Document doc = createStyledDocument(fileName, "Kardex y Movimientos de Inventario", "Registro historico de ajustes y auditorias de stock");
+            String[] headers = {"ID", "Producto", "Tipo", "Cant.", "Stock Ant.", "Stock Nuevo", "Referencia"};
+            PdfPTable table = createStyledTable(headers, null);
+            List<org.bson.Document> docs = MongoDataManager.fetchRawDocuments("stock_movements");
+            for (int i = 0; i < docs.size(); i++) {
+                org.bson.Document d = docs.get(i);
+                addRow(table, new String[]{
+                    String.valueOf(d.getOrDefault("movementId", "")),
+                    String.valueOf(d.getOrDefault("productName", "")),
+                    String.valueOf(d.getOrDefault("type", "")),
+                    String.valueOf(d.getOrDefault("quantity", 0)),
+                    String.valueOf(d.getOrDefault("previousStock", 0)),
+                    String.valueOf(d.getOrDefault("newStock", 0)),
+                    String.valueOf(d.getOrDefault("reference", ""))
+                }, i % 2 == 1);
             }
             doc.add(table);
+            addSummaryFooter(doc, "Total Movimientos Registrados: " + docs.size());
             doc.close();
         } catch (Exception e) {
             System.out.println("[ERROR PDF] " + e.getMessage());
@@ -384,24 +385,23 @@ public class PdfReportManager {
     public static String exportPayrollToPdf() {
         String fileName = "reporte_rol_pagos.pdf";
         try {
-            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
-            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
-            doc.open();
-            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - HISTORIAL DE ROL DE PAGOS"));
-            doc.add(new com.lowagie.text.Paragraph(" "));
-            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(6);
-            table.setWidthPercentage(100);
-            table.addCell("ID Pago"); table.addCell("Empleado"); table.addCell("Rol");
-            table.addCell("Sueldo Base ($)"); table.addCell("Comision ($)"); table.addCell("Total Pagado ($)");
-            for (org.bson.Document d : ec.edu.espe.JEQualityFootwear.model.MongoDataManager.fetchRawDocuments("payroll_history")) {
-                table.addCell(String.valueOf(d.getOrDefault("payrollId", "")));
-                table.addCell(String.valueOf(d.getOrDefault("employeeName", "")));
-                table.addCell(String.valueOf(d.getOrDefault("role", "")));
-                table.addCell(String.valueOf(d.getOrDefault("baseSalary", 0)));
-                table.addCell(String.valueOf(d.getOrDefault("commissionPaid", 0)));
-                table.addCell(String.valueOf(d.getOrDefault("totalPaid", 0)));
+            Document doc = createStyledDocument(fileName, "Historial de Rol de Pagos", "Pagos de nomina y comisiones procesados");
+            String[] headers = {"ID Pago", "Empleado", "Rol", "Sueldo Base ($)", "Comision ($)", "Total Pagado ($)"};
+            PdfPTable table = createStyledTable(headers, null);
+            List<org.bson.Document> docs = MongoDataManager.fetchRawDocuments("payroll_history");
+            for (int i = 0; i < docs.size(); i++) {
+                org.bson.Document d = docs.get(i);
+                addRow(table, new String[]{
+                    String.valueOf(d.getOrDefault("payrollId", "")),
+                    String.valueOf(d.getOrDefault("employeeName", "")),
+                    String.valueOf(d.getOrDefault("role", "")),
+                    String.valueOf(d.getOrDefault("baseSalary", 0)),
+                    String.valueOf(d.getOrDefault("commissionPaid", 0)),
+                    String.valueOf(d.getOrDefault("totalPaid", 0))
+                }, i % 2 == 1);
             }
             doc.add(table);
+            addSummaryFooter(doc, "Total Pagos Registrados: " + docs.size());
             doc.close();
         } catch (Exception e) {
             System.out.println("[ERROR PDF] " + e.getMessage());
@@ -412,24 +412,23 @@ public class PdfReportManager {
     public static String exportCashMovementsToPdf() {
         String fileName = "reporte_movimientos_caja.pdf";
         try {
-            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
-            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
-            doc.open();
-            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - MOVIMIENTOS DE CAJA REGISTRADORA"));
-            doc.add(new com.lowagie.text.Paragraph(" "));
-            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(6);
-            table.setWidthPercentage(100);
-            table.addCell("ID"); table.addCell("Tipo"); table.addCell("Monto ($)");
-            table.addCell("Saldo Ant. ($)"); table.addCell("Nuevo Saldo ($)"); table.addCell("Concepto");
-            for (org.bson.Document d : ec.edu.espe.JEQualityFootwear.model.MongoDataManager.fetchRawDocuments("cash_movements")) {
-                table.addCell(String.valueOf(d.getOrDefault("movementId", "")));
-                table.addCell(String.valueOf(d.getOrDefault("type", "")));
-                table.addCell(String.valueOf(d.getOrDefault("amount", 0)));
-                table.addCell(String.valueOf(d.getOrDefault("previousBalance", 0)));
-                table.addCell(String.valueOf(d.getOrDefault("newBalance", 0)));
-                table.addCell(String.valueOf(d.getOrDefault("concept", "")));
+            Document doc = createStyledDocument(fileName, "Movimientos de Caja Registradora", "Ingresos de capital y egresos de nomina");
+            String[] headers = {"ID", "Tipo", "Monto ($)", "Saldo Ant. ($)", "Nuevo Saldo ($)", "Concepto"};
+            PdfPTable table = createStyledTable(headers, null);
+            List<org.bson.Document> docs = MongoDataManager.fetchRawDocuments("cash_movements");
+            for (int i = 0; i < docs.size(); i++) {
+                org.bson.Document d = docs.get(i);
+                addRow(table, new String[]{
+                    String.valueOf(d.getOrDefault("movementId", "")),
+                    String.valueOf(d.getOrDefault("type", "")),
+                    String.valueOf(d.getOrDefault("amount", 0)),
+                    String.valueOf(d.getOrDefault("previousBalance", 0)),
+                    String.valueOf(d.getOrDefault("newBalance", 0)),
+                    String.valueOf(d.getOrDefault("concept", ""))
+                }, i % 2 == 1);
             }
             doc.add(table);
+            addSummaryFooter(doc, "Total Movimientos de Caja: " + docs.size());
             doc.close();
         } catch (Exception e) {
             System.out.println("[ERROR PDF] " + e.getMessage());
@@ -440,28 +439,23 @@ public class PdfReportManager {
     public static String exportAuditLogsToPdf() {
         String fileName = "reporte_auditoria.pdf";
         try {
-            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
-            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
-            doc.open();
-            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - REGISTRO DE AUDITORIA"));
-            doc.add(new com.lowagie.text.Paragraph(" "));
-            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(6);
-            table.setWidthPercentage(100);
-            table.addCell("ID Log");
-            table.addCell("Accion");
-            table.addCell("Modulo");
-            table.addCell("Usuario");
-            table.addCell("Detalles");
-            table.addCell("Fecha Hora");
-            for (org.bson.Document d : ec.edu.espe.JEQualityFootwear.model.MongoDataManager.fetchRawDocuments("audit_logs")) {
-                table.addCell(String.valueOf(d.getOrDefault("logId", "")));
-                table.addCell(String.valueOf(d.getOrDefault("actionType", "")));
-                table.addCell(String.valueOf(d.getOrDefault("module", "")));
-                table.addCell(String.valueOf(d.getOrDefault("performedBy", "")));
-                table.addCell(String.valueOf(d.getOrDefault("details", "")));
-                table.addCell(String.valueOf(d.getOrDefault("timestamp", "")));
+            Document doc = createStyledDocument(fileName, "Registro de Auditoria del Sistema", "Bitacora de acciones ejecutadas por los usuarios");
+            String[] headers = {"ID Log", "Accion", "Modulo", "Usuario", "Detalles", "Fecha Hora"};
+            PdfPTable table = createStyledTable(headers, null);
+            List<org.bson.Document> docs = MongoDataManager.fetchRawDocuments("audit_logs");
+            for (int i = 0; i < docs.size(); i++) {
+                org.bson.Document d = docs.get(i);
+                addRow(table, new String[]{
+                    String.valueOf(d.getOrDefault("logId", "")),
+                    String.valueOf(d.getOrDefault("actionType", "")),
+                    String.valueOf(d.getOrDefault("module", "")),
+                    String.valueOf(d.getOrDefault("performedBy", "")),
+                    String.valueOf(d.getOrDefault("details", "")),
+                    String.valueOf(d.getOrDefault("timestamp", ""))
+                }, i % 2 == 1);
             }
             doc.add(table);
+            addSummaryFooter(doc, "Total Eventos de Auditoria: " + docs.size());
             doc.close();
         } catch (Exception e) {
             System.out.println("[ERROR PDF] " + e.getMessage());
@@ -472,30 +466,24 @@ public class PdfReportManager {
     public static String exportCustomerReviewsToPdf() {
         String fileName = "reporte_resenas_clientes.pdf";
         try {
-            com.lowagie.text.Document doc = new com.lowagie.text.Document(com.lowagie.text.PageSize.A4.rotate());
-            com.lowagie.text.pdf.PdfWriter.getInstance(doc, new java.io.FileOutputStream(fileName));
-            doc.open();
-            doc.add(new com.lowagie.text.Paragraph("CALZADO JORGE ENRIQUEZ - RESENAS DE CLIENTES"));
-            doc.add(new com.lowagie.text.Paragraph(" "));
-            com.lowagie.text.pdf.PdfPTable table = new com.lowagie.text.pdf.PdfPTable(7);
-            table.setWidthPercentage(100);
-            table.addCell("ID");
-            table.addCell("Producto");
-            table.addCell("Cliente");
-            table.addCell("Calificacion");
-            table.addCell("Comentario");
-            table.addCell("Fecha");
-            table.addCell("Cod. Prod.");
-            for (org.bson.Document d : ec.edu.espe.JEQualityFootwear.model.MongoDataManager.fetchRawDocuments("customer_reviews")) {
-                table.addCell(String.valueOf(d.getOrDefault("reviewId", "")));
-                table.addCell(String.valueOf(d.getOrDefault("productName", "")));
-                table.addCell(String.valueOf(d.getOrDefault("customerName", "")));
-                table.addCell(String.valueOf(d.getOrDefault("rating", 0)));
-                table.addCell(String.valueOf(d.getOrDefault("comment", "")));
-                table.addCell(String.valueOf(d.getOrDefault("reviewDate", "")));
-                table.addCell(String.valueOf(d.getOrDefault("productId", "")));
+            Document doc = createStyledDocument(fileName, "Resenas y Calificaciones de Clientes", "Comentarios publicados sobre el catalogo");
+            String[] headers = {"ID", "Producto", "Cliente", "Calificacion", "Comentario", "Fecha", "Cod. Prod."};
+            PdfPTable table = createStyledTable(headers, null);
+            List<org.bson.Document> docs = MongoDataManager.fetchRawDocuments("customer_reviews");
+            for (int i = 0; i < docs.size(); i++) {
+                org.bson.Document d = docs.get(i);
+                addRow(table, new String[]{
+                    String.valueOf(d.getOrDefault("reviewId", "")),
+                    String.valueOf(d.getOrDefault("productName", "")),
+                    String.valueOf(d.getOrDefault("customerName", "")),
+                    String.valueOf(d.getOrDefault("rating", 0)),
+                    String.valueOf(d.getOrDefault("comment", "")),
+                    String.valueOf(d.getOrDefault("reviewDate", "")),
+                    String.valueOf(d.getOrDefault("productId", ""))
+                }, i % 2 == 1);
             }
             doc.add(table);
+            addSummaryFooter(doc, "Total Resenas Registradas: " + docs.size());
             doc.close();
         } catch (Exception e) {
             System.out.println("[ERROR PDF] " + e.getMessage());

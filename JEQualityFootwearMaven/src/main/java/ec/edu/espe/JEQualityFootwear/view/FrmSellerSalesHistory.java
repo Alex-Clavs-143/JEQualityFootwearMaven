@@ -3,6 +3,7 @@ package ec.edu.espe.JEQualityFootwear.view;
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.Invoice;
 import ec.edu.espe.JEQualityFootwear.model.Seller;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JFrame;
@@ -21,8 +22,7 @@ public class FrmSellerSalesHistory extends javax.swing.JFrame {
         this.seller = seller;
         initComponents();
         getContentPane().setBackground(java.awt.Color.WHITE);
-        tblSellerSales.getTableHeader().setBackground(new java.awt.Color(107, 20, 26));
-        tblSellerSales.getTableHeader().setForeground(java.awt.Color.WHITE);
+        UiThemeUtils.styleTableHeader(tblSellerSales);
         loadSellerSalesTable();
     }
 

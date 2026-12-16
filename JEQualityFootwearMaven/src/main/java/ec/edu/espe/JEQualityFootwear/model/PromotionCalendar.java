@@ -1,17 +1,14 @@
 package ec.edu.espe.JEQualityFootwear.model;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class PromotionCalendar {
 
@@ -91,32 +88,28 @@ public class PromotionCalendar {
     }
 
     public static String[] parsePromotionEntry(String entry) {
-        String startDate = "";
-        String endDate = "";
-        String promoDesc = entry;
-        String models = "";
+        String startDate = "-";
+        String endDate = "-";
+        String promoDesc = entry != null ? entry : "";
+        String models = "-";
 
-        try {
-            int startBracket = entry.indexOf('[');
-            int endBracket = entry.indexOf(']');
-            if (startBracket >= 0 && endBracket > startBracket) {
-                String range = entry.substring(startBracket + 1, endBracket).trim();
-                String[] parts = range.split("-");
-                if (parts.length == 2) {
-                    startDate = parts[0].trim();
-                    endDate = parts[1].trim();
-                } else {
-                    startDate = range;
-                    endDate = range;
-                }
-            }
-            int promoIdx = entry.indexOf("| Promo:");
-            int modIdx = entry.indexOf("| Modelos:");
-            if (promoIdx >= 0 && modIdx > promoIdx) {
-                promoDesc = entry.substring(promoIdx + 8, modIdx).trim();
-                models = entry.substring(modIdx + 10).trim();
-            }
-        } catch (Exception ignored) {}
+        if (entry == null) {
+            return new String[]{startDate, endDate, promoDesc, models};
+        }
+
+        Matcher mDates = Pattern.compile("Fechas:\\s*\\[([^\\]-]+)-([^\\]]+)\\]").matcher(entry);
+        if (mDates.find()) {
+            startDate = mDates.group(1).trim();
+            endDate = mDates.group(2).trim();
+        }
+        Matcher mPromo = Pattern.compile("Promo:\\s*([^|]+)").matcher(entry);
+        if (mPromo.find()) {
+            promoDesc = mPromo.group(1).trim();
+        }
+        int idxM = entry.toUpperCase().indexOf("MODELOS:");
+        if (idxM != -1) {
+            models = entry.substring(idxM + 8).trim();
+        }
 
         return new String[]{startDate, endDate, promoDesc, models};
     }

@@ -2,7 +2,7 @@ package ec.edu.espe.JEQualityFootwear.view;
 
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.Customer;
-import ec.edu.espe.JEQualityFootwear.model.Person;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -11,8 +11,6 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
-import javax.swing.JTextField;
-import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import javax.swing.table.DefaultTableModel;
@@ -25,9 +23,8 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
     public FrmAdminCustomers(JFrame parentFrame) {
         this.parentFrame = parentFrame;
         initComponents();
-        getContentPane().setBackground(java.awt.Color.WHITE);
-        tblCustomers.getTableHeader().setBackground(new java.awt.Color(107, 20, 26));
-        tblCustomers.getTableHeader().setForeground(java.awt.Color.WHITE);
+        getContentPane().setBackground(Color.WHITE);
+        UiThemeUtils.styleTableHeader(tblCustomers);
         loadCustomersTable();
     }
 
@@ -58,82 +55,6 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
             parentFrame.setVisible(true);
         }
         dispose();
-    }
-
-    private void applyWineOptionPaneTheme() {
-        Color cream = new Color(248, 245, 242);
-        Color wine = new Color(109, 25, 36);
-        UIManager.put("OptionPane.background", cream);
-        UIManager.put("Panel.background", cream);
-        UIManager.put("OptionPane.messageForeground", new Color(58, 42, 40));
-    }
-
-    private void openEditPersonDialog(Person person, String title) {
-        applyWineOptionPaneTheme();
-        Color wine = new Color(109, 25, 36);
-        Color cream = new Color(248, 245, 242);
-        Color dark = new Color(58, 42, 40);
-
-        JPanel panel = new JPanel(new GridLayout(5, 2, 10, 10));
-        panel.setBackground(cream);
-        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
-
-        Font lblFont = new Font("Segoe UI", Font.BOLD, 12);
-        JLabel lId = new JLabel("Cedula (10 digitos):"); lId.setFont(lblFont); lId.setForeground(dark);
-        JLabel lName = new JLabel("Nombre Completo:"); lName.setFont(lblFont); lName.setForeground(dark);
-        JLabel lPhone = new JLabel("Telefono (10 digitos):"); lPhone.setFont(lblFont); lPhone.setForeground(dark);
-        JLabel lEmail = new JLabel("Correo Electronico:"); lEmail.setFont(lblFont); lEmail.setForeground(dark);
-        JLabel lUser = new JLabel("Nombre de Usuario:"); lUser.setFont(lblFont); lUser.setForeground(dark);
-
-        JTextField txtId = new JTextField(person.getId(), 20);
-        JTextField txtName = new JTextField(person.getName(), 20);
-        JTextField txtPhone = new JTextField(person.getPhoneNumber(), 20);
-        JTextField txtEmail = new JTextField(person.getEmail(), 20);
-        JTextField txtUser = new JTextField(person.getUsername(), 20);
-
-        for (JTextField tf : new JTextField[]{txtId, txtName, txtPhone, txtEmail, txtUser}) {
-            tf.setBorder(new LineBorder(wine, 1));
-        }
-
-        panel.add(lId); panel.add(txtId);
-        panel.add(lName); panel.add(txtName);
-        panel.add(lPhone); panel.add(txtPhone);
-        panel.add(lEmail); panel.add(txtEmail);
-        panel.add(lUser); panel.add(txtUser);
-
-        int res = JOptionPane.showConfirmDialog(this, panel, title, JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (res != JOptionPane.OK_OPTION) return;
-
-        try {
-            String newId = txtId.getText().trim();
-            String newName = txtName.getText().trim();
-            String newPhone = txtPhone.getText().trim();
-            String newEmail = txtEmail.getText().trim();
-            String newUser = txtUser.getText().trim();
-
-            if (!newId.equals(person.getId()) && controller.getSalesManagement().isIdTaken(newId, person)) {
-                throw new IllegalArgumentException("La cedula ingresada ya pertenece a otro usuario.");
-            }
-            if (!newPhone.equals(person.getPhoneNumber()) && controller.getSalesManagement().isPhoneTaken(newPhone, person)) {
-                throw new IllegalArgumentException("El telefono ingresado ya pertenece a otro usuario.");
-            }
-            Person existingUser = controller.getSalesManagement().findPersonByIdOrUsername(newUser);
-            if (existingUser != null && existingUser != person) {
-                throw new IllegalArgumentException("El nombre de usuario ya esta en uso.");
-            }
-
-            person.setId(newId);
-            person.setName(newName);
-            person.setPhoneNumber(newPhone);
-            person.setEmail(newEmail);
-            person.setUsername(newUser);
-
-            controller.saveAll();
-            loadCustomersTable();
-            JOptionPane.showMessageDialog(this, "Datos actualizados exitosamente.", "Actualizacion Exitosa", JOptionPane.INFORMATION_MESSAGE);
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error de Validacion", JOptionPane.ERROR_MESSAGE);
-        }
     }
 
     @SuppressWarnings("unchecked")
@@ -296,7 +217,7 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla.");
             return;
         }
-        applyWineOptionPaneTheme();
+        UiThemeUtils.applyWineOptionPaneTheme();
         JPanel p = new JPanel(new GridLayout(1, 2, 10, 10));
         p.setBackground(new Color(248, 245, 242));
         p.setBorder(new EmptyBorder(10, 10, 10, 10));
@@ -325,7 +246,7 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla.");
             return;
         }
-        applyWineOptionPaneTheme();
+        UiThemeUtils.applyWineOptionPaneTheme();
         if (JOptionPane.showConfirmDialog(this, "Eliminar la cuenta de " + c.getName() + "?", "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
             controller.getSalesManagement().removeCustomerAccount(c);
             controller.saveAll();
@@ -339,7 +260,7 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla.");
             return;
         }
-        openEditPersonDialog(c, "Editar Datos de Cliente #" + c.getCustomerCode());
+        UiThemeUtils.openEditPersonDialog(this, controller, c, "Editar Datos de Cliente #" + c.getCustomerCode(), this::loadCustomersTable);
     }//GEN-LAST:event_btnEditCustomerDataActionPerformed
 
     private void mniBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniBackActionPerformed

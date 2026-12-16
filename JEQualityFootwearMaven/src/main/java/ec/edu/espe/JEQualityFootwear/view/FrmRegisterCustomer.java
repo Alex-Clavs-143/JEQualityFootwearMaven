@@ -2,6 +2,7 @@ package ec.edu.espe.JEQualityFootwear.view;
 
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.Customer;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
 import javax.swing.JOptionPane;
 
 public class FrmRegisterCustomer extends javax.swing.JDialog {
@@ -67,7 +68,6 @@ public class FrmRegisterCustomer extends javax.swing.JDialog {
         lblPass.setText("Contrasena:");
 
         btnSave.setBackground(new java.awt.Color(109, 25, 36));
-        btnSave.setForeground(new java.awt.Color(255, 255, 255));
         btnSave.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         btnSave.setForeground(new java.awt.Color(255, 255, 255));
         btnSave.setText("Registrar Cuenta");
@@ -78,7 +78,6 @@ public class FrmRegisterCustomer extends javax.swing.JDialog {
         });
 
         btnCancel.setBackground(new java.awt.Color(248, 245, 242));
-        btnCancel.setForeground(new java.awt.Color(58, 42, 40));
         btnCancel.setForeground(new java.awt.Color(109, 25, 36));
         btnCancel.setText("Cancelar");
         btnCancel.addActionListener(new java.awt.event.ActionListener() {
@@ -206,10 +205,7 @@ public class FrmRegisterCustomer extends javax.swing.JDialog {
     }//GEN-LAST:event_btnSaveActionPerformed
 
     private void showStyledAlert(String msg, String title, int type) {
-        javax.swing.UIManager.put("OptionPane.background", new java.awt.Color(248, 245, 242));
-        javax.swing.UIManager.put("Panel.background", new java.awt.Color(248, 245, 242));
-        javax.swing.UIManager.put("OptionPane.messageForeground", new java.awt.Color(58, 42, 40));
-        JOptionPane.showMessageDialog(this, msg, title, type);
+        UiThemeUtils.showStyledDialog(this, msg, title, type);
     }
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed

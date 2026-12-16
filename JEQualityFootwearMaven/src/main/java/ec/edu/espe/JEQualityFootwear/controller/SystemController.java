@@ -58,32 +58,32 @@ public class SystemController {
 
     public String exportInventoryCsv() {
         MongoDataManager.exportInventoryToCsv(inventory);
-        return "reporte_inventario.csv";
+        return "reporte_inventory.csv";
     }
 
     public String exportAdminsCsv() {
         MongoDataManager.exportAdminsToCsv(salesManagement);
-        return "reporte_administradores.csv";
+        return "reporte_admins.csv";
     }
 
     public String exportSellersCsv() {
         MongoDataManager.exportSellersToCsv(salesManagement);
-        return "reporte_vendedores.csv";
+        return "reporte_sellers.csv";
     }
 
     public String exportCustomersCsv() {
         MongoDataManager.exportCustomersToCsv(salesManagement);
-        return "reporte_clientes.csv";
+        return "reporte_customers.csv";
     }
 
     public String exportInvoicesCsv() {
         MongoDataManager.exportInvoicesToCsv(salesManagement);
-        return "reporte_facturas.csv";
+        return "reporte_invoices.csv";
     }
 
     public String exportPromotionsCsv() {
         MongoDataManager.exportPromotionsToCsv(promotionCalendar);
-        return "reporte_promociones.csv";
+        return "reporte_promotions.csv";
     }
 
     public void exportAllCsv() {

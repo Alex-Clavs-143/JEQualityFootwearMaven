@@ -73,15 +73,17 @@ public class Inventory {
                     ? "Auditoria fisica sin diferencia de stock"
                     : "Auditoria fisica de stock (" + (diff > 0 ? "+" + diff : diff) + " unidades)";
 
-            MongoDataManager.recordStockMovement(new StockMovement(
-                    product.getProductId(),
-                    product.getName(),
-                    "AJUSTE_AUDITORIA",
-                    Math.abs(diff),
-                    prevStock,
-                    physicalCount,
-                    detail
-            ));
+            if (!suppressMovementLog) {
+                MongoDataManager.recordStockMovement(new StockMovement(
+                        product.getProductId(),
+                        product.getName(),
+                        "AJUSTE_AUDITORIA",
+                        Math.abs(diff),
+                        prevStock,
+                        physicalCount,
+                        detail
+                ));
+            }
             this.lastAuditDate = new Date();
             return true;
         }

@@ -181,7 +181,6 @@ public class FrmLogin extends javax.swing.JFrame {
         });
 
         btnLogin.setBackground(new java.awt.Color(109, 25, 36));
-        btnLogin.setForeground(new java.awt.Color(255, 255, 255));
         btnLogin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnLogin.setForeground(new java.awt.Color(255, 255, 255));
         btnLogin.setText("INICIAR SESION");
@@ -192,7 +191,6 @@ public class FrmLogin extends javax.swing.JFrame {
         });
 
         btnRegister.setBackground(new java.awt.Color(196, 152, 59));
-        btnRegister.setForeground(new java.awt.Color(58, 42, 40));
         btnRegister.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnRegister.setForeground(new java.awt.Color(58, 42, 40));
         btnRegister.setText("Crear Cuenta Cliente");
@@ -203,7 +201,6 @@ public class FrmLogin extends javax.swing.JFrame {
         });
 
         btnPromotions.setBackground(new java.awt.Color(248, 245, 242));
-        btnPromotions.setForeground(new java.awt.Color(58, 42, 40));
         btnPromotions.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnPromotions.setForeground(new java.awt.Color(109, 25, 36));
         btnPromotions.setText("Promociones y Horarios");

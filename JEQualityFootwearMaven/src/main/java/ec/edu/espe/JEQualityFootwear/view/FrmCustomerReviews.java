@@ -4,7 +4,7 @@ import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.Customer;
 import ec.edu.espe.JEQualityFootwear.model.CustomerFeedback;
 import ec.edu.espe.JEQualityFootwear.model.Product;
-import java.awt.Color;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
 import java.util.UUID;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -22,8 +22,7 @@ public class FrmCustomerReviews extends javax.swing.JFrame {
         this.controller = SystemController.getInstance();
         initComponents();
         setLocationRelativeTo(null);
-        tblReviews.getTableHeader().setBackground(new Color(109, 25, 36));
-        tblReviews.getTableHeader().setForeground(Color.WHITE);
+        UiThemeUtils.styleTableHeader(tblReviews);
         loadProductsCombo();
         loadReviewsTable();
     }

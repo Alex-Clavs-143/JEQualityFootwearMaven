@@ -2,9 +2,9 @@ package ec.edu.espe.JEQualityFootwear.view;
 
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.Admin;
-import ec.edu.espe.JEQualityFootwear.model.Person;
 import ec.edu.espe.JEQualityFootwear.model.Seller;
 import ec.edu.espe.JEQualityFootwear.model.StaffMember;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
@@ -16,20 +16,21 @@ public class FrmAdminStaff extends javax.swing.JFrame {
     private final Admin admin;
 
     public FrmAdminStaff(JFrame parentFrame) {
+        this(parentFrame, null);
+    }
+
+    public FrmAdminStaff(JFrame parentFrame, Admin currentAdmin) {
         this.parentFrame = parentFrame;
-        this.admin = (Admin) controller.getSalesManagement().getStaffList().stream().filter(s -> s instanceof Admin).findFirst().orElse(null);
+        this.admin = currentAdmin != null
+                ? currentAdmin
+                : (Admin) controller.getSalesManagement().getStaffList().stream()
+                        .filter(s -> s instanceof Admin)
+                        .findFirst()
+                        .orElse(null);
         initComponents();
         getContentPane().setBackground(java.awt.Color.WHITE);
-        tblStaff.getTableHeader().setBackground(new java.awt.Color(107, 20, 26)); tblStaff.getTableHeader().setForeground(java.awt.Color.WHITE);
-                loadAllTables();
-        javax.swing.JMenu menuPayroll = new javax.swing.JMenu("Rol de Pagos");
-        javax.swing.JMenuItem mniPaySelected = new javax.swing.JMenuItem("Pagar Rol al Empleado Seleccionado");
-        mniPaySelected.addActionListener(e -> processPayrollAction(false));
-        javax.swing.JMenuItem mniPayAll = new javax.swing.JMenuItem("Pagar Rol Mensual a Todo el Personal");
-        mniPayAll.addActionListener(e -> processPayrollAction(true));
-        menuPayroll.add(mniPaySelected);
-        menuPayroll.add(mniPayAll);
-        menuBar.add(menuPayroll);
+        UiThemeUtils.styleTableHeader(tblStaff);
+        loadStaffTable();
     }
 
     private void processPayrollAction(boolean payAll) {
@@ -69,10 +70,6 @@ public class FrmAdminStaff extends javax.swing.JFrame {
         } catch (IllegalStateException ex) {
             showStyledDialog(ex.getMessage() + "\nVaya a 'Historial de Ventas y Caja -> Caja -> Ingresar Fondos' para fondear la caja.", "Fondos Insuficientes", JOptionPane.ERROR_MESSAGE);
         }
-    }
-
-    private void loadAllTables() {
-        loadStaffTable();
     }
 
     private void loadStaffTable() {
@@ -115,6 +112,9 @@ public class FrmAdminStaff extends javax.swing.JFrame {
         menuNav = new javax.swing.JMenu();
         mniBack = new javax.swing.JMenuItem();
         mniLogout = new javax.swing.JMenuItem();
+        menuPayroll = new javax.swing.JMenu();
+        mniPaySelected = new javax.swing.JMenuItem();
+        mniPayAll = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Gestion de Empleados y Rol de Pagos");
@@ -232,6 +232,26 @@ public class FrmAdminStaff extends javax.swing.JFrame {
 
         menuBar.add(menuNav);
 
+        menuPayroll.setText("Rol de Pagos");
+
+        mniPaySelected.setText("Pagar Rol al Empleado Seleccionado");
+        mniPaySelected.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniPaySelectedActionPerformed(evt);
+            }
+        });
+        menuPayroll.add(mniPaySelected);
+
+        mniPayAll.setText("Pagar Rol Mensual a Todo el Personal");
+        mniPayAll.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniPayAllActionPerformed(evt);
+            }
+        });
+        menuPayroll.add(mniPayAll);
+
+        menuBar.add(menuPayroll);
+
         setJMenuBar(menuBar);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -281,7 +301,7 @@ public class FrmAdminStaff extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnAddStaffActionPerformed(java.awt.event.ActionEvent evt) {                                            
+    private void btnAddStaffActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddStaffActionPerformed
         try {
             String codeInput = showStyledInput("Codigo numerico de empleado (ej. 205):", "");
             if (codeInput == null || codeInput.isBlank()) return;
@@ -336,7 +356,7 @@ public class FrmAdminStaff extends javax.swing.JFrame {
             if (pass == null || pass.isBlank()) return;
 
             String[] roles = {"Vendedor", "Administrador"};
-            applyWineOptionPaneTheme();
+            UiThemeUtils.applyWineOptionPaneTheme();
             String role = (String) JOptionPane.showInputDialog(this, "Seleccione Rol:", "Rol de Personal", JOptionPane.QUESTION_MESSAGE, null, roles, roles[0]);
             if (role == null) return;
 
@@ -345,7 +365,9 @@ public class FrmAdminStaff extends javax.swing.JFrame {
                     : new Seller(empCode, salary, id, name.trim(), phone, email.trim(), user.trim(), pass.trim());
 
             controller.getSalesManagement().getStaffList().add(staff);
-            admin.manageUser(staff);
+            if (admin != null) {
+                admin.manageUser(staff);
+            }
             controller.saveAll();
             loadStaffTable();
             showStyledDialog("Empleado registrado y guardado en MongoDB correctamente.", "Registro Exitoso", JOptionPane.INFORMATION_MESSAGE);
@@ -354,17 +376,17 @@ public class FrmAdminStaff extends javax.swing.JFrame {
         } catch (IllegalArgumentException ex) {
             showStyledDialog(ex.getMessage(), "Datos Invalidos", JOptionPane.ERROR_MESSAGE);
         }
-    }
+    }//GEN-LAST:event_btnAddStaffActionPerformed
 
-    private void btnEditStaffActionPerformed(java.awt.event.ActionEvent evt) {                                             
-    editSelectedStaffSalaryAction();
-}
+    private void btnEditStaffActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditStaffActionPerformed
+        editSelectedStaffSalaryAction();
+    }//GEN-LAST:event_btnEditStaffActionPerformed
 
-    private void btnDeleteStaffActionPerformed(java.awt.event.ActionEvent evt) {                                               
+    private void btnDeleteStaffActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteStaffActionPerformed
         int row = tblStaff.getSelectedRow();
         if (row < 0) return;
         int code = Integer.parseInt(tblStaff.getValueAt(row, 0).toString());
-        if (code == admin.getEmployeeCode()) {
+        if (admin != null && code == admin.getEmployeeCode()) {
             JOptionPane.showMessageDialog(this, "No puede eliminar su propio usuario en sesion.");
             return;
         }
@@ -373,15 +395,15 @@ public class FrmAdminStaff extends javax.swing.JFrame {
             controller.saveAll();
             loadStaffTable();
         }
-    }
+    }//GEN-LAST:event_btnDeleteStaffActionPerformed
 
-    private void btnResetStaffPassActionPerformed(java.awt.event.ActionEvent evt) {
+    private void btnResetStaffPassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetStaffPassActionPerformed
         resetSelectedStaffPasswordAction();
-    }
+    }//GEN-LAST:event_btnResetStaffPassActionPerformed
 
-    private void btnEditStaffDataActionPerformed(java.awt.event.ActionEvent evt) {
+    private void btnEditStaffDataActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditStaffDataActionPerformed
         editSelectedStaffAction();
-    }
+    }//GEN-LAST:event_btnEditStaffDataActionPerformed
 
     private void mniBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniBackActionPerformed
         goBack();
@@ -393,11 +415,19 @@ public class FrmAdminStaff extends javax.swing.JFrame {
         dispose();
     }//GEN-LAST:event_mniLogoutActionPerformed
 
+    private void mniPaySelectedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPaySelectedActionPerformed
+        processPayrollAction(false);
+    }//GEN-LAST:event_mniPaySelectedActionPerformed
+
+    private void mniPayAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPayAllActionPerformed
+        processPayrollAction(true);
+    }//GEN-LAST:event_mniPayAllActionPerformed
+
     private void editSelectedStaffSalaryAction() {
-        ec.edu.espe.JEQualityFootwear.model.StaffMember sm = getSelectedStaffMember();
+        StaffMember sm = getSelectedStaffMember();
         if (sm == null) return;
 
-        String input = javax.swing.JOptionPane.showInputDialog(
+        String input = JOptionPane.showInputDialog(
                 this,
                 "Ingrese el nuevo sueldo base ($) para " + sm.getName() + " (Cod #" + sm.getEmployeeCode() + "):",
                 String.valueOf(sm.getSalary())
@@ -405,26 +435,22 @@ public class FrmAdminStaff extends javax.swing.JFrame {
         if (input == null) return;
 
         try {
-            float newSalary = Float.parseFloat(input.trim());
+            float newSalary = Float.parseFloat(input.trim().replace(",", "."));
             if (newSalary < 0) {
-                javax.swing.JOptionPane.showMessageDialog(this, "El sueldo no puede ser negativo.", "Validacion", javax.swing.JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, "El sueldo no puede ser negativo.", "Validacion", JOptionPane.WARNING_MESSAGE);
                 return;
             }
             sm.setSalary(newSalary);
             controller.saveAll();
-            try {
-                java.lang.reflect.Method refresh = this.getClass().getDeclaredMethod("loadAllTables");
-                refresh.setAccessible(true);
-                refresh.invoke(this);
-            } catch (Exception ignored) {}
-            javax.swing.JOptionPane.showMessageDialog(this, "Sueldo base actualizado correctamente a $" + String.format("%.2f", newSalary), "Exito", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            loadStaffTable();
+            JOptionPane.showMessageDialog(this, "Sueldo base actualizado correctamente a $" + String.format("%.2f", newSalary), "Exito", JOptionPane.INFORMATION_MESSAGE);
         } catch (NumberFormatException ex) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Ingrese un valor numerico valido.", "Error de Formato", javax.swing.JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Ingrese un valor numerico valido.", "Error de Formato", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void resetSelectedStaffPasswordAction() {
-        ec.edu.espe.JEQualityFootwear.model.StaffMember sm = getSelectedStaffMember();
+        StaffMember sm = getSelectedStaffMember();
         if (sm == null) return;
 
         javax.swing.JPasswordField txtNewPass = new javax.swing.JPasswordField();
@@ -436,134 +462,42 @@ public class FrmAdminStaff extends javax.swing.JFrame {
         panel.add(new javax.swing.JLabel("Confirmar Nueva Contrasena:"));
         panel.add(txtConfirmPass);
 
-        int res = javax.swing.JOptionPane.showConfirmDialog(this, panel, "Restablecer Clave de Acceso", javax.swing.JOptionPane.OK_CANCEL_OPTION, javax.swing.JOptionPane.PLAIN_MESSAGE);
-        if (res != javax.swing.JOptionPane.OK_OPTION) return;
+        int res = JOptionPane.showConfirmDialog(this, panel, "Restablecer Clave de Acceso", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (res != JOptionPane.OK_OPTION) return;
 
         String p1 = new String(txtNewPass.getPassword()).trim();
         String p2 = new String(txtConfirmPass.getPassword()).trim();
 
         if (p1.length() < 4) {
-            javax.swing.JOptionPane.showMessageDialog(this, "La contrasena debe tener al menos 4 caracteres.", "Validacion", javax.swing.JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "La contrasena debe tener al menos 4 caracteres.", "Validacion", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (!p1.equals(p2)) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Las contrasenas no coinciden.", "Validacion", javax.swing.JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Las contrasenas no coinciden.", "Validacion", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         sm.setPassword(p1);
         controller.saveAll();
-        javax.swing.JOptionPane.showMessageDialog(this, "Clave restablecida y guardada en MongoDB correctamente.", "Exito", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this, "Clave restablecida y guardada en MongoDB correctamente.", "Exito", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void editSelectedStaffAction() {
         StaffMember sm = getSelectedStaffMember();
         if (sm != null) {
-            openEditPersonDialog(sm, "Empleado #" + sm.getEmployeeCode());
-        }
-    }
-
-    
-
-    private void openEditPersonDialog(ec.edu.espe.JEQualityFootwear.model.Person person, String roleTitle) {
-        java.awt.Color darkText = new java.awt.Color(58, 42, 40);
-        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridBagLayout());
-        panel.setBackground(new java.awt.Color(248, 245, 242));
-        panel.setPreferredSize(new java.awt.Dimension(430, 235));
-        java.awt.GridBagConstraints gbc = new java.awt.GridBagConstraints();
-        gbc.insets = new java.awt.Insets(5, 6, 5, 6);
-        gbc.fill = java.awt.GridBagConstraints.HORIZONTAL;
-
-        javax.swing.JTextField txtId = new javax.swing.JTextField(person.getId());
-        javax.swing.JTextField txtName = new javax.swing.JTextField(person.getName());
-        javax.swing.JTextField txtPhone = new javax.swing.JTextField(person.getPhoneNumber());
-        javax.swing.JTextField txtEmail = new javax.swing.JTextField(person.getEmail());
-        javax.swing.JTextField txtUser = new javax.swing.JTextField(person.getUsername());
-
-        String[] labels = {"Cedula (10 digitos):", "Nombre Completo:", "Telefono (10 digitos):", "Correo Electronico:", "Nombre de Usuario:"};
-        javax.swing.JTextField[] fields = {txtId, txtName, txtPhone, txtEmail, txtUser};
-
-        for (int i = 0; i < labels.length; i++) {
-            gbc.gridx = 0; gbc.gridy = i; gbc.weightx = 0.38;
-            javax.swing.JLabel lbl = new javax.swing.JLabel(labels[i]);
-            lbl.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12));
-            lbl.setForeground(darkText);
-            panel.add(lbl, gbc);
-
-            gbc.gridx = 1; gbc.weightx = 0.62;
-            fields[i].setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 12));
-            panel.add(fields[i], gbc);
-        }
-
-        applyWineOptionPaneTheme();
-        if (javax.swing.JOptionPane.showConfirmDialog(this, panel, "Editar Datos de " + roleTitle, javax.swing.JOptionPane.OK_CANCEL_OPTION, javax.swing.JOptionPane.PLAIN_MESSAGE) != javax.swing.JOptionPane.OK_OPTION) {
-            return;
-        }
-
-        String newId = txtId.getText().trim();
-        String newName = txtName.getText().trim();
-        String newPhone = txtPhone.getText().trim();
-        String newEmail = txtEmail.getText().trim();
-        String newUser = txtUser.getText().trim();
-
-        if (!newId.matches("\\d{10}")) {
-            showStyledDialog("La cedula debe tener exactamente 10 digitos numericos.", "Validacion de Cedula", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (controller.getSalesManagement().isIdTaken(newId, person)) {
-            showStyledDialog("La cedula " + newId + " ya esta registrada en otro empleado o cliente.", "Cedula Duplicada", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (!newPhone.matches("\\d{10}")) {
-            showStyledDialog("El telefono debe tener exactamente 10 digitos numericos.", "Validacion de Telefono", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (controller.getSalesManagement().isPhoneTaken(newPhone, person)) {
-            showStyledDialog("El telefono " + newPhone + " ya esta registrado en otro usuario.", "Telefono Duplicado", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (newName.isEmpty() || newEmail.isEmpty() || newUser.length() < 4) {
-            showStyledDialog("Complete todos los campos correctamente (usuario minimo 4 caracteres).", "Validacion", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        Person existingUser = controller.getSalesManagement().findPersonByIdOrUsername(newUser);
-        if (existingUser != null && existingUser != person) {
-            showStyledDialog("El nombre de usuario '" + newUser + "' ya esta en uso.", "Usuario Duplicado", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        try {
-            person.setId(newId);
-            person.setName(newName);
-            person.setPhoneNumber(newPhone);
-            person.setEmail(newEmail);
-            person.setUsername(newUser);
-            controller.saveAll();
-            loadAllTables();
-            showStyledDialog("Datos actualizados correctamente en MongoDB.", "Exito", JOptionPane.INFORMATION_MESSAGE);
-        } catch (IllegalArgumentException ex) {
-            showStyledDialog(ex.getMessage(), "Error de Validacion", JOptionPane.ERROR_MESSAGE);
+            UiThemeUtils.openEditPersonDialog(this, controller, sm, "Editar Datos de Empleado #" + sm.getEmployeeCode(), this::loadStaffTable);
         }
     }
 
     private String showStyledInput(String message, String initialValue) {
-        applyWineOptionPaneTheme();
-        Object res = JOptionPane.showInputDialog(this, message, "Calzado Jorge Enriquez", JOptionPane.PLAIN_MESSAGE, null, null, initialValue);
-        return res != null ? res.toString() : null;
+        return UiThemeUtils.showStyledInput(this, message, initialValue);
     }
 
     private void showStyledDialog(String message, String title, int messageType) {
-        applyWineOptionPaneTheme();
-        JOptionPane.showMessageDialog(this, message, title, messageType);
+        UiThemeUtils.showStyledDialog(this, message, title, messageType);
     }
 
-    private void applyWineOptionPaneTheme() {
-        javax.swing.UIManager.put("OptionPane.background", new java.awt.Color(248, 245, 242));
-        javax.swing.UIManager.put("Panel.background", new java.awt.Color(248, 245, 242));
-        javax.swing.UIManager.put("OptionPane.messageForeground", new java.awt.Color(58, 42, 40));
-    }
-
-        private StaffMember getSelectedStaffMember() {
+    private StaffMember getSelectedStaffMember() {
         int row = tblStaff.getSelectedRow();
         if (row < 0) {
             return null;
@@ -583,8 +517,11 @@ public class FrmAdminStaff extends javax.swing.JFrame {
     private javax.swing.JLabel lblInfo;
     private javax.swing.JMenuBar menuBar;
     private javax.swing.JMenu menuNav;
+    private javax.swing.JMenu menuPayroll;
     private javax.swing.JMenuItem mniBack;
     private javax.swing.JMenuItem mniLogout;
+    private javax.swing.JMenuItem mniPayAll;
+    private javax.swing.JMenuItem mniPaySelected;
     private javax.swing.JPanel pnlTop;
     private javax.swing.JTable tblStaff;
     // End of variables declaration//GEN-END:variables

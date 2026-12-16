@@ -194,9 +194,9 @@ public class FrmSplash extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-        private void btnContinueActionPerformed(java.awt.event.ActionEvent evt) {                                            
+    private void btnContinueActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnContinueActionPerformed
         goToLogin();
-    }                                                                                                                                 
+    }//GEN-LAST:event_btnContinueActionPerformed                                                                                                                                 
 
     public static void main(String args[]) {
         try {
