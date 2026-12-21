@@ -1,0 +1,28 @@
+CALZADO JORGE ENRIQUEZ - INSTALADOR Y USO EN macOS
+==================================================
+
+Nota tecnica importante:
+jpackage (de Java) solo puede generar instaladores nativos (.dmg / .pkg)
+cuando se ejecuta directamente en una computadora con macOS.
+Por eso, cuando se compila desde Windows, esta carpeta incluye el
+ejecutable multiplataforma listo para usar en macOS:
+
+  - JEQualityFootwear-1.0.0.jar
+  - .env
+  - JEQualityFootwear.command
+
+COMO USARLO EN macOS (requiere Java 21+ instalado):
+1. Copie la carpeta macOS completa (manteniendo .env junto al .jar).
+2. Abra Terminal en esa carpeta y ejecute una vez:
+     chmod +x JEQualityFootwear.command
+3. Haga doble clic en JEQualityFootwear.command
+   (o ejecute: java -jar JEQualityFootwear-1.0.0.jar).
+
+COMO GENERAR EL INSTALADOR NATIVO .dmg EN UNA MAC:
+En una Mac con JDK 21+ y Maven instalados, dentro de:
+  06Code/JEQualityFootwearMaven
+ejecute:
+  mvn clean package
+El perfil macos-package generara automaticamente:
+  09Executables/macOS/JEQualityFootwear-1.0.0.dmg
+(con el archivo .env ya incluido dentro de la aplicacion).

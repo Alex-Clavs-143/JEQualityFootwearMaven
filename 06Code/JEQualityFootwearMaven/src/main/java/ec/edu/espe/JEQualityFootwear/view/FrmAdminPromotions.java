@@ -3,7 +3,7 @@ package ec.edu.espe.JEQualityFootwear.view;
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.PromotionCalendar;
 import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
-import java.util.List;
+import ec.edu.espe.JEQualityFootwear.utils.ValidationUtils;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
@@ -12,9 +12,15 @@ public class FrmAdminPromotions extends javax.swing.JFrame {
 
     private final SystemController controller = SystemController.getInstance();
     private final JFrame parentFrame;
+    private final String actor;
 
     public FrmAdminPromotions(JFrame parentFrame) {
+        this(parentFrame, "Admin");
+    }
+
+    public FrmAdminPromotions(JFrame parentFrame, String actor) {
         this.parentFrame = parentFrame;
+        this.actor = ValidationUtils.isNotBlank(actor) ? actor.trim() : "Admin";
         initComponents();
         getContentPane().setBackground(java.awt.Color.WHITE);
         UiThemeUtils.styleTableHeader(tblPromotions);
@@ -189,7 +195,7 @@ public class FrmAdminPromotions extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnAddPromoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddPromoActionPerformed
-        FrmPromotionEditor editor = new FrmPromotionEditor(this, true, -1);
+        FrmPromotionEditor editor = new FrmPromotionEditor(this, true, -1, actor);
         editor.setVisible(true);
         if (editor.isSaved()) {
             loadPromotionsTable();
@@ -199,10 +205,10 @@ public class FrmAdminPromotions extends javax.swing.JFrame {
     private void btnEditPromoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditPromoActionPerformed
         int row = tblPromotions.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Seleccione una promocion de la tabla para editar.");
+            UiThemeUtils.showStyledDialog(this, "Seleccione una promocion de la tabla para editar.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        FrmPromotionEditor editor = new FrmPromotionEditor(this, true, row);
+        FrmPromotionEditor editor = new FrmPromotionEditor(this, true, row, actor);
         editor.setVisible(true);
         if (editor.isSaved()) {
             loadPromotionsTable();
@@ -212,14 +218,18 @@ public class FrmAdminPromotions extends javax.swing.JFrame {
     private void btnDeletePromoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeletePromoActionPerformed
         int row = tblPromotions.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Seleccione una promocion de la tabla.");
+            UiThemeUtils.showStyledDialog(this, "Seleccione una promocion de la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        List<String> list = controller.getPromotionCalendar().getScheduledPromotions();
-        if (row < list.size()) {
-            list.remove(row);
-            controller.saveAll();
+        UiThemeUtils.applyWineOptionPaneTheme();
+        if (JOptionPane.showConfirmDialog(this, "Eliminar la promocion seleccionada?", "Confirmar", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            controller.getPromotionController().removePromotion(row, actor);
             loadPromotionsTable();
+        } catch (IllegalArgumentException ex) {
+            UiThemeUtils.showStyledDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnDeletePromoActionPerformed
 

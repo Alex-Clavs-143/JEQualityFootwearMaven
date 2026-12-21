@@ -21,20 +21,20 @@ public class FrmAdminSales extends javax.swing.JFrame {
     }
 
     private void addCashFundsAction() {
-        String amountStr = JOptionPane.showInputDialog(this, "Monto en USD ($) a ingresar a la caja registradora:", "500.00");
-        if (amountStr == null || amountStr.isBlank()) return;
+        String amountStr = UiThemeUtils.showStyledInput(this, "Monto en USD ($) a ingresar a la caja registradora:", "500.00");
+        if (amountStr == null || amountStr.isBlank()) {
+            return;
+        }
+        String concept = UiThemeUtils.showStyledInput(this, "Motivo / Concepto del ingreso:", "Reposicion de capital para operacion y nomina");
         try {
-            float amount = Float.parseFloat(amountStr.trim().replace(",", "."));
-            String concept = JOptionPane.showInputDialog(this, "Motivo / Concepto del ingreso:", "Reposicion de capital para operacion y nomina");
-            if (concept == null || concept.isBlank()) concept = "Ingreso manual de capital";
-            controller.getSalesManagement().addCashFunds(amount, concept.trim());
-            controller.saveAll();
+            controller.getSalesController().registerCashFunding(amountStr, concept, "Admin");
             loadSalesTable();
-            JOptionPane.showMessageDialog(this, String.format("Ingreso registrado en MongoDB (cash_movements).\nNuevo saldo en caja: $%.2f USD", controller.getSalesManagement().getCashRegisterBalance()), "Caja Actualizada", JOptionPane.INFORMATION_MESSAGE);
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Ingrese un monto numerico valido.", "Error", JOptionPane.ERROR_MESSAGE);
+            UiThemeUtils.showStyledDialog(this,
+                    String.format("Ingreso registrado en MongoDB (cash_movements).\nNuevo saldo en caja: $%.2f USD",
+                            controller.getSalesManagement().getCashRegisterBalance()),
+                    "Caja Actualizada", JOptionPane.INFORMATION_MESSAGE);
         } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Validacion", JOptionPane.WARNING_MESSAGE);
+            UiThemeUtils.showStyledDialog(this, ex.getMessage(), "Validacion", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -204,11 +204,19 @@ public class FrmAdminSales extends javax.swing.JFrame {
     private void btnViewInvoiceDetailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewInvoiceDetailActionPerformed
         int row = tblInvoices.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Seleccione una factura de la tabla.");
+            UiThemeUtils.showStyledDialog(this, "Seleccione una factura de la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        Invoice inv = controller.getSalesManagement().getSalesRegistry().get(row);
-        JOptionPane.showMessageDialog(this, inv.toString(), "Detalle de Factura " + inv.getInvoiceNumber(), JOptionPane.INFORMATION_MESSAGE);
+        String invoiceNumber = String.valueOf(tblInvoices.getValueAt(row, 0));
+        Invoice inv = controller.getSalesManagement().getSalesRegistry().stream()
+                .filter(i -> invoiceNumber.equalsIgnoreCase(i.getInvoiceNumber()))
+                .findFirst()
+                .orElse(null);
+        if (inv == null) {
+            UiThemeUtils.showStyledDialog(this, "No se encontro el detalle de la factura seleccionada.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        new FrmInvoicePreview(this, inv.getInvoiceNumber(), inv.getDetails(), false).setVisible(true);
     }//GEN-LAST:event_btnViewInvoiceDetailActionPerformed
 
     private void mniBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniBackActionPerformed

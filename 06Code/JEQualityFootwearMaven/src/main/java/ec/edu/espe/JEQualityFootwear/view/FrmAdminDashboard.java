@@ -2,7 +2,10 @@ package ec.edu.espe.JEQualityFootwear.view;
 
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.*;
+import ec.edu.espe.JEQualityFootwear.utils.ReportPathUtils;
 import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
+import java.io.IOException;
+import java.nio.file.Path;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -26,6 +29,14 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         lblWelcome.setText("JORGE ENRIQUEZ  |  Administrador: " + admin.getName() + " (Cod #" + admin.getEmployeeCode() + ")");
     }
 
+    void refreshAdminHeader() {
+        updateWelcomeLabel();
+    }
+
+    private String getActorUsername() {
+        return admin != null ? admin.getUsername() : "Admin";
+    }
+
     private void loadProductsTable() {
         DefaultTableModel model = (DefaultTableModel) tblProducts.getModel();
         model.setRowCount(0);
@@ -47,21 +58,37 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
     }
 
     private void notifySinglePdfExported(String fileName) {
-        JOptionPane.showMessageDialog(
-            this,
-            "Archivo PDF generado exitosamente en la carpeta del proyecto:\n- " + fileName,
-            "Exportacion Individual PDF",
-            JOptionPane.INFORMATION_MESSAGE
-        );
+        try {
+            Path pdfDir = ReportPathUtils.getPdfDirectory();
+            ReportPathUtils.notifyAndOfferOpenFolder(
+                    this,
+                    "Archivo PDF generado exitosamente:\n- " + fileName,
+                    "Exportacion Individual PDF",
+                    pdfDir
+            );
+        } catch (IOException ex) {
+            UiThemeUtils.showStyledDialog(this,
+                    "Archivo PDF generado: " + fileName,
+                    "Exportacion Individual PDF",
+                    JOptionPane.INFORMATION_MESSAGE);
+        }
     }
 
     private void notifySingleReportExported(String fileName) {
-        JOptionPane.showMessageDialog(
-                this,
-                "Reporte generado exitosamente en la carpeta raiz:\n" + fileName,
-                "Exportacion Individual CSV",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+        try {
+            Path csvDir = ReportPathUtils.getCsvDirectory();
+            ReportPathUtils.notifyAndOfferOpenFolder(
+                    this,
+                    "Reporte CSV generado exitosamente:\n- " + fileName,
+                    "Exportacion Individual CSV",
+                    csvDir
+            );
+        } catch (IOException ex) {
+            UiThemeUtils.showStyledDialog(this,
+                    "Reporte CSV generado: " + fileName,
+                    "Exportacion Individual CSV",
+                    JOptionPane.INFORMATION_MESSAGE);
+        }
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -567,133 +594,88 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
     private void btnAddProductActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddProductActionPerformed
-        try {
-            String prodId = JOptionPane.showInputDialog(this, "Codigo del producto (ej. P-101):");
-            if (prodId == null || prodId.isBlank()) return;
-            prodId = prodId.trim();
-            if (controller.getInventory().findProduct(prodId) != null) {
-                JOptionPane.showMessageDialog(this, "Ya existe un producto con ese codigo.", "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            String name = JOptionPane.showInputDialog(this, "Nombre o modelo:");
-            if (name == null || name.isBlank()) return;
-
-            String[] sections = {"Hombres", "Mujeres", "Ninos", "Accesorios"};
-            String section = (String) JOptionPane.showInputDialog(this, "Seleccione la seccion:", "Seccion", JOptionPane.QUESTION_MESSAGE, null, sections, sections[0]);
-            if (section == null) return;
-
-            String subCat = JOptionPane.showInputDialog(this, "Subcategoria (Formal / Deportivo / Botas / Casual):");
-            if (subCat == null || subCat.isBlank()) subCat = "General";
-            String color = JOptionPane.showInputDialog(this, "Color:");
-            if (color == null || color.isBlank()) color = "Unico";
-            int size = Integer.parseInt(JOptionPane.showInputDialog(this, "Talla (0 si es accesorio):").trim());
-            float price = Float.parseFloat(JOptionPane.showInputDialog(this, "Precio unitario ($ USD):").trim().replace(",", "."));
-            int stock = Integer.parseInt(JOptionPane.showInputDialog(this, "Stock inicial:").trim());
-
-            Category cat = new Category(subCat.trim(), section);
-            Product newProd = new Product(prodId, name.trim(), price, stock, cat, color.trim(), size);
-            controller.getInventory().addProduct(newProd);
-            controller.saveAll();
+        FrmProductEditor editor = new FrmProductEditor(this, true, null, getActorUsername());
+        editor.setVisible(true);
+        if (editor.isSaved()) {
             loadProductsTable();
-            JOptionPane.showMessageDialog(this, "Producto agregado correctamente.");
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Error al registrar producto: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnAddProductActionPerformed
 
     private void btnEditProductActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditProductActionPerformed
         int row = tblProducts.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Seleccione un producto de la tabla.");
+            UiThemeUtils.showStyledDialog(this, "Seleccione un producto de la tabla para editar.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
         String prodId = String.valueOf(tblProducts.getValueAt(row, 0));
         Product p = controller.getInventory().findProduct(prodId);
-        if (p == null) return;
-
-        java.awt.Color wine = new java.awt.Color(109, 25, 36);
-        java.awt.Color cream = new java.awt.Color(248, 245, 242);
-        java.awt.Color dark = new java.awt.Color(58, 42, 40);
-
-        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(3, 2, 10, 10));
-        panel.setBackground(cream);
-        panel.setBorder(new javax.swing.border.EmptyBorder(12, 12, 12, 12));
-
-        java.awt.Font lblFont = new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 12);
-        javax.swing.JLabel lName = new javax.swing.JLabel("Modelo / Nombre:"); lName.setFont(lblFont); lName.setForeground(dark);
-        javax.swing.JLabel lSize = new javax.swing.JLabel("Talla:"); lSize.setFont(lblFont); lSize.setForeground(dark);
-        javax.swing.JLabel lPrice = new javax.swing.JLabel("Precio Base ($):"); lPrice.setFont(lblFont); lPrice.setForeground(dark);
-
-        javax.swing.JTextField txtName = new javax.swing.JTextField(p.getName(), 20);
-        javax.swing.JTextField txtSize = new javax.swing.JTextField(String.valueOf(p.getSize()), 20);
-        javax.swing.JTextField txtPrice = new javax.swing.JTextField(String.valueOf(p.getPrice()), 20);
-
-        for (javax.swing.JTextField tf : new javax.swing.JTextField[]{txtName, txtSize, txtPrice}) {
-            tf.setBorder(new javax.swing.border.LineBorder(wine, 1));
+        if (p == null) {
+            UiThemeUtils.showStyledDialog(this, "No se encontro el producto seleccionado.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
         }
-
-        panel.add(lName); panel.add(txtName);
-        panel.add(lSize); panel.add(txtSize);
-        panel.add(lPrice); panel.add(txtPrice);
-
-        int res = JOptionPane.showConfirmDialog(this, panel, "Editar Producto #" + p.getProductId(), JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (res != JOptionPane.OK_OPTION) return;
-
-        try {
-            String newName = txtName.getText().trim();
-            if (!newName.isBlank()) p.setName(newName);
-            p.setSize(Integer.parseInt(txtSize.getText().trim()));
-            p.setPrice(Float.parseFloat(txtPrice.getText().trim().replace(",", ".")));
-
-            controller.saveAll();
+        FrmProductEditor editor = new FrmProductEditor(this, true, p, getActorUsername());
+        editor.setVisible(true);
+        if (editor.isSaved()) {
             loadProductsTable();
-            JOptionPane.showMessageDialog(this, "Producto actualizado correctamente.", "Inventario", JOptionPane.INFORMATION_MESSAGE);
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Error editando producto: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnEditProductActionPerformed
 
     private void btnDeleteProductActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteProductActionPerformed
         int row = tblProducts.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Seleccione un producto de la tabla.");
+            UiThemeUtils.showStyledDialog(this, "Seleccione un producto de la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
         String prodId = String.valueOf(tblProducts.getValueAt(row, 0));
+        UiThemeUtils.applyWineOptionPaneTheme();
         int confirm = JOptionPane.showConfirmDialog(this, "Eliminar el producto " + prodId + " del inventario?", "Confirmar", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            controller.getInventory().removeProduct(prodId);
-            controller.saveAll();
-            loadProductsTable();
+            try {
+                controller.getInventoryController().deleteProduct(prodId, getActorUsername());
+                loadProductsTable();
+            } catch (IllegalArgumentException ex) {
+                UiThemeUtils.showStyledDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }//GEN-LAST:event_btnDeleteProductActionPerformed
 
     private void btnAuditStockActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAuditStockActionPerformed
         int row = tblProducts.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Seleccione el producto contado fisicamente en la tabla.");
+            UiThemeUtils.showStyledDialog(this, "Seleccione el producto contado fisicamente en la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
         String prodId = String.valueOf(tblProducts.getValueAt(row, 0));
         Product p = controller.getInventory().findProduct(prodId);
-        if (p == null) return;
+        if (p == null) {
+            return;
+        }
         try {
-            String countStr = JOptionPane.showInputDialog(this, "Stock actual en sistema: " + p.getCurrentStock() + "\nIngrese cantidad real fisica:");
-            if (countStr == null) return;
-            int realCount = Integer.parseInt(countStr.trim());
-            boolean adjusted = controller.getInventory().performAudit(prodId, realCount);
-            if (adjusted) {
-                controller.saveAll();
-                loadProductsTable();
+            String countStr = UiThemeUtils.showStyledInput(this,
+                    "Stock actual en sistema: " + p.getCurrentStock() + "\nIngrese cantidad real fisica:",
+                    String.valueOf(p.getCurrentStock()));
+            if (countStr == null) {
+                return;
             }
-            JOptionPane.showMessageDialog(this, "Auditoria registrada correctamente.");
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Cantidad invalida.", "Error", JOptionPane.ERROR_MESSAGE);
+            int realCount = Integer.parseInt(countStr.trim());
+            controller.getInventoryController().auditProductStock(prodId, realCount, getActorUsername());
+            loadProductsTable();
+            UiThemeUtils.showStyledDialog(this, "Auditoria registrada correctamente.", "Auditoria de Stock", JOptionPane.INFORMATION_MESSAGE);
+        } catch (NumberFormatException ex) {
+            UiThemeUtils.showStyledDialog(this, "Ingrese un numero entero valido.", "Error de Formato", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException ex) {
+            UiThemeUtils.showStyledDialog(this, ex.getMessage(), "Validacion", JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_btnAuditStockActionPerformed
 
 
     private void mniCatalogActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniCatalogActionPerformed
+        if (tabMain.getSelectedIndex() == 0) {
+            UiThemeUtils.showStyledDialog(this,
+                    "Ya se encuentra en la pantalla de Catalogo y Stock de Productos.",
+                    "Navegacion", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
         tabMain.setSelectedIndex(0);
     }//GEN-LAST:event_mniCatalogActionPerformed
 
@@ -704,7 +686,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void mniCustListActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniCustListActionPerformed
         this.setVisible(false);
-        new FrmAdminCustomers(this).setVisible(true);
+        new FrmAdminCustomers(this, getActorUsername()).setVisible(true);
     }//GEN-LAST:event_mniCustListActionPerformed
 
     private void mniSalesBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniSalesBoxActionPerformed
@@ -714,7 +696,7 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void mniPromosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPromosActionPerformed
         this.setVisible(false);
-        new FrmAdminPromotions(this).setVisible(true);
+        new FrmAdminPromotions(this, getActorUsername()).setVisible(true);
     }//GEN-LAST:event_mniPromosActionPerformed
 
     private void mniProfileActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniProfileActionPerformed
@@ -730,7 +712,16 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void mniPdfAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfAllActionPerformed
         controller.exportAllPdf();
-        JOptionPane.showMessageDialog(this, "Se generaron todos los reportes PDF en la carpeta del proyecto.", "Exportacion PDF", JOptionPane.INFORMATION_MESSAGE);
+        try {
+            ReportPathUtils.notifyAndOfferOpenFolder(
+                    this,
+                    "Se generaron todos los reportes PDF correctamente.",
+                    "Exportacion PDF",
+                    ReportPathUtils.getPdfDirectory()
+            );
+        } catch (IOException ex) {
+            UiThemeUtils.showStyledDialog(this, "Se generaron todos los reportes PDF.", "Exportacion PDF", JOptionPane.INFORMATION_MESSAGE);
+        }
     }//GEN-LAST:event_mniPdfAllActionPerformed
 
     private void mniPdfInvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniPdfInvActionPerformed
@@ -759,7 +750,16 @@ public class FrmAdminDashboard extends javax.swing.JFrame {
 
     private void mniExportAllCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportAllCsvActionPerformed
         controller.exportAllCsv();
-        JOptionPane.showMessageDialog(this, "Se generaron todos los reportes CSV en la carpeta del proyecto.", "Exportacion CSV", JOptionPane.INFORMATION_MESSAGE);
+        try {
+            ReportPathUtils.notifyAndOfferOpenFolder(
+                    this,
+                    "Se generaron todos los reportes CSV correctamente.",
+                    "Exportacion CSV",
+                    ReportPathUtils.getCsvDirectory()
+            );
+        } catch (IOException ex) {
+            UiThemeUtils.showStyledDialog(this, "Se generaron todos los reportes CSV.", "Exportacion CSV", JOptionPane.INFORMATION_MESSAGE);
+        }
     }//GEN-LAST:event_mniExportAllCsvActionPerformed
 
     private void mniExportProductsCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniExportProductsCsvActionPerformed

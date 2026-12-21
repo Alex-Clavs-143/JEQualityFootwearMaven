@@ -1,10 +1,8 @@
 package ec.edu.espe.JEQualityFootwear.model;
 
+import ec.edu.espe.JEQualityFootwear.utils.ValidationUtils;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -19,8 +17,13 @@ public class PromotionCalendar {
     private int closingHour;
     private List<String> scheduledPromotions;
 
-    private static final DateTimeFormatter DATE_FMT =
-            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+    public static LocalDate parseStrictDate(String dateStr) {
+        return ValidationUtils.parseStrictDate(dateStr);
+    }
+
+    public static String formatRange(String startDateStr, String endDateStr) {
+        return ValidationUtils.validateDateRange(startDateStr, endDateStr);
+    }
 
     public PromotionCalendar() {
         this("Matriz Calzado Jorge Enriquez",
@@ -37,26 +40,6 @@ public class PromotionCalendar {
         this.openingHour = openingHour;
         this.closingHour = closingHour;
         this.scheduledPromotions = new ArrayList<>();
-    }
-
-    public static LocalDate parseStrictDate(String dateStr) {
-        if (dateStr == null || dateStr.isBlank()) {
-            throw new IllegalArgumentException("La fecha no puede estar vacia.");
-        }
-        try {
-            return LocalDate.parse(dateStr.trim(), DATE_FMT);
-        } catch (DateTimeParseException ex) {
-            throw new IllegalArgumentException("Formato invalido: '" + dateStr + "'. Use exactamente dia/mes/anio (ej. 01/12/2026).");
-        }
-    }
-
-    public static String formatRange(String startDateStr, String endDateStr) {
-        LocalDate start = parseStrictDate(startDateStr);
-        LocalDate end = parseStrictDate(endDateStr);
-        if (end.isBefore(start)) {
-            throw new IllegalArgumentException("La fecha de fin (" + endDateStr + ") no puede ser anterior a la fecha de inicio (" + startDateStr + ").");
-        }
-        return start.format(DATE_FMT) + " - " + end.format(DATE_FMT);
     }
 
 
@@ -120,7 +103,6 @@ public class PromotionCalendar {
         }
         String target = productId.trim().toUpperCase();
         LocalDate today = LocalDate.now();
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         Pattern pDates = Pattern.compile("Fechas:\\s*\\[(\\d{2}/\\d{2}/\\d{4})\\s*-\\s*(\\d{2}/\\d{2}/\\d{4})\\]");
         Pattern pPct   = Pattern.compile("(\\d{1,2})\\s*%");
         int maxDiscount = 0;
@@ -143,12 +125,14 @@ public class PromotionCalendar {
             Matcher mDate = pDates.matcher(entry);
             if (mDate.find()) {
                 try {
-                    LocalDate start = LocalDate.parse(mDate.group(1), fmt);
-                    LocalDate end   = LocalDate.parse(mDate.group(2), fmt);
+                    LocalDate start = LocalDate.parse(mDate.group(1), ValidationUtils.STRICT_DATE_FORMAT);
+                    LocalDate end   = LocalDate.parse(mDate.group(2), ValidationUtils.STRICT_DATE_FORMAT);
                     if (today.isBefore(start) || today.isAfter(end)) {
                         continue;
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                    continue;
+                }
             }
 
             Matcher mPct = pPct.matcher(entry);
@@ -165,6 +149,104 @@ public class PromotionCalendar {
     public String getDiscountStatusLabel(String productId) {
         int pct = getActiveDiscountForProduct(productId);
         return pct > 0 ? (pct + "% ACTIVO") : "Sin descuento";
+    }
+
+    public static boolean isPromotionActive(String entry) {
+        return isPromotionActiveOn(entry, LocalDate.now());
+    }
+
+    public static boolean isPromotionActiveOn(String entry, LocalDate referenceDate) {
+        if (entry == null || entry.isBlank() || referenceDate == null) {
+            return false;
+        }
+        String[] parsed = parsePromotionEntry(entry);
+        String startStr = parsed[0];
+        String endStr = parsed[1];
+        if ("-".equals(startStr) || "-".equals(endStr)) {
+            return false;
+        }
+        try {
+            LocalDate start = ValidationUtils.parseStrictDate(startStr, "Fecha de inicio");
+            LocalDate end = ValidationUtils.parseStrictDate(endStr, "Fecha de fin");
+            return !referenceDate.isBefore(start) && !referenceDate.isAfter(end);
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+    }
+
+    public List<String> getActivePromotions() {
+        return getActivePromotionsOn(LocalDate.now());
+    }
+
+    public List<String> getActivePromotionsOn(LocalDate referenceDate) {
+        List<String> active = new ArrayList<>();
+        if (scheduledPromotions == null) {
+            return active;
+        }
+        for (String entry : scheduledPromotions) {
+            if (isPromotionActiveOn(entry, referenceDate)) {
+                active.add(entry);
+            }
+        }
+        return active;
+    }
+
+    public static int extractDiscountPercent(String entry) {
+        if (entry == null) {
+            return 0;
+        }
+        Matcher mPct = Pattern.compile("(\\d{1,2})\\s*%").matcher(entry);
+        if (mPct.find()) {
+            int pct = Integer.parseInt(mPct.group(1));
+            if (pct >= 1 && pct <= 95) {
+                return pct;
+            }
+        }
+        return 0;
+    }
+
+    public int replaceProductCodeInPromotions(String oldCode, String newCode) {
+        if (!ValidationUtils.isNotBlank(oldCode) || !ValidationUtils.isNotBlank(newCode) || scheduledPromotions == null) {
+            return 0;
+        }
+        String oldUpper = oldCode.trim().toUpperCase();
+        String newUpper = newCode.trim().toUpperCase();
+        if (oldUpper.equals(newUpper)) {
+            return 0;
+        }
+        int updated = 0;
+        for (int i = 0; i < scheduledPromotions.size(); i++) {
+            String entry = scheduledPromotions.get(i);
+            if (entry == null) {
+                continue;
+            }
+            int idxModels = entry.toUpperCase().indexOf("MODELOS:");
+            if (idxModels == -1) {
+                continue;
+            }
+            String prefix = entry.substring(0, idxModels + 8);
+            String modelsRaw = entry.substring(idxModels + 8);
+            String[] tokens = modelsRaw.split("[,;]");
+            boolean changed = false;
+            List<String> rebuilt = new ArrayList<>();
+            for (String token : tokens) {
+                String clean = token.trim();
+                if (clean.isEmpty()) {
+                    continue;
+                }
+                if (clean.equalsIgnoreCase(oldUpper)) {
+                    rebuilt.add(newUpper);
+                    changed = true;
+                } else {
+                    rebuilt.add(clean);
+                }
+            }
+            if (changed) {
+                scheduledPromotions.set(i, prefix + " " + String.join(", ", rebuilt));
+                updated++;
+            }
+        }
+        return updated;
     }
 
     public boolean isStoreOpen() {

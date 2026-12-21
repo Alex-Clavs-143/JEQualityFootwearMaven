@@ -1,7 +1,5 @@
 package ec.edu.espe.JEQualityFootwear.utils;
 
-import ec.edu.espe.JEQualityFootwear.controller.SystemController;
-import ec.edu.espe.JEQualityFootwear.model.Person;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
@@ -9,9 +7,6 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.AbstractButton;
@@ -24,11 +19,9 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
-import javax.swing.JTextField;
 import javax.swing.UIManager;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
@@ -247,93 +240,5 @@ public final class UiThemeUtils {
     public static void showStyledDialog(Component parent, String message, String title, int messageType) {
         applyWineOptionPaneTheme();
         JOptionPane.showMessageDialog(parent, message, title, messageType);
-    }
-
-    public static void openEditPersonDialog(Component parent, SystemController controller,
-                                            Person person, String dialogTitle, Runnable onSuccess) {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(CREAM_BG);
-        panel.setPreferredSize(new Dimension(430, 235));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 6, 5, 6);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        JTextField txtId = new JTextField(person.getId());
-        JTextField txtName = new JTextField(person.getName());
-        JTextField txtPhone = new JTextField(person.getPhoneNumber());
-        JTextField txtEmail = new JTextField(person.getEmail());
-        JTextField txtUser = new JTextField(person.getUsername());
-
-        String[] labels = {"Cedula (10 digitos):", "Nombre Completo:", "Telefono (10 digitos):", "Correo Electronico:", "Nombre de Usuario:"};
-        JTextField[] fields = {txtId, txtName, txtPhone, txtEmail, txtUser};
-
-        for (int i = 0; i < labels.length; i++) {
-            gbc.gridx = 0;
-            gbc.gridy = i;
-            gbc.weightx = 0.38;
-            JLabel lbl = new JLabel(labels[i]);
-            lbl.setFont(new Font("Segoe UI", Font.BOLD, 12));
-            lbl.setForeground(TEXT_DARK);
-            panel.add(lbl, gbc);
-
-            gbc.gridx = 1;
-            gbc.weightx = 0.62;
-            fields[i].setFont(new Font("Segoe UI", Font.PLAIN, 12));
-            fields[i].setBorder(BorderFactory.createLineBorder(WINE_MAIN, 1));
-            panel.add(fields[i], gbc);
-        }
-
-        applyWineOptionPaneTheme();
-        if (JOptionPane.showConfirmDialog(parent, panel, dialogTitle,
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
-            return;
-        }
-
-        String newId = txtId.getText().trim();
-        String newName = txtName.getText().trim();
-        String newPhone = txtPhone.getText().trim();
-        String newEmail = txtEmail.getText().trim();
-        String newUser = txtUser.getText().trim();
-
-        if (!newId.matches("\\d{10}")) {
-            showStyledDialog(parent, "La cedula debe tener exactamente 10 digitos numericos.", "Validacion de Cedula", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (controller.getSalesManagement().isIdTaken(newId, person)) {
-            showStyledDialog(parent, "La cedula " + newId + " ya esta registrada en otro usuario.", "Cedula Duplicada", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (!newPhone.matches("\\d{10}")) {
-            showStyledDialog(parent, "El telefono debe tener exactamente 10 digitos numericos.", "Validacion de Telefono", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (controller.getSalesManagement().isPhoneTaken(newPhone, person)) {
-            showStyledDialog(parent, "El telefono " + newPhone + " ya esta registrado en otro usuario.", "Telefono Duplicado", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (newName.isEmpty() || newEmail.isEmpty() || newUser.length() < 4) {
-            showStyledDialog(parent, "Complete todos los campos correctamente (usuario minimo 4 caracteres).", "Validacion", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        Person existingUser = controller.getSalesManagement().findPersonByIdOrUsername(newUser);
-        if (existingUser != null && existingUser != person) {
-            showStyledDialog(parent, "El nombre de usuario '" + newUser + "' ya esta en uso.", "Usuario Duplicado", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        try {
-            person.setId(newId);
-            person.setName(newName);
-            person.setPhoneNumber(newPhone);
-            person.setEmail(newEmail);
-            person.setUsername(newUser);
-            controller.saveAll();
-            if (onSuccess != null) {
-                onSuccess.run();
-            }
-            showStyledDialog(parent, "Datos actualizados correctamente en MongoDB.", "Exito", JOptionPane.INFORMATION_MESSAGE);
-        } catch (IllegalArgumentException ex) {
-            showStyledDialog(parent, ex.getMessage(), "Error de Validacion", JOptionPane.ERROR_MESSAGE);
-        }
     }
 }

@@ -70,17 +70,18 @@ public class Invoice {
             for (int index = 0; index < itemCountLimit; index++) {
                 Product purchasedProduct = purchasedItems.get(index);
                 int itemQuantity = purchasedItemQuantities.get(index);
-                invoiceDetailsBuilder.append("  - ").append(itemQuantity).append("x [").append(purchasedProduct.getProductId()).append("] ")
-                  .append(purchasedProduct.getName()).append(" ($").append(purchasedProduct.getPrice()).append(" c/u) -> $")
-                  .append(purchasedProduct.getPrice() * itemQuantity).append("\n");
+                float lineTotal = purchasedProduct.getPrice() * itemQuantity;
+                invoiceDetailsBuilder.append(String.format("  - %dx [%s] %s ($%.2f c/u) -> $%.2f%n",
+                        itemQuantity, purchasedProduct.getProductId(), purchasedProduct.getName(),
+                        purchasedProduct.getPrice(), lineTotal));
             }
         }
         invoiceDetailsBuilder.append("----------------------------------------------------------------------\n");
-        invoiceDetailsBuilder.append("Subtotal sin impuestos : $").append(subtotal).append(" USD\n");
-        invoiceDetailsBuilder.append("IVA (15%)              : $").append(vatAmount).append(" USD\n");
-        invoiceDetailsBuilder.append("TOTAL A PAGAR          : $").append(totalAmount).append(" USD\n");
-        invoiceDetailsBuilder.append("Efectivo recibido      : $").append(cashTendered).append(" USD\n");
-        invoiceDetailsBuilder.append("Vuelto entregado       : $").append(changeDue).append(" USD\n");
+        invoiceDetailsBuilder.append(String.format("Subtotal sin impuestos : $%.2f USD%n", subtotal));
+        invoiceDetailsBuilder.append(String.format("IVA (15%%)              : $%.2f USD%n", vatAmount));
+        invoiceDetailsBuilder.append(String.format("TOTAL A PAGAR          : $%.2f USD%n", totalAmount));
+        invoiceDetailsBuilder.append(String.format("Efectivo recibido      : $%.2f USD%n", cashTendered));
+        invoiceDetailsBuilder.append(String.format("Vuelto entregado       : $%.2f USD%n", changeDue));
         invoiceDetailsBuilder.append("======================================================================\n");
         return invoiceDetailsBuilder.toString();
     }

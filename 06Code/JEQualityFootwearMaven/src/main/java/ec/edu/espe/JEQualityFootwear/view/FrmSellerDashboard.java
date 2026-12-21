@@ -47,7 +47,17 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
 
         for (Product p : list) {
             String sec = p.getCategory() != null ? p.getCategory().getGender() : "";
-            model.addRow(new Object[]{p.getProductId(), p.getName(), sec, p.getSize(), p.getColor(), p.getPrice(), p.getCurrentStock()});
+            String disc = controller.getPromotionCalendar().getDiscountStatusLabel(p.getProductId());
+            model.addRow(new Object[]{
+                p.getProductId(),
+                p.getName(),
+                sec,
+                disc,
+                p.getSize(),
+                p.getColor(),
+                String.format("%.2f", p.getPrice()),
+                p.getCurrentStock()
+            });
         }
     }
 
@@ -55,14 +65,39 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         DefaultTableModel model = (DefaultTableModel) tblCart.getModel();
         model.setRowCount(0);
         float subtotal = 0.0f;
+        double totalSavings = 0.0;
+        List<String> appliedDiscounts = new ArrayList<>();
+
         for (int i = 0; i < cartProducts.size(); i++) {
             Product p = cartProducts.get(i);
             int q = cartQuantities.get(i);
+            int pct = controller.getPromotionCalendar().getActiveDiscountForProduct(p.getProductId());
             double unitPrice = controller.getSalesController().getEffectiveUnitPrice(p);
             double lineTotal = unitPrice * q;
             subtotal += lineTotal;
-            model.addRow(new Object[]{p.getProductId(), p.getName(), q, unitPrice, lineTotal});
+            if (pct > 0) {
+                double saving = Math.max(0.0, (p.getPrice() - unitPrice) * q);
+                totalSavings += saving;
+                appliedDiscounts.add(p.getProductId() + " (" + pct + "%)");
+            }
+            model.addRow(new Object[]{
+                p.getProductId(),
+                p.getName(),
+                q,
+                String.format("%.2f", unitPrice),
+                String.format("%.2f", lineTotal)
+            });
         }
+
+        if (appliedDiscounts.isEmpty()) {
+            lblCartDiscount.setText("Descuento aplicado: Sin descuento");
+            lblCartDiscount.setForeground(UiThemeUtils.TEXT_DARK);
+        } else {
+            lblCartDiscount.setText(String.format("Descuento aplicado: %s  |  Ahorro: -$%.2f USD",
+                    String.join(", ", appliedDiscounts), totalSavings));
+            lblCartDiscount.setForeground(UiThemeUtils.WINE_MAIN);
+        }
+
         float vat = subtotal * Invoice.VAT_RATE;
         float total = subtotal + vat;
         lblTotals.setText(String.format("Subtotal: $%.2f  |  IVA (15%%): $%.2f  |  TOTAL A PAGAR: $%.2f USD", subtotal, vat, total));
@@ -83,7 +118,9 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         btnAddToCart = new javax.swing.JButton();
         jScrollPane2 = new javax.swing.JScrollPane();
         tblCart = new javax.swing.JTable();
+        btnRemoveFromCart = new javax.swing.JButton();
         btnClearCart = new javax.swing.JButton();
+        lblCartDiscount = new javax.swing.JLabel();
         lblCustomerId = new javax.swing.JLabel();
         txtCustomerId = new javax.swing.JTextField();
         lblCash = new javax.swing.JLabel();
@@ -146,11 +183,11 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
 
             },
             new String [] {
-                "Codigo", "Modelo", "Seccion", "Talla", "Color", "Precio ($)", "Stock"
+                "Codigo", "Modelo", "Seccion", "Descuento", "Talla", "Color", "Precio ($)", "Stock"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false, false
+                false, false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -187,6 +224,16 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         });
         jScrollPane2.setViewportView(tblCart);
 
+        btnRemoveFromCart.setBackground(new java.awt.Color(246, 224, 228));
+        btnRemoveFromCart.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnRemoveFromCart.setForeground(new java.awt.Color(109, 25, 36));
+        btnRemoveFromCart.setText("Eliminar Producto");
+        btnRemoveFromCart.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRemoveFromCartActionPerformed(evt);
+            }
+        });
+
         btnClearCart.setBackground(new java.awt.Color(248, 245, 242));
         btnClearCart.setText("Vaciar Carrito");
         btnClearCart.addActionListener(new java.awt.event.ActionListener() {
@@ -194,6 +241,10 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
                 btnClearCartActionPerformed(evt);
             }
         });
+
+        lblCartDiscount.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblCartDiscount.setForeground(new java.awt.Color(58, 42, 40));
+        lblCartDiscount.setText("Descuento aplicado: Sin descuento");
 
         lblCustomerId.setForeground(new java.awt.Color(58, 42, 40));
         lblCustomerId.setText("Cedula/RUC Cliente:");
@@ -233,16 +284,21 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
                         .addComponent(cmbSectionFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnAddToCart, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 560, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(pnlPosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
                     .addGroup(pnlPosLayout.createSequentialGroup()
                         .addComponent(lblCustomerId)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtCustomerId, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnClearCart))
+                        .addComponent(txtCustomerId, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(pnlPosLayout.createSequentialGroup()
+                        .addComponent(btnRemoveFromCart, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnClearCart, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addComponent(lblCartDiscount, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(pnlPosLayout.createSequentialGroup()
                         .addComponent(lblCash)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -264,16 +320,21 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
                     .addComponent(cmbSectionFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnAddToCart, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblCustomerId)
-                    .addComponent(txtCustomerId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnClearCart))
+                    .addComponent(txtCustomerId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(pnlPosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 390, Short.MAX_VALUE)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 405, Short.MAX_VALUE)
                     .addGroup(pnlPosLayout.createSequentialGroup()
-                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 215, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(pnlPosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnRemoveFromCart, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnClearCart, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(lblCartDiscount)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(lblTotals)
-                        .addGap(14, 14, 14)
+                        .addGap(12, 12, 12)
                         .addGroup(pnlPosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lblCash)
                             .addComponent(txtCashReceived, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -393,88 +454,114 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnAddToCartActionPerformed
 
-    private void btnClearCartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearCartActionPerformed
-        cartProducts.clear();
-        cartQuantities.clear();
+    private void btnRemoveFromCartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemoveFromCartActionPerformed
+        int row = tblCart.getSelectedRow();
+        if (row < 0 || row >= cartProducts.size()) {
+            UiThemeUtils.showStyledDialog(this, "Seleccione un producto del carrito para eliminar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        cartProducts.remove(row);
+        cartQuantities.remove(row);
         refreshCartTable();
+    }//GEN-LAST:event_btnRemoveFromCartActionPerformed
+
+    private void btnClearCartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearCartActionPerformed
+        if (cartProducts.isEmpty()) {
+            UiThemeUtils.showStyledDialog(this, "El carrito ya se encuentra vacio.", "Aviso", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        UiThemeUtils.applyWineOptionPaneTheme();
+        if (JOptionPane.showConfirmDialog(this, "Desea vaciar todos los productos del carrito?", "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            cartProducts.clear();
+            cartQuantities.clear();
+            refreshCartTable();
+        }
     }//GEN-LAST:event_btnClearCartActionPerformed
 
     private void btnProcessSaleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProcessSaleActionPerformed
         if (cartProducts.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Agregue al menos un producto al carrito.");
+            UiThemeUtils.showStyledDialog(this, "Agregue al menos un producto al carrito.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
         String custId = txtCustomerId.getText().trim();
         if (!SystemController.isValidEcuadorIdOrRuc(custId)) {
-            JOptionPane.showMessageDialog(this, "Ingrese una Cedula (10 digitos) o RUC (13 digitos terminados en 001) valido.");
+            UiThemeUtils.showStyledDialog(this,
+                    "Ingrese una Cedula (10 digitos) o RUC (13 digitos terminados en 001) valido.",
+                    "Validacion de Cliente", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         Customer customer = controller.getSalesManagement().findCustomerById(custId);
         if (customer == null) {
-            int opt = JOptionPane.showConfirmDialog(this, "Cliente no registrado. Desea crear registro rapido para facturacion?", "Cliente Nuevo", JOptionPane.YES_NO_OPTION);
-            if (opt != JOptionPane.YES_OPTION) return;
+            UiThemeUtils.applyWineOptionPaneTheme();
+            int opt = JOptionPane.showConfirmDialog(this,
+                    "Cliente no registrado. Desea crear registro rapido para facturacion?",
+                    "Cliente Nuevo", JOptionPane.YES_NO_OPTION);
+            if (opt != JOptionPane.YES_OPTION) {
+                return;
+            }
             try {
-                String name = JOptionPane.showInputDialog(this, "Nombre completo del cliente:");
-                String phone = JOptionPane.showInputDialog(this, "Telefono (10 digitos):");
-                String email = JOptionPane.showInputDialog(this, "Correo electronico:");
-                int newCode = controller.getSalesManagement().getCustomerDirectory().size() + 1001;
-                customer = new Customer(newCode, custId, name, phone, email, "cli" + newCode, "1234");
-                controller.getSalesManagement().getCustomerDirectory().add(customer);
+                String name = UiThemeUtils.showStyledInput(this, "Nombre completo o Razon Social:", "");
+                if (name == null) {
+                    return;
+                }
+                String phone = UiThemeUtils.showStyledInput(this, "Telefono (10 digitos):", "");
+                if (phone == null) {
+                    return;
+                }
+                String email = UiThemeUtils.showStyledInput(this, "Correo electronico:", "");
+                if (email == null) {
+                    return;
+                }
+                customer = controller.getSalesController().findOrQuickRegisterCustomer(custId, name, phone, email);
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Error registrando cliente: " + ex.getMessage());
+                UiThemeUtils.showStyledDialog(this, "Error registrando cliente: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
         }
-
-        float subtotal = 0.0f;
-        for (int i = 0; i < cartProducts.size(); i++) {
-            Product p = cartProducts.get(i);
-            int pct = controller.getPromotionCalendar().getActiveDiscountForProduct(p.getProductId());
-            double unitPrice = pct > 0 ? Math.round(p.getPrice() * (1.0 - pct / 100.0) * 100.0) / 100.0 : p.getPrice();
-            subtotal += (float) (unitPrice * cartQuantities.get(i));
-        }
-        float grandTotal = subtotal + (subtotal * Invoice.VAT_RATE);
 
         float cashReceived;
         try {
             cashReceived = Float.parseFloat(txtCashReceived.getText().trim().replace(",", "."));
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Ingrese un monto de efectivo valido.");
-            return;
-        }
-
-        Payment payment = controller.getSalesManagement().processCashPayment(cashReceived, grandTotal);
-        if (!payment.processPayment()) {
-            JOptionPane.showMessageDialog(this, String.format("Efectivo insuficiente. Total a pagar: $%.2f USD", grandTotal), "Error de Pago", JOptionPane.ERROR_MESSAGE);
+            UiThemeUtils.showStyledDialog(this, "Ingrese un monto de efectivo valido.", "Validacion de Pago", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         String channel = cmbChannel.getSelectedItem().toString();
-        Invoice invoice = controller.getSalesManagement().registerSale(
-                customer, seller, new ArrayList<>(cartProducts), new ArrayList<>(cartQuantities),
-                controller.getSalesManagement().getSystemId(), payment, channel
-        );
+        try {
+            String saleResult = controller.getSalesController().completeSale(
+                    customer, seller, cartProducts, cartQuantities, cashReceived, channel
+            );
+            String[] parts = saleResult.split("\\|\\|", 2);
+            String invoiceNumber = parts[0];
+            String fullDoc = parts.length > 1 ? parts[1] : saleResult;
+            if ("IMPRIMIR FACTURA".equalsIgnoreCase(channel)) {
+                new FrmInvoicePreview(this, invoiceNumber, fullDoc).setVisible(true);
+            } else {
+                new FrmInvoicePreview(this, invoiceNumber, fullDoc, false).setVisible(true);
+            }
 
-        controller.saveAll();
-        String receipt = controller.getSalesManagement().generateReceipt(invoice);
-        String fullDoc = receipt + String.format("\nVUELTO ENTREGADO: $%.2f USD", payment.getChangeGiven());
-        if ("IMPRIMIR FACTURA".equalsIgnoreCase(channel)) {
-            new FrmInvoicePreview(this, invoice.getInvoiceNumber(), fullDoc).setVisible(true);
-        } else {
-            JOptionPane.showMessageDialog(this, fullDoc, "Venta Completada (Sin impresion)", JOptionPane.INFORMATION_MESSAGE);
+            cartProducts.clear();
+            cartQuantities.clear();
+            txtCustomerId.setText("");
+            txtCashReceived.setText("");
+            refreshCartTable();
+            loadCatalog(cmbSectionFilter.getSelectedItem().toString());
+        } catch (IllegalArgumentException ex) {
+            UiThemeUtils.showStyledDialog(this, ex.getMessage(), "Error de Pago", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            UiThemeUtils.showStyledDialog(this, "No se pudo completar la venta: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
-
-        cartProducts.clear();
-        cartQuantities.clear();
-        txtCustomerId.setText("");
-        txtCashReceived.setText("");
-        refreshCartTable();
-        loadCatalog(cmbSectionFilter.getSelectedItem().toString());
-        
     }//GEN-LAST:event_btnProcessSaleActionPerformed
 
     private void mniNewSaleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniNewSaleActionPerformed
+        if (tabSeller.getSelectedIndex() == 0) {
+            UiThemeUtils.showStyledDialog(this,
+                    "Ya se encuentra en la pantalla de Nueva Venta.",
+                    "Navegacion", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
         tabSeller.setSelectedIndex(0);
     }//GEN-LAST:event_mniNewSaleActionPerformed
 
@@ -498,11 +585,13 @@ public class FrmSellerDashboard extends javax.swing.JFrame {
     private javax.swing.JButton btnAddToCart;
     private javax.swing.JButton btnClearCart;
     private javax.swing.JButton btnProcessSale;
+    private javax.swing.JButton btnRemoveFromCart;
     private javax.swing.JComboBox<String> cmbChannel;
     private javax.swing.JComboBox<String> cmbSectionFilter;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JPopupMenu.Separator jSeparator1;
+    private javax.swing.JLabel lblCartDiscount;
     private javax.swing.JLabel lblCash;
     private javax.swing.JLabel lblChannel;
     private javax.swing.JLabel lblCustomerId;

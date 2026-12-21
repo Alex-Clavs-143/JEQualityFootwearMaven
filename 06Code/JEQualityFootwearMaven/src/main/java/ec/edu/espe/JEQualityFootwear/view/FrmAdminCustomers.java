@@ -3,25 +3,25 @@ package ec.edu.espe.JEQualityFootwear.view;
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.Customer;
 import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
+import ec.edu.espe.JEQualityFootwear.utils.ValidationUtils;
 import java.awt.Color;
-import java.awt.Font;
-import java.awt.GridLayout;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmAdminCustomers extends javax.swing.JFrame {
 
     private final SystemController controller = SystemController.getInstance();
     private final JFrame parentFrame;
+    private final String actor;
 
     public FrmAdminCustomers(JFrame parentFrame) {
+        this(parentFrame, "Admin");
+    }
+
+    public FrmAdminCustomers(JFrame parentFrame, String actor) {
         this.parentFrame = parentFrame;
+        this.actor = ValidationUtils.isNotBlank(actor) ? actor.trim() : "Admin";
         initComponents();
         getContentPane().setBackground(Color.WHITE);
         UiThemeUtils.styleTableHeader(tblCustomers);
@@ -66,9 +66,8 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
         lblInfo = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblCustomers = new javax.swing.JTable();
-        btnResetPass = new javax.swing.JButton();
-        btnDeleteCustomer = new javax.swing.JButton();
         btnEditCustomerData = new javax.swing.JButton();
+        btnDeleteCustomer = new javax.swing.JButton();
         menuBar = new javax.swing.JMenuBar();
         menuNav = new javax.swing.JMenu();
         mniBack = new javax.swing.JMenuItem();
@@ -119,13 +118,13 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
         });
         jScrollPane1.setViewportView(tblCustomers);
 
-        btnResetPass.setBackground(new java.awt.Color(109, 25, 36));
-        btnResetPass.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnResetPass.setForeground(new java.awt.Color(255, 255, 255));
-        btnResetPass.setText("Restablecer Clave");
-        btnResetPass.addActionListener(new java.awt.event.ActionListener() {
+        btnEditCustomerData.setBackground(new java.awt.Color(109, 25, 36));
+        btnEditCustomerData.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnEditCustomerData.setForeground(new java.awt.Color(255, 255, 255));
+        btnEditCustomerData.setText("Editar Datos y Usuario");
+        btnEditCustomerData.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnResetPassActionPerformed(evt);
+                btnEditCustomerDataActionPerformed(evt);
             }
         });
 
@@ -135,16 +134,6 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
         btnDeleteCustomer.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnDeleteCustomerActionPerformed(evt);
-            }
-        });
-
-        btnEditCustomerData.setBackground(new java.awt.Color(109, 25, 36));
-        btnEditCustomerData.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnEditCustomerData.setForeground(new java.awt.Color(255, 255, 255));
-        btnEditCustomerData.setText("Editar Datos y Usuario");
-        btnEditCustomerData.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnEditCustomerDataActionPerformed(evt);
             }
         });
 
@@ -183,11 +172,9 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblInfo)
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(btnResetPass, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(btnEditCustomerData, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnDeleteCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnEditCustomerData, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addComponent(btnDeleteCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(0, 0, Short.MAX_VALUE)))
                 .addGap(20, 20, 20))
         );
@@ -201,9 +188,8 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 370, Short.MAX_VALUE)
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnResetPass, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnDeleteCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnEditCustomerData, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnEditCustomerData, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDeleteCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(20, 20, 20))
         );
 
@@ -211,45 +197,15 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnResetPassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetPassActionPerformed
-        Customer c = getSelectedCustomer();
-        if (c == null) {
-            JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla.");
-            return;
-        }
-        UiThemeUtils.applyWineOptionPaneTheme();
-        JPanel p = new JPanel(new GridLayout(1, 2, 10, 10));
-        p.setBackground(new Color(248, 245, 242));
-        p.setBorder(new EmptyBorder(10, 10, 10, 10));
-        JLabel lbl = new JLabel("Nueva Contrasena:");
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lbl.setForeground(new Color(58, 42, 40));
-        JPasswordField txtPass = new JPasswordField(18);
-        txtPass.setBorder(new LineBorder(new Color(109, 25, 36), 1));
-        p.add(lbl);
-        p.add(txtPass);
-
-        int res = JOptionPane.showConfirmDialog(this, p, "Restablecer Clave - " + c.getName(), JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (res != JOptionPane.OK_OPTION) return;
-        try {
-            c.setPassword(new String(txtPass.getPassword()).trim());
-            controller.saveAll();
-            JOptionPane.showMessageDialog(this, "Contrasena actualizada exitosamente.", "Seguridad", JOptionPane.INFORMATION_MESSAGE);
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Validacion", JOptionPane.ERROR_MESSAGE);
-        }
-    }//GEN-LAST:event_btnResetPassActionPerformed
-
     private void btnDeleteCustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteCustomerActionPerformed
         Customer c = getSelectedCustomer();
         if (c == null) {
-            JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla.");
+            UiThemeUtils.showStyledDialog(this, "Seleccione un cliente de la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
         UiThemeUtils.applyWineOptionPaneTheme();
         if (JOptionPane.showConfirmDialog(this, "Eliminar la cuenta de " + c.getName() + "?", "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-            controller.getSalesManagement().removeCustomerAccount(c);
-            controller.saveAll();
+            controller.getStaffAndCustomerController().deleteCustomer(c.getCustomerCode(), actor);
             loadCustomersTable();
         }
     }//GEN-LAST:event_btnDeleteCustomerActionPerformed
@@ -257,10 +213,10 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
     private void btnEditCustomerDataActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditCustomerDataActionPerformed
         Customer c = getSelectedCustomer();
         if (c == null) {
-            JOptionPane.showMessageDialog(this, "Seleccione un cliente de la tabla.");
+            UiThemeUtils.showStyledDialog(this, "Seleccione un cliente de la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        UiThemeUtils.openEditPersonDialog(this, controller, c, "Editar Datos de Cliente #" + c.getCustomerCode(), this::loadCustomersTable);
+        new FrmEditPerson(this, true, c, actor, this::loadCustomersTable).setVisible(true);
     }//GEN-LAST:event_btnEditCustomerDataActionPerformed
 
     private void mniBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniBackActionPerformed
@@ -276,7 +232,6 @@ public class FrmAdminCustomers extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDeleteCustomer;
     private javax.swing.JButton btnEditCustomerData;
-    private javax.swing.JButton btnResetPass;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblInfo;

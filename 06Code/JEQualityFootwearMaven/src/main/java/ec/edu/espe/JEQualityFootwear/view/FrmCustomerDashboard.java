@@ -255,6 +255,12 @@ public class FrmCustomerDashboard extends javax.swing.JFrame {
     }//GEN-LAST:event_cmbSectionActionPerformed
 
     private void mniCatalogActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniCatalogActionPerformed
+        if (tabCustomer.getSelectedIndex() == 0) {
+            UiThemeUtils.showStyledDialog(this,
+                    "Ya se encuentra en la pantalla de Catalogo de Calzado.",
+                    "Navegacion", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
         tabCustomer.setSelectedIndex(0);
     }//GEN-LAST:event_mniCatalogActionPerformed
 

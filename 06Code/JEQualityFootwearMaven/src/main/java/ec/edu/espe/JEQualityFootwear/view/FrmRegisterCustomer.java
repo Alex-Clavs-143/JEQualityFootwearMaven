@@ -171,36 +171,14 @@ public class FrmRegisterCustomer extends javax.swing.JDialog {
             String user = txtUsername.getText().trim();
             String pass = new String(txtPassword.getPassword()).trim();
 
-            if (!id.matches("\\d{10}")) {
-                showStyledAlert("La cedula debe contener exactamente 10 digitos numericos.", "Validacion de Cedula", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            if (!phone.matches("\\d{10}")) {
-                showStyledAlert("El telefono celular debe contener exactamente 10 digitos numericos.", "Validacion de Telefono", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            if (controller.getSalesManagement().isIdTaken(id, null)) {
-                showStyledAlert("Ya existe un usuario o empleado registrado con esa Cedula.", "Cedula Duplicada", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            if (controller.getSalesManagement().isPhoneTaken(phone, null)) {
-                showStyledAlert("Ese numero de telefono ya esta registrado en otro usuario.", "Telefono Duplicado", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            if (controller.getSalesManagement().findPersonByIdOrUsername(user) != null) {
-                showStyledAlert("Ese nombre de usuario ya esta en uso.", "Usuario Duplicado", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-
-            int code = controller.getSalesManagement().getCustomerDirectory().size() + 1001;
-            Customer newCustomer = new Customer(code, id, name, phone, email, user, pass);
-            controller.getSalesManagement().getCustomerDirectory().add(newCustomer);
-            controller.saveAll();
+            controller.getAuthController().registerCustomer(id, name, phone, email, user, pass);
 
             showStyledAlert("Cuenta creada exitosamente. Ya puede iniciar sesion.", "Registro Exitoso", JOptionPane.INFORMATION_MESSAGE);
             this.dispose();
         } catch (IllegalArgumentException ex) {
-            showStyledAlert(ex.getMessage(), "Datos Invalidos", JOptionPane.ERROR_MESSAGE);
+            showStyledAlert(ex.getMessage(), "Datos Invalidos", JOptionPane.WARNING_MESSAGE);
+        } catch (Exception ex) {
+            showStyledAlert("No se pudo registrar la cuenta: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnSaveActionPerformed
 

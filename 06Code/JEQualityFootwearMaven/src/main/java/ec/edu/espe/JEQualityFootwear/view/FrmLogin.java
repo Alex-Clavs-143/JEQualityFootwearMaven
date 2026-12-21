@@ -286,14 +286,11 @@ public class FrmLogin extends javax.swing.JFrame {
             return;
         }
 
-        Person logged = controller.getSalesManagement().authenticateUser(user, pass);
+        Person logged = controller.getAuthController().authenticate(user, pass);
         if (logged == null) {
             JOptionPane.showMessageDialog(this, "Credenciales incorrectas. Verifique sus datos.", "Acceso Denegado", JOptionPane.ERROR_MESSAGE);
             return;
         }
-
-        String roleName = (logged instanceof Admin) ? "Administrador" : (logged instanceof Seller) ? "Vendedor" : "Cliente";
-        controller.registerAuditEvent("INICIO_SESION", "Autenticacion", logged.getName() + " (" + user + ")", "Inicio de sesion exitoso como " + roleName);
 
         this.dispose();
         if (logged instanceof Admin admin) {

@@ -54,13 +54,20 @@ public class PersonTest {
     @Test
     public void testSetId() {
         person.setId("1790012345");
-
         assertEquals("1790012345", person.getId(),
                 "El sistema debe permitir actualizar la cedula de 10 digitos");
 
+        person.setId("1790012345001");
+        assertEquals("1790012345001", person.getId(),
+                "El sistema debe permitir un RUC valido de 13 digitos terminado en 001");
+
         assertThrows(IllegalArgumentException.class, () -> {
             person.setId("12345");
-        }, "La cedula debe tener exactamente 10 digitos numericos");
+        }, "Debe rechazar identificaciones con longitud invalida");
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            person.setId("1790012345002");
+        }, "Debe rechazar un RUC de 13 digitos que no termine en 001");
     }
 
     @Test

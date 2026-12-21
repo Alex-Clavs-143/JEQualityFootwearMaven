@@ -9,6 +9,7 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import static com.mongodb.client.model.Filters.eq;
 import static com.mongodb.client.model.Filters.ne;
+import ec.edu.espe.JEQualityFootwear.utils.ReportPathUtils;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
@@ -76,14 +77,45 @@ public class MongoDataManager {
     }
 
     private static Path resolveEnvFile() {
-        Path[] candidates = {
-            Path.of(".env"),
-            Path.of("app", ".env"),
-            Path.of("lib", "app", ".env"),
-            Path.of("..", ".env")
-        };
+        List<Path> candidates = new ArrayList<>();
+        candidates.add(Path.of(".env"));
+        candidates.add(Path.of("app", ".env"));
+        candidates.add(Path.of("lib", "app", ".env"));
+        candidates.add(Path.of("..", ".env"));
+
+        String appPath = System.getProperty("jpackage.app-path");
+        if (appPath != null && !appPath.isBlank()) {
+            Path exeDir = Path.of(appPath).toAbsolutePath().getParent();
+            if (exeDir != null) {
+                candidates.add(exeDir.resolve(".env"));
+                candidates.add(exeDir.resolve("app").resolve(".env"));
+                Path parent = exeDir.getParent();
+                if (parent != null) {
+                    candidates.add(parent.resolve("app").resolve(".env"));
+                }
+            }
+        }
+
+        try {
+            var codeSource = MongoDataManager.class.getProtectionDomain().getCodeSource();
+            if (codeSource != null && codeSource.getLocation() != null) {
+                Path location = Path.of(codeSource.getLocation().toURI()).toAbsolutePath();
+                Path baseDir = Files.isDirectory(location) ? location : location.getParent();
+                if (baseDir != null) {
+                    candidates.add(baseDir.resolve(".env"));
+                    candidates.add(baseDir.resolve("app").resolve(".env"));
+                    Path parent = baseDir.getParent();
+                    if (parent != null) {
+                        candidates.add(parent.resolve(".env"));
+                        candidates.add(parent.resolve("app").resolve(".env"));
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+
         for (Path candidate : candidates) {
-            if (Files.isRegularFile(candidate)) {
+            if (candidate != null && Files.isRegularFile(candidate)) {
                 return candidate;
             }
         }
@@ -330,7 +362,8 @@ public class MongoDataManager {
     }
 
     private static PrintWriter createCsvWriter(String fileName) throws IOException {
-        FileOutputStream fos = new FileOutputStream(fileName);
+        Path outputPath = ReportPathUtils.getCsvReportPath(fileName);
+        FileOutputStream fos = new FileOutputStream(outputPath.toFile());
         fos.write(0xEF);
         fos.write(0xBB);
         fos.write(0xBF);
@@ -423,15 +456,13 @@ public class MongoDataManager {
     public static boolean exportInventoryToCsv(Inventory inventory) {
         String fileName = "reporte_inventory.csv";
         try (PrintWriter writer = createCsvWriter(fileName)) {
-            writer.println("Codigo Producto;Modelo / Nombre;Seccion;Subcategoria;Talla;Color;Precio Unitario ($ USD);Stock Actual;Unidades Vendidas;Ingresos Generados ($ USD)");
+            writer.println("Codigo Producto;Modelo / Nombre;Seccion;Talla;Color;Precio Unitario ($ USD);Stock Actual;Unidades Vendidas;Ingresos Generados ($ USD)");
             for (Product product : inventory.getProducts()) {
                 String section = product.getCategory() != null ? product.getCategory().getGender() : "Sin Seccion";
-                String subCat = product.getCategory() != null ? product.getCategory().getCategoryName() : "Sin Categoria";
                 float revenue = product.getUnitsSold() * product.getPrice();
                 writer.println(escapeCsv(product.getProductId()) + ";"
                         + escapeCsv(product.getName()) + ";"
                         + escapeCsv(section) + ";"
-                        + escapeCsv(subCat) + ";"
                         + product.getSize() + ";"
                         + escapeCsv(product.getColor()) + ";"
                         + String.format("%.2f", product.getPrice()) + ";"

@@ -253,4 +253,18 @@ public class InventoryTest {
         assertTrue(result.contains("ultimaAuditoria="),
                 "La descripcion debe incluir la fecha de ultima auditoria");
     }
+
+    @Test
+    public void testUniqueCodeAndModelChecks() {
+        inventory.addProduct(product1);
+        inventory.addProduct(product2);
+
+        assertTrue(inventory.isProductCodeTaken("zap-001", null));
+        assertFalse(inventory.isProductCodeTaken("zap-001", product1));
+        assertTrue(inventory.isProductCodeTaken("zap-002", product1));
+
+        assertTrue(inventory.isProductNameTaken("zapato deportivo", null));
+        assertFalse(inventory.isProductNameTaken("zapato deportivo", product1));
+        assertTrue(inventory.isProductNameTaken("zapato formal", product1));
+    }
 }

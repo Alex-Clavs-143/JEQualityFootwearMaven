@@ -2,8 +2,9 @@ package ec.edu.espe.JEQualityFootwear.view;
 
 import ec.edu.espe.JEQualityFootwear.controller.SystemController;
 import ec.edu.espe.JEQualityFootwear.model.Product;
+import ec.edu.espe.JEQualityFootwear.utils.UiThemeUtils;
+import ec.edu.espe.JEQualityFootwear.utils.ValidationUtils;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -17,13 +18,20 @@ public class FrmPromotionEditor extends javax.swing.JDialog {
 
     private final SystemController controller = SystemController.getInstance();
     private final int editIndex;
+    private final String actor;
     private boolean saved = false;
 
     public FrmPromotionEditor(java.awt.Frame parent, boolean modal, int editIndex) {
+        this(parent, modal, editIndex, "Admin");
+    }
+
+    public FrmPromotionEditor(java.awt.Frame parent, boolean modal, int editIndex, String actor) {
         super(parent, modal);
         this.editIndex = editIndex;
+        this.actor = ValidationUtils.isNotBlank(actor) ? actor.trim() : "Admin";
         initComponents();
         getContentPane().setBackground(java.awt.Color.WHITE);
+        UiThemeUtils.styleTableHeader(tblSelectProducts);
         loadProductsTable();
         loadExistingPromotion();
     }
@@ -47,10 +55,9 @@ public class FrmPromotionEditor extends javax.swing.JDialog {
     }
 
     private void loadExistingPromotion() {
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         if (editIndex < 0) {
-            txtStartDate.setText(LocalDate.now().format(fmt));
-            txtEndDate.setText(LocalDate.now().plusDays(7).format(fmt));
+            txtStartDate.setText(LocalDate.now().format(ValidationUtils.STRICT_DATE_FORMAT));
+            txtEndDate.setText(LocalDate.now().plusDays(7).format(ValidationUtils.STRICT_DATE_FORMAT));
             return;
         }
         lblTitle.setText("Editar Promocion y Descuento por Producto");
@@ -270,28 +277,10 @@ public class FrmPromotionEditor extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
-        String desc = txtDescription.getText().trim().replace("|", "-");
+        String desc = txtDescription.getText().trim();
         String startStr = txtStartDate.getText().trim();
         String endStr = txtEndDate.getText().trim();
         int pct = (Integer) spnDiscount.getValue();
-
-        if (desc.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese una descripcion para la promocion.", "Dato requerido", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        try {
-            LocalDate d1 = LocalDate.parse(startStr, fmt);
-            LocalDate d2 = LocalDate.parse(endStr, fmt);
-            if (d2.isBefore(d1)) {
-                JOptionPane.showMessageDialog(this, "La fecha de fin no puede ser anterior a la fecha de inicio.", "Rango invalido", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Formato de fecha invalido. Use dd/MM/yyyy (ej. 10/12/2026).", "Formato invalido", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
 
         List<String> selectedProducts = new ArrayList<>();
         DefaultTableModel model = (DefaultTableModel) tblSelectProducts.getModel();
@@ -302,25 +291,29 @@ public class FrmPromotionEditor extends javax.swing.JDialog {
             }
         }
 
-        if (selectedProducts.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Seleccione al menos un producto especifico de la tabla.", "Seleccion requerida", JOptionPane.WARNING_MESSAGE);
-            return;
+        try {
+            if (selectedProducts.isEmpty()) {
+                throw new IllegalArgumentException("Seleccione al menos un producto especifico de la tabla.");
+            }
+            // Validate strictly (including leap years for February, 30/31-day months, start <= end) via controller
+            Integer idx = editIndex >= 0 ? editIndex : null;
+            controller.getPromotionController().savePromotion(
+                    idx,
+                    startStr,
+                    endStr,
+                    desc,
+                    pct,
+                    String.join(", ", selectedProducts),
+                    actor
+            );
+            saved = true;
+            UiThemeUtils.showStyledDialog(this, "Promocion guardada correctamente.", "Promociones", JOptionPane.INFORMATION_MESSAGE);
+            dispose();
+        } catch (IllegalArgumentException ex) {
+            UiThemeUtils.showStyledDialog(this, ex.getMessage(), "Validacion de Promocion", JOptionPane.WARNING_MESSAGE);
+        } catch (Exception ex) {
+            UiThemeUtils.showStyledDialog(this, "No se pudo guardar la promocion: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
-
-        String cleanDesc = desc.replaceFirst("^\\d{1,2}\\s*%\\s*-\\s*", "").trim(); String promoText = pct + "% - " + cleanDesc;
-        String formatted = String.format("Fechas: [%s - %s] | Promo: %s | Modelos: %s",
-                startStr, endStr, promoText, String.join(", ", selectedProducts));
-
-        List<String> promos = controller.getPromotionCalendar().getScheduledPromotions();
-        if (editIndex >= 0 && editIndex < promos.size()) {
-            promos.set(editIndex, formatted);
-        } else {
-            promos.add(formatted);
-        }
-
-        controller.saveAll();
-        saved = true;
-        dispose();
     }//GEN-LAST:event_btnSaveActionPerformed
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed

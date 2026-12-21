@@ -183,12 +183,11 @@ public class FrmCustomerOrders extends javax.swing.JFrame {
     private void btnViewOrderReceiptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewOrderReceiptActionPerformed
         int row = tblMyOrders.getSelectedRow();
         if (row < 0 || row >= myInvoices.size()) {
-            JOptionPane.showMessageDialog(this, "Seleccione una factura de la tabla.");
+            UiThemeUtils.showStyledDialog(this, "Seleccione una factura de la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
         Invoice inv = myInvoices.get(row);
-        JOptionPane.showMessageDialog(this, controller.getSalesManagement().generateReceipt(inv),
-                "Factura " + inv.getInvoiceNumber(), JOptionPane.INFORMATION_MESSAGE);
+        new FrmInvoicePreview(this, inv.getInvoiceNumber(), inv.getDetails(), false).setVisible(true);
     }//GEN-LAST:event_btnViewOrderReceiptActionPerformed
 
     private void mniBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniBackActionPerformed

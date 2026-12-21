@@ -186,12 +186,11 @@ public class FrmSellerSalesHistory extends javax.swing.JFrame {
     private void btnViewReceiptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewReceiptActionPerformed
         int row = tblSellerSales.getSelectedRow();
         if (row < 0 || row >= myInvoices.size()) {
-            JOptionPane.showMessageDialog(this, "Seleccione una venta de la tabla.");
+            UiThemeUtils.showStyledDialog(this, "Seleccione una venta de la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
         Invoice inv = myInvoices.get(row);
-        JOptionPane.showMessageDialog(this, controller.getSalesManagement().generateReceipt(inv),
-                "Comprobante " + inv.getInvoiceNumber(), JOptionPane.INFORMATION_MESSAGE);
+        new FrmInvoicePreview(this, inv.getInvoiceNumber(), inv.getDetails(), false).setVisible(true);
     }//GEN-LAST:event_btnViewReceiptActionPerformed
 
     private void mniBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniBackActionPerformed

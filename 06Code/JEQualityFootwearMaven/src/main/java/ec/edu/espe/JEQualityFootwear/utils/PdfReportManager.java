@@ -36,8 +36,9 @@ public class PdfReportManager {
     private static final Color DARK_TEXT   = new Color(58, 42, 40);
 
     private static Document createStyledDocument(String fileName, String reportTitle, String subtitle) throws Exception {
+        java.nio.file.Path outputPath = ReportPathUtils.getPdfReportPath(fileName);
         Document document = new Document(PageSize.A4.rotate(), 28, 28, 28, 28);
-        PdfWriter.getInstance(document, new FileOutputStream(fileName));
+        PdfWriter.getInstance(document, new FileOutputStream(outputPath.toFile()));
         document.open();
 
         PdfPTable headerBanner = new PdfPTable(1);

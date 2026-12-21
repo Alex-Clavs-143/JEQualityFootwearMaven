@@ -34,7 +34,9 @@ public class FrmAdminStaff extends javax.swing.JFrame {
     }
 
     private void processPayrollAction(boolean payAll) {
+        String actor = admin != null ? admin.getUsername() : "Admin";
         try {
+            UiThemeUtils.applyWineOptionPaneTheme();
             if (!payAll) {
                 StaffMember sm = getSelectedStaffMember();
                 if (sm == null) {
@@ -46,29 +48,36 @@ public class FrmAdminStaff extends javax.swing.JFrame {
                 int opt = JOptionPane.showConfirmDialog(this,
                         String.format("Pagar rol a %s?\nTotal a pagar: $%.2f\nSaldo actual en caja: $%.2f\n(Si es vendedor, su comision y ventas del mes se reiniciaran a 0)", sm.getName(), amount, cash),
                         "Confirmar Pago de Rol", JOptionPane.YES_NO_OPTION);
-                if (opt != JOptionPane.YES_OPTION) return;
-                controller.getSalesManagement().payStaffPayroll(sm);
+                if (opt != JOptionPane.YES_OPTION) {
+                    return;
+                }
+                controller.getSalesController().payEmployeeSalary(sm.getEmployeeCode(), actor);
             } else {
                 float totalNeeded = 0f;
-                for (StaffMember s : controller.getSalesManagement().getStaffList()) totalNeeded += s.calculateSalary();
+                for (StaffMember s : controller.getSalesManagement().getStaffList()) {
+                    totalNeeded += s.calculateSalary();
+                }
                 float cash = controller.getSalesManagement().getCashRegisterBalance();
                 int opt = JOptionPane.showConfirmDialog(this,
                         String.format("Pagar rol mensual a TODOS (%d empleados)?\nTotal requerido: $%.2f\nSaldo actual en caja: $%.2f", controller.getSalesManagement().getStaffList().size(), totalNeeded, cash),
                         "Cierre de Rol Mensual", JOptionPane.YES_NO_OPTION);
-                if (opt != JOptionPane.YES_OPTION) return;
+                if (opt != JOptionPane.YES_OPTION) {
+                    return;
+                }
                 if (totalNeeded > cash) {
                     showStyledDialog(String.format("Fondos insuficientes en caja ($%.2f) para cubrir toda la nomina ($%.2f).\nIngrese fondos en 'Historial de Ventas y Caja'.", cash, totalNeeded), "Caja Insuficiente", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
-                for (StaffMember s : controller.getSalesManagement().getStaffList()) {
-                    controller.getSalesManagement().payStaffPayroll(s);
+                for (StaffMember s : new java.util.ArrayList<>(controller.getSalesManagement().getStaffList())) {
+                    controller.getSalesController().payEmployeeSalary(s.getEmployeeCode(), actor);
                 }
             }
-            controller.saveAll();
             loadStaffTable();
             showStyledDialog(String.format("Pago registrado en MongoDB (payroll_history).\nNuevo saldo en caja: $%.2f USD", controller.getSalesManagement().getCashRegisterBalance()), "Pago Exitoso", JOptionPane.INFORMATION_MESSAGE);
         } catch (IllegalStateException ex) {
             showStyledDialog(ex.getMessage() + "\nVaya a 'Historial de Ventas y Caja -> Caja -> Ingresar Fondos' para fondear la caja.", "Fondos Insuficientes", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException ex) {
+            showStyledDialog(ex.getMessage(), "Validacion", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -104,10 +113,8 @@ public class FrmAdminStaff extends javax.swing.JFrame {
         jScrollPane1 = new javax.swing.JScrollPane();
         tblStaff = new javax.swing.JTable();
         btnAddStaff = new javax.swing.JButton();
-        btnEditStaff = new javax.swing.JButton();
-        btnDeleteStaff = new javax.swing.JButton();
-        btnResetStaffPass = new javax.swing.JButton();
         btnEditStaffData = new javax.swing.JButton();
+        btnDeleteStaff = new javax.swing.JButton();
         menuBar = new javax.swing.JMenuBar();
         menuNav = new javax.swing.JMenu();
         mniBack = new javax.swing.JMenuItem();
@@ -174,12 +181,13 @@ public class FrmAdminStaff extends javax.swing.JFrame {
             }
         });
 
-        btnEditStaff.setBackground(new java.awt.Color(248, 245, 242));
-        btnEditStaff.setForeground(new java.awt.Color(58, 42, 40));
-        btnEditStaff.setText("Editar Sueldo");
-        btnEditStaff.addActionListener(new java.awt.event.ActionListener() {
+        btnEditStaffData.setBackground(new java.awt.Color(248, 245, 242));
+        btnEditStaffData.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnEditStaffData.setForeground(new java.awt.Color(58, 42, 40));
+        btnEditStaffData.setText("Editar Datos y Usuario");
+        btnEditStaffData.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnEditStaffActionPerformed(evt);
+                btnEditStaffDataActionPerformed(evt);
             }
         });
 
@@ -189,26 +197,6 @@ public class FrmAdminStaff extends javax.swing.JFrame {
         btnDeleteStaff.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnDeleteStaffActionPerformed(evt);
-            }
-        });
-
-        btnResetStaffPass.setBackground(new java.awt.Color(109, 25, 36));
-        btnResetStaffPass.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnResetStaffPass.setForeground(new java.awt.Color(255, 255, 255));
-        btnResetStaffPass.setText("Restablecer Clave");
-        btnResetStaffPass.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnResetStaffPassActionPerformed(evt);
-            }
-        });
-
-        btnEditStaffData.setBackground(new java.awt.Color(109, 25, 36));
-        btnEditStaffData.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnEditStaffData.setForeground(new java.awt.Color(255, 255, 255));
-        btnEditStaffData.setText("Editar Datos y Usuario");
-        btnEditStaffData.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnEditStaffDataActionPerformed(evt);
             }
         });
 
@@ -267,15 +255,11 @@ public class FrmAdminStaff extends javax.swing.JFrame {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblInfo)
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(btnAddStaff, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(btnAddStaff, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnEditStaff, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(btnEditStaffData, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnDeleteStaff, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnResetStaffPass, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnEditStaffData, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addComponent(btnDeleteStaff, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(0, 0, Short.MAX_VALUE)))
                 .addGap(20, 20, 20))
         );
@@ -290,10 +274,8 @@ public class FrmAdminStaff extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnAddStaff, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnEditStaff, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnDeleteStaff, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnResetStaffPass, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnEditStaffData, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnEditStaffData, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDeleteStaff, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(20, 20, 20))
         );
 
@@ -304,102 +286,81 @@ public class FrmAdminStaff extends javax.swing.JFrame {
     private void btnAddStaffActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddStaffActionPerformed
         try {
             String codeInput = showStyledInput("Codigo numerico de empleado (ej. 205):", "");
-            if (codeInput == null || codeInput.isBlank()) return;
-            int empCode = Integer.parseInt(codeInput.trim());
-            if (controller.getSalesManagement().findStaffByCode(empCode) != null) {
-                showStyledDialog("Ya existe un empleado con el codigo #" + empCode + ".", "Codigo Duplicado", JOptionPane.WARNING_MESSAGE);
+            if (codeInput == null || codeInput.isBlank()) {
                 return;
             }
+            int empCode = Integer.parseInt(codeInput.trim());
 
             String id = showStyledInput("Cedula de identidad (exactamente 10 digitos):", "");
-            if (id == null) return;
-            id = id.trim();
-            if (!id.matches("\\d{10}")) {
-                showStyledDialog("La cedula debe contener exactamente 10 digitos numericos.", "Validacion de Cedula", JOptionPane.WARNING_MESSAGE);
+            if (id == null) {
                 return;
             }
-            if (controller.getSalesManagement().isIdTaken(id, null)) {
-                showStyledDialog("La cedula " + id + " ya pertenece a otro empleado o cliente.", "Cedula Duplicada", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-
             String name = showStyledInput("Nombre completo:", "");
-            if (name == null || name.isBlank()) return;
-
+            if (name == null) {
+                return;
+            }
             String phone = showStyledInput("Telefono celular (exactamente 10 digitos):", "");
-            if (phone == null) return;
-            phone = phone.trim();
-            if (!phone.matches("\\d{10}")) {
-                showStyledDialog("El telefono debe contener exactamente 10 digitos numericos.", "Validacion de Telefono", JOptionPane.WARNING_MESSAGE);
+            if (phone == null) {
                 return;
             }
-            if (controller.getSalesManagement().isPhoneTaken(phone, null)) {
-                showStyledDialog("El telefono " + phone + " ya esta registrado en otro usuario.", "Telefono Duplicado", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-
             String email = showStyledInput("Correo electronico:", "");
-            if (email == null || email.isBlank()) return;
-
-            String salInput = showStyledInput("Sueldo base mensual ($):", "460.00");
-            if (salInput == null || salInput.isBlank()) return;
-            float salary = Float.parseFloat(salInput.trim().replace(",", "."));
-
-            String user = showStyledInput("Usuario de acceso:", "");
-            if (user == null || user.isBlank()) return;
-            if (controller.getSalesManagement().findPersonByIdOrUsername(user.trim()) != null) {
-                showStyledDialog("El nombre de usuario '" + user.trim() + "' ya esta en uso.", "Usuario Duplicado", JOptionPane.WARNING_MESSAGE);
+            if (email == null) {
                 return;
             }
-
-            String pass = showStyledInput("Contrasena:", "");
-            if (pass == null || pass.isBlank()) return;
+            String salInput = showStyledInput("Sueldo base mensual ($):", "460.00");
+            if (salInput == null) {
+                return;
+            }
+            String user = showStyledInput("Usuario de acceso (minimo 4 caracteres):", "");
+            if (user == null) {
+                return;
+            }
+            String pass = showStyledInput("Contrasena (minimo 4 caracteres):", "");
+            if (pass == null) {
+                return;
+            }
 
             String[] roles = {"Vendedor", "Administrador"};
             UiThemeUtils.applyWineOptionPaneTheme();
             String role = (String) JOptionPane.showInputDialog(this, "Seleccione Rol:", "Rol de Personal", JOptionPane.QUESTION_MESSAGE, null, roles, roles[0]);
-            if (role == null) return;
+            if (role == null) {
+                return;
+            }
 
-            StaffMember staff = role.equals("Administrador")
-                    ? new Admin(empCode, salary, id, name.trim(), phone, email.trim(), user.trim(), pass.trim())
-                    : new Seller(empCode, salary, id, name.trim(), phone, email.trim(), user.trim(), pass.trim());
-
-            controller.getSalesManagement().getStaffList().add(staff);
+            String actor = admin != null ? admin.getUsername() : "Admin";
+            StaffMember staff = controller.getStaffAndCustomerController().createStaffMember(
+                    empCode, role, salInput, id, name, phone, email, user, pass, actor
+            );
             if (admin != null) {
                 admin.manageUser(staff);
             }
-            controller.saveAll();
             loadStaffTable();
             showStyledDialog("Empleado registrado y guardado en MongoDB correctamente.", "Registro Exitoso", JOptionPane.INFORMATION_MESSAGE);
         } catch (NumberFormatException ex) {
-            showStyledDialog("Ingrese un valor numerico valido en codigo o sueldo.", "Error de Formato", JOptionPane.ERROR_MESSAGE);
+            showStyledDialog("Ingrese un valor numerico valido en el codigo de empleado.", "Error de Formato", JOptionPane.ERROR_MESSAGE);
         } catch (IllegalArgumentException ex) {
-            showStyledDialog(ex.getMessage(), "Datos Invalidos", JOptionPane.ERROR_MESSAGE);
+            showStyledDialog(ex.getMessage(), "Datos Invalidos", JOptionPane.WARNING_MESSAGE);
         }
     }//GEN-LAST:event_btnAddStaffActionPerformed
 
-    private void btnEditStaffActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditStaffActionPerformed
-        editSelectedStaffSalaryAction();
-    }//GEN-LAST:event_btnEditStaffActionPerformed
-
     private void btnDeleteStaffActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteStaffActionPerformed
-        int row = tblStaff.getSelectedRow();
-        if (row < 0) return;
-        int code = Integer.parseInt(tblStaff.getValueAt(row, 0).toString());
-        if (admin != null && code == admin.getEmployeeCode()) {
-            JOptionPane.showMessageDialog(this, "No puede eliminar su propio usuario en sesion.");
+        StaffMember sm = getSelectedStaffMember();
+        if (sm == null) {
+            showStyledDialog("Seleccione un empleado de la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "Dar de baja al empleado #" + code + "?", "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-            controller.getSalesManagement().removeStaffByCode(code);
-            controller.saveAll();
+        int code = sm.getEmployeeCode();
+        if (admin != null && code == admin.getEmployeeCode()) {
+            showStyledDialog("No puede eliminar su propio usuario en sesion.", "Operacion No Permitida", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        UiThemeUtils.applyWineOptionPaneTheme();
+        if (JOptionPane.showConfirmDialog(this, "Dar de baja al empleado " + sm.getName() + " (#" + code + ")?", "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            String actor = admin != null ? admin.getUsername() : "Admin";
+            controller.getStaffAndCustomerController().deleteStaffMember(code, actor);
             loadStaffTable();
         }
     }//GEN-LAST:event_btnDeleteStaffActionPerformed
-
-    private void btnResetStaffPassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetStaffPassActionPerformed
-        resetSelectedStaffPasswordAction();
-    }//GEN-LAST:event_btnResetStaffPassActionPerformed
 
     private void btnEditStaffDataActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditStaffDataActionPerformed
         editSelectedStaffAction();
@@ -423,70 +384,20 @@ public class FrmAdminStaff extends javax.swing.JFrame {
         processPayrollAction(true);
     }//GEN-LAST:event_mniPayAllActionPerformed
 
-    private void editSelectedStaffSalaryAction() {
-        StaffMember sm = getSelectedStaffMember();
-        if (sm == null) return;
-
-        String input = JOptionPane.showInputDialog(
-                this,
-                "Ingrese el nuevo sueldo base ($) para " + sm.getName() + " (Cod #" + sm.getEmployeeCode() + "):",
-                String.valueOf(sm.getSalary())
-        );
-        if (input == null) return;
-
-        try {
-            float newSalary = Float.parseFloat(input.trim().replace(",", "."));
-            if (newSalary < 0) {
-                JOptionPane.showMessageDialog(this, "El sueldo no puede ser negativo.", "Validacion", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            sm.setSalary(newSalary);
-            controller.saveAll();
-            loadStaffTable();
-            JOptionPane.showMessageDialog(this, "Sueldo base actualizado correctamente a $" + String.format("%.2f", newSalary), "Exito", JOptionPane.INFORMATION_MESSAGE);
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Ingrese un valor numerico valido.", "Error de Formato", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void resetSelectedStaffPasswordAction() {
-        StaffMember sm = getSelectedStaffMember();
-        if (sm == null) return;
-
-        javax.swing.JPasswordField txtNewPass = new javax.swing.JPasswordField();
-        javax.swing.JPasswordField txtConfirmPass = new javax.swing.JPasswordField();
-        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridLayout(0, 1, 4, 4));
-        panel.add(new javax.swing.JLabel("Empleado: " + sm.getName() + " (Usuario: " + sm.getUsername() + ")"));
-        panel.add(new javax.swing.JLabel("Nueva Contrasena (minimo 4 caracteres):"));
-        panel.add(txtNewPass);
-        panel.add(new javax.swing.JLabel("Confirmar Nueva Contrasena:"));
-        panel.add(txtConfirmPass);
-
-        int res = JOptionPane.showConfirmDialog(this, panel, "Restablecer Clave de Acceso", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (res != JOptionPane.OK_OPTION) return;
-
-        String p1 = new String(txtNewPass.getPassword()).trim();
-        String p2 = new String(txtConfirmPass.getPassword()).trim();
-
-        if (p1.length() < 4) {
-            JOptionPane.showMessageDialog(this, "La contrasena debe tener al menos 4 caracteres.", "Validacion", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (!p1.equals(p2)) {
-            JOptionPane.showMessageDialog(this, "Las contrasenas no coinciden.", "Validacion", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        sm.setPassword(p1);
-        controller.saveAll();
-        JOptionPane.showMessageDialog(this, "Clave restablecida y guardada en MongoDB correctamente.", "Exito", JOptionPane.INFORMATION_MESSAGE);
-    }
-
     private void editSelectedStaffAction() {
         StaffMember sm = getSelectedStaffMember();
-        if (sm != null) {
-            UiThemeUtils.openEditPersonDialog(this, controller, sm, "Editar Datos de Empleado #" + sm.getEmployeeCode(), this::loadStaffTable);
+        if (sm == null) {
+            showStyledDialog("Seleccione un empleado de la tabla para editar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
         }
+        String actor = admin != null ? admin.getUsername() : "Admin";
+        FrmEditPerson editor = new FrmEditPerson(this, true, sm, actor, () -> {
+            loadStaffTable();
+            if (parentFrame instanceof FrmAdminDashboard dashboard) {
+                dashboard.refreshAdminHeader();
+            }
+        });
+        editor.setVisible(true);
     }
 
     private String showStyledInput(String message, String initialValue) {
@@ -509,9 +420,7 @@ public class FrmAdminStaff extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAddStaff;
     private javax.swing.JButton btnDeleteStaff;
-    private javax.swing.JButton btnEditStaff;
     private javax.swing.JButton btnEditStaffData;
-    private javax.swing.JButton btnResetStaffPass;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblHeader;
     private javax.swing.JLabel lblInfo;

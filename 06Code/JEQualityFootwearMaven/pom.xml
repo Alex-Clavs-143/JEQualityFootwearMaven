@@ -9,6 +9,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
         <exec.mainClass>ec.edu.espe.JEQualityFootwear.view.FrmSplash</exec.mainClass>
+        <executables.dir>${project.basedir}/../../09Executables</executables.dir>
     </properties>
     <dependencies>
         <dependency>
@@ -103,10 +104,10 @@
                                     <directory>${project.build.directory}/jpackage-input</directory>
                                 </fileset>
                                 <fileset>
-                                    <directory>${project.build.directory}/dist_exe</directory>
+                                    <directory>${executables.dir}/Windows</directory>
                                 </fileset>
                                 <fileset>
-                                    <directory>${project.build.directory}/dist_linux</directory>
+                                    <directory>${executables.dir}/macOS</directory>
                                 </fileset>
                             </filesets>
                         </configuration>
@@ -143,13 +144,13 @@
                         </configuration>
                     </execution>
                     <execution>
-                        <id>stage-linux-launcher</id>
+                        <id>stage-macos-launcher</id>
                         <phase>package</phase>
                         <goals>
                             <goal>copy-resources</goal>
                         </goals>
                         <configuration>
-                            <outputDirectory>${project.build.directory}/dist_linux</outputDirectory>
+                            <outputDirectory>${executables.dir}/macOS</outputDirectory>
                             <resources>
                                 <resource>
                                     <directory>${project.build.directory}</directory>
@@ -164,9 +165,10 @@
                                     </includes>
                                 </resource>
                                 <resource>
-                                    <directory>${project.basedir}/src/packaging/linux</directory>
+                                    <directory>${project.basedir}/src/packaging/macos</directory>
                                     <includes>
-                                        <include>JEQualityFootwear.sh</include>
+                                        <include>JEQualityFootwear.command</include>
+                                        <include>LEEME_MACOS.txt</include>
                                     </includes>
                                 </resource>
                             </resources>
@@ -192,13 +194,54 @@
                         <version>1.6.5</version>
                         <configuration>
                             <name>JEQualityFootwear</name>
-                            <appVersion>1.0.0</appVersion>
+                            <appVersion>1.0.1</appVersion>
                             <vendor>Calzado Jorge Enriquez</vendor>
-                            <destination>${project.build.directory}/dist_exe</destination>
+                            <destination>${executables.dir}/Windows</destination>
                             <input>${project.build.directory}/jpackage-input</input>
                             <mainJar>JEQualityFootwear-1.0.0.jar</mainJar>
                             <mainClass>ec.edu.espe.JEQualityFootwear.view.FrmSplash</mainClass>
-                            <type>APP_IMAGE</type>
+                            <type>EXE</type>
+                            <winDirChooser>true</winDirChooser>
+                            <winMenu>true</winMenu>
+                            <winMenuGroup>Calzado Jorge Enriquez</winMenuGroup>
+                            <winShortcut>true</winShortcut>
+                            <winPerUserInstall>true</winPerUserInstall>
+                            <winUpgradeUuid>3661b246-a88e-31d7-9b81-1ae551c02702</winUpgradeUuid>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jpackage</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>macos-package</id>
+            <activation>
+                <os>
+                    <family>mac</family>
+                </os>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.panteleyev</groupId>
+                        <artifactId>jpackage-maven-plugin</artifactId>
+                        <version>1.6.5</version>
+                        <configuration>
+                            <name>JEQualityFootwear</name>
+                            <appVersion>1.0.1</appVersion>
+                            <vendor>Calzado Jorge Enriquez</vendor>
+                            <destination>${executables.dir}/macOS</destination>
+                            <input>${project.build.directory}/jpackage-input</input>
+                            <mainJar>JEQualityFootwear-1.0.0.jar</mainJar>
+                            <mainClass>ec.edu.espe.JEQualityFootwear.view.FrmSplash</mainClass>
+                            <type>DMG</type>
                         </configuration>
                         <executions>
                             <execution>
@@ -216,7 +259,7 @@
             <id>linux-package</id>
             <activation>
                 <os>
-                    <family>unix</family>
+                    <name>Linux</name>
                 </os>
             </activation>
             <build>
@@ -229,7 +272,7 @@
                             <name>JEQualityFootwear</name>
                             <appVersion>1.0.0</appVersion>
                             <vendor>Calzado Jorge Enriquez</vendor>
-                            <destination>${project.build.directory}/dist_linux</destination>
+                            <destination>${executables.dir}/Linux</destination>
                             <input>${project.build.directory}/jpackage-input</input>
                             <mainJar>JEQualityFootwear-1.0.0.jar</mainJar>
                             <mainClass>ec.edu.espe.JEQualityFootwear.view.FrmSplash</mainClass>

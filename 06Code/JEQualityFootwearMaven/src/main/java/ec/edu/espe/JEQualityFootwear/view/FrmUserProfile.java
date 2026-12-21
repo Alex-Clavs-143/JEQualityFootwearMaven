@@ -78,45 +78,18 @@ public class FrmUserProfile extends javax.swing.JFrame {
         String newPass = new String(txtNewPassword.getPassword()).trim();
         String confPass = new String(txtConfirmPassword.getPassword()).trim();
 
-        if (newUser.isEmpty() || newUser.length() < 4) {
-            JOptionPane.showMessageDialog(this, "El nombre de usuario debe tener al menos 4 caracteres.", "Validacion", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        SystemController controller = SystemController.getInstance();
-        for (StaffMember sm : controller.getSalesManagement().getStaffList()) {
-            if (sm != user && sm.getUsername() != null && sm.getUsername().equalsIgnoreCase(newUser)) {
-                JOptionPane.showMessageDialog(this, "Ese nombre de usuario ya esta en uso por otro empleado.", "Usuario Duplicado", JOptionPane.WARNING_MESSAGE);
-                return;
+        try {
+            SystemController.getInstance().getAuthController().updateProfile(user, newUser, newPass, confPass);
+            if (onUpdatedCallback != null) {
+                onUpdatedCallback.run();
             }
+            JOptionPane.showMessageDialog(this, "Datos actualizados y guardados correctamente en MongoDB.", "Perfil Actualizado", JOptionPane.INFORMATION_MESSAGE);
+            dispose();
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Validacion", JOptionPane.WARNING_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "No se pudo actualizar el perfil: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
-        for (Customer c : controller.getSalesManagement().getCustomerDirectory()) {
-            if (c != user && c.getUsername() != null && c.getUsername().equalsIgnoreCase(newUser)) {
-                JOptionPane.showMessageDialog(this, "Ese nombre de usuario ya esta en uso por otro cliente.", "Usuario Duplicado", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-        }
-
-        if (!newPass.isEmpty() || !confPass.isEmpty()) {
-            if (newPass.length() < 4) {
-                JOptionPane.showMessageDialog(this, "La nueva contrasena debe tener al menos 4 caracteres.", "Validacion", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            if (!newPass.equals(confPass)) {
-                JOptionPane.showMessageDialog(this, "Las contrasenas no coinciden.", "Validacion", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            user.setPassword(newPass);
-        }
-
-        user.setUsername(newUser);
-        controller.saveAll();
-
-        if (onUpdatedCallback != null) {
-            onUpdatedCallback.run();
-        }
-        JOptionPane.showMessageDialog(this, "Datos actualizados y guardados correctamente en MongoDB.", "Perfil Actualizado", JOptionPane.INFORMATION_MESSAGE);
-        dispose();
     }
 
     @SuppressWarnings("unchecked")

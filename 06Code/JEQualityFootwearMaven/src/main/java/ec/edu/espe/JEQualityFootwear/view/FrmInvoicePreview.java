@@ -14,6 +14,10 @@ public class FrmInvoicePreview extends javax.swing.JFrame {
     private final String invoiceNumber;
 
     public FrmInvoicePreview(JFrame parent, String invoiceNumber, String formattedReceipt) {
+        this(parent, invoiceNumber, formattedReceipt, true);
+    }
+
+    public FrmInvoicePreview(JFrame parent, String invoiceNumber, String formattedReceipt, boolean printable) {
         this.invoiceNumber = invoiceNumber;
         initComponents();
         getContentPane().setBackground(new Color(248, 245, 242));
@@ -25,7 +29,18 @@ public class FrmInvoicePreview extends javax.swing.JFrame {
         ));
         txtInvoicePreview.setText(formattedReceipt);
         txtInvoicePreview.setCaretPosition(0);
-        lblHeader.setText("VISTA PREVIA DE FACTURA  |  Nro. " + invoiceNumber);
+        if (printable) {
+            setTitle("Vista Previa de Factura - Jorge Enriquez");
+            lblHeader.setText("VISTA PREVIA DE FACTURA  |  Nro. " + invoiceNumber);
+            lblSubtitle.setText("Documento listo para impresion (Verifique los datos antes de imprimir)");
+        } else {
+            setTitle("Detalle de Factura - Jorge Enriquez");
+            lblHeader.setText("DETALLE DE FACTURA  |  Nro. " + invoiceNumber);
+            lblSubtitle.setText("Consulta de comprobante emitido (solo lectura)");
+            btnPrintInvoice.setVisible(false);
+            mniPrint.setVisible(false);
+        }
+        setLocationRelativeTo(parent);
     }
 
     private void printDocument() {

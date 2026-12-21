@@ -33,12 +33,39 @@ public class Inventory {
         if (productId == null) {
             return null;
         }
+        String target = productId.trim();
         for (Product product : products) {
-            if (product.getProductId().equalsIgnoreCase(productId)) {
+            if (product.getProductId().equalsIgnoreCase(target)) {
                 return product;
             }
         }
         return null;
+    }
+
+    public boolean isProductCodeTaken(String productId, Product exclude) {
+        if (productId == null || productId.trim().isEmpty()) {
+            return false;
+        }
+        String target = productId.trim();
+        for (Product product : products) {
+            if (product != exclude && product.getProductId().equalsIgnoreCase(target)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isProductNameTaken(String name, Product exclude) {
+        if (name == null || name.trim().isEmpty()) {
+            return false;
+        }
+        String target = name.trim();
+        for (Product product : products) {
+            if (product != exclude && product.getName().equalsIgnoreCase(target)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public int checkStock(Product product) {

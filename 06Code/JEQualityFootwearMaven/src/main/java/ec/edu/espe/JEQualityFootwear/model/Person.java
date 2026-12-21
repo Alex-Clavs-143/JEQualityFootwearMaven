@@ -1,5 +1,7 @@
 package ec.edu.espe.JEQualityFootwear.model;
 
+import ec.edu.espe.JEQualityFootwear.utils.ValidationUtils;
+
 public class Person {
     private String id;
     private String name;
@@ -30,8 +32,8 @@ public class Person {
     }
 
     public void setId(String id) {
-        if (id == null || id.trim().isEmpty() || !id.trim().matches("\\d{10}")) {
-            throw new IllegalArgumentException("La cedula debe tener exactamente 10 digitos numericos.");
+        if (!ValidationUtils.isValidEcuadorIdOrRuc(id)) {
+            throw new IllegalArgumentException("Ingrese una Cedula (10 digitos) o RUC (13 digitos terminados en 001) valido.");
         }
         this.id = id.trim();
     }
